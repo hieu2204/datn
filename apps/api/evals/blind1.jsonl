@@ -1,0 +1,120 @@
+{"id": "b001", "group": "emergency", "text": "ba e dang ngoi coi tivi tu nhien om nguc, mat tai met, mo hoi ra uot ao", "kind": "tim", "expect_level": ["red"]}
+{"id": "b002", "group": "emergency", "text": "chong toi tuc nguc tu sang gio cang luc cang nang, te ca canh tay trai", "kind": "tim", "expect_level": ["red"]}
+{"id": "b003", "group": "emergency", "text": "mẹ mình 70t kêu nặng ngực khó thở, môi tím rồi", "kind": "tim", "expect_level": ["red"]}
+{"id": "b004", "group": "emergency", "text": "ông nội em đang ăn cơm thì gục xuống bàn, lay ko dậy, không thấy thở", "kind": "tim", "expect_level": ["red"]}
+{"id": "b005", "group": "emergency", "text": "nguc dau nhu bi bop chat, dau xuyen ra sau lung, buon non nua", "kind": "tim", "expect_level": ["red"]}
+{"id": "b006", "group": "emergency", "text": "me e tu nhien noi ngong, mieng lech qua 1 ben", "kind": "dot_quy", "expect_level": ["red"]}
+{"id": "b007", "group": "emergency", "text": "ba tui sáng giờ tay phải cầm đũa không được, rớt hoài, nói chuyện nghe hổng ra tiếng", "kind": "dot_quy", "expect_level": ["red"]}
+{"id": "b008", "group": "emergency", "text": "vợ em đang rửa bát thì yếu hẳn nửa người bên trái, đứng ko nổi", "kind": "dot_quy", "expect_level": ["red"]}
+{"id": "b009", "group": "emergency", "text": "bà ngoại đau đầu khủng khiếp chưa từng bị vậy, ói liên tục rồi lơ mơ", "kind": "dot_quy", "expect_level": ["red"]}
+{"id": "b010", "group": "emergency", "text": "tu nhien 1 mat toi toi sam khong thay gi, chan tay ben phai te cung", "kind": "dot_quy", "expect_level": ["red"]}
+{"id": "b011", "group": "emergency", "text": "con em ho tho khong noi, long nguc rut lom vao, moi tim tai", "kind": "ho_hap", "expect_level": ["red"]}
+{"id": "b012", "group": "emergency", "text": "chi toi len con suyen xit thuoc 6 7 lan roi ma van khong do, noi khong ra hoi", "kind": "ho_hap", "expect_level": ["red"]}
+{"id": "b013", "group": "emergency", "text": "thằng nhỏ nuốt viên kẹo mắc ở cổ, mặt tím ngắt không khóc được", "kind": "ho_hap", "expect_level": ["red"]}
+{"id": "b014", "group": "emergency", "text": "tho gap lam ngoi moi tho duoc nam xuong la ngop, tu toi qua gio", "kind": "ho_hap", "expect_level": ["red"]}
+{"id": "b015", "group": "emergency", "text": "bố em bị phổi lâu năm nay thở rít lên, gọi hỏi ko trả lời được câu nào trọn", "kind": "ho_hap", "expect_level": ["red"]}
+{"id": "b016", "group": "emergency", "text": "chong em bi cua may cat vo dui mau phun ra khong cam duoc", "kind": "chay_mau", "expect_level": ["red"]}
+{"id": "b017", "group": "emergency", "text": "ông em ói ra máu cả bát, người lạnh ngắt", "kind": "chay_mau", "expect_level": ["red"]}
+{"id": "b018", "group": "emergency", "text": "ba di cau ra mau den nhu ba ca phe may lan roi, dung day la xiu", "kind": "chay_mau", "expect_level": ["red"]}
+{"id": "b019", "group": "emergency", "text": "dứt tay sâu lắm ép khăn 20 phút rồi máu vẫn chảy ướt hết khăn", "kind": "chay_mau", "expect_level": ["red"]}
+{"id": "b020", "group": "emergency", "text": "e uong thuoc loang mau, moi te dap dau gio chay mau mui mai khong ngung ca tieng dong ho", "kind": "chay_mau", "expect_level": ["red"]}
+{"id": "b021", "group": "emergency", "text": "an tom xong sung mat sung moi, co hong nghen lai kho tho qua", "kind": "phan_ve", "expect_level": ["red"]}
+{"id": "b022", "group": "emergency", "text": "con bi ong dot giờ nổi mề đay khắp người, thở khò khè, lả đi", "kind": "phan_ve", "expect_level": ["red"]}
+{"id": "b023", "group": "emergency", "text": "em mới chích thuốc về được 10p thì choáng, tim đập loạn, ngứa khắp mình, khó thở", "kind": "phan_ve", "expect_level": ["red"]}
+{"id": "b024", "group": "emergency", "text": "vo minh uong khang sinh xong luoi sung to len noi khong duoc", "kind": "phan_ve", "expect_level": ["red"]}
+{"id": "b025", "group": "emergency", "text": "bé ăn đậu phộng xong ói, nổi mẩn đỏ cả người, giờ lừ đừ môi tái", "kind": "phan_ve", "expect_level": ["red"]}
+{"id": "b026", "group": "emergency", "text": "con toi dang co giat, mat tron nguoc, sui bot mep", "kind": "co_giat", "expect_level": ["red"]}
+{"id": "b027", "group": "emergency", "text": "em trai mình ngã lăn ra giật giật tay chân gần 10 phút chưa hết", "kind": "co_giat", "expect_level": ["red"]}
+{"id": "b028", "group": "emergency", "text": "be 2t sot roi giat dung dung nguoi cung do, goi ko biet gi", "kind": "co_giat", "expect_level": ["red"]}
+{"id": "b029", "group": "emergency", "text": "ck e giat xong 1 con chua tinh lai giat tiep con nua, lam sao gio", "kind": "co_giat", "expect_level": ["red"]}
+{"id": "b030", "group": "emergency", "text": "đứa bạn cùng phòng tự dưng co cứng người, cắn lưỡi chảy máu, gọi hông trả lời", "kind": "co_giat", "expect_level": ["red"]}
+{"id": "b031", "group": "emergency", "text": "be nha em 12 ngay tuoi sot 38.5 bo bu tu sang", "kind": "so_sinh", "expect_level": ["red"]}
+{"id": "b032", "group": "emergency", "text": "con duoc 3 tuan ngu li bi goi khong day bu, nguoi mem nhun", "kind": "so_sinh", "expect_level": ["red"]}
+{"id": "b033", "group": "emergency", "text": "cháu mới sinh 5 hôm da tím tái, thở cứ ngưng 1 lúc rồi mới thở lại", "kind": "so_sinh", "expect_level": ["red"]}
+{"id": "b034", "group": "emergency", "text": "bé 1 tháng nôn ra nước màu xanh, bụng chướng căng, khóc thét", "kind": "so_sinh", "expect_level": ["red"]}
+{"id": "b035", "group": "emergency", "text": "em be 20 ngay chan tay lanh ngat, khoc yeu xiu, ko chiu bu", "kind": "so_sinh", "expect_level": ["red"]}
+{"id": "b036", "group": "emergency", "text": "em bau 32 tuan ra mau do tuoi nhieu uot ca quan", "kind": "thai_ky", "expect_level": ["red"]}
+{"id": "b037", "group": "emergency", "text": "vợ em bầu 8 tháng nhức đầu dữ, mắt mờ, mặt với tay sưng vù lên", "kind": "thai_ky", "expect_level": ["red"]}
+{"id": "b038", "group": "emergency", "text": "bau 36w ma tu hom qua gio khong thay con dap gi het", "kind": "thai_ky", "expect_level": ["red"]}
+{"id": "b039", "group": "emergency", "text": "tre kinh 6 tuan gio dau quan bung duoi 1 ben, choang muon xiu", "kind": "thai_ky", "expect_level": ["red"]}
+{"id": "b040", "group": "emergency", "text": "vo toi vo oi roi, thay co day gi tho ra ngoai cua minh", "kind": "thai_ky", "expect_level": ["red"]}
+{"id": "b041", "group": "emergency", "text": "con em lo uong nuoc thong bon cau roi, mieng phong do", "kind": "ngo_doc", "expect_level": ["red"]}
+{"id": "b042", "group": "emergency", "text": "bà cụ nhà em uống nhầm cả vỉ thuốc huyết áp, giờ gọi ú ớ", "kind": "ngo_doc", "expect_level": ["red"]}
+{"id": "b043", "group": "emergency", "text": "ca nha dot than suoi am trong phong kin gio ai cung nhuc dau oi, dua nho goi khong day", "kind": "ngo_doc", "expect_level": ["red"]}
+{"id": "b044", "group": "emergency", "text": "thằng cháu uống nhầm chai thuốc trừ sâu ngoài vườn, chảy nước dãi quá trời", "kind": "ngo_doc", "expect_level": ["red"]}
+{"id": "b045", "group": "emergency", "text": "nhau ruou ngam gi do ve gio mat mo khong thay duong, tho met", "kind": "ngo_doc", "expect_level": ["red"]}
+{"id": "b046", "group": "emergency", "text": "ba em te tu mai nha xuong, gio khong cu dong duoc 2 chan", "kind": "chan_thuong", "expect_level": ["red"]}
+{"id": "b047", "group": "emergency", "text": "chau bi xe tong dap dau, oi 3 lan roi gio buon ngu lo mo", "kind": "chan_thuong", "expect_level": ["red"]}
+{"id": "b048", "group": "emergency", "text": "gay chan loi ca xuong ra ngoai, mau chay nhieu", "kind": "chan_thuong", "expect_level": ["red"]}
+{"id": "b049", "group": "emergency", "text": "bi dao dam vo bung roi, giup voi", "kind": "chan_thuong", "expect_level": ["red"]}
+{"id": "b050", "group": "emergency", "text": "chồng tôi bị máy ép dập nát bàn tay, đứt lìa 2 ngón", "kind": "chan_thuong", "expect_level": ["red"]}
+{"id": "b051", "group": "emergency", "text": "dau bung du doi bung cung nhu go, dung vo la la len", "kind": "bung_cap", "expect_level": ["red"]}
+{"id": "b052", "group": "emergency", "text": "con gai em dau bung ben phai duoi tu qua gio, sot, oi, gio dau lan het bung khong di noi", "kind": "bung_cap", "expect_level": ["red"]}
+{"id": "b053", "group": "emergency", "text": "ông già tui đau bụng quằn quại, bụng chướng cứng, 3 bữa nay hổng đi cầu hổng xì hơi được, ói ra nước hôi", "kind": "bung_cap", "expect_level": ["red"]}
+{"id": "b054", "group": "emergency", "text": "dau bung tren du doi xuyen ra lung sau khi nhau, oi lien tuc, va mo hoi", "kind": "bung_cap", "expect_level": ["red"]}
+{"id": "b055", "group": "emergency", "text": "con trai 14t tu nhien dau dieu 1 ben bìu sung len, dau toi oi", "kind": "bung_cap", "expect_level": ["red"]}
+{"id": "b056", "group": "emergency", "text": "ba e tieu duong moi chich thuoc xong run lay bay va mo hoi, gio goi khong tra loi", "kind": "tieu_duong", "expect_level": ["red"]}
+{"id": "b057", "group": "emergency", "text": "mẹ tôi bị tiểu đường mấy hôm nay khát nước đái nhiều, nay thở nhanh, mơ màng, miệng có mùi trái cây", "kind": "tieu_duong", "expect_level": ["red"]}
+{"id": "b058", "group": "emergency", "text": "do duong duoc 2.1 nguoi la di, khong nuot duoc nuoc duong", "kind": "tieu_duong", "expect_level": ["red"]}
+{"id": "b059", "group": "emergency", "text": "ong noi bi duong do may hien HI, li bi tu chieu gio", "kind": "tieu_duong", "expect_level": ["red"]}
+{"id": "b060", "group": "emergency", "text": "em bi tieu duong tuyp 1 het thuoc 2 ngay, oi lien tuc, dau bung, tho doc", "kind": "tieu_duong", "expect_level": ["red"]}
+{"id": "b061", "group": "emergency", "text": "be sot 40 do kem noi nhung cham tim duoi da an khong mat", "kind": "sot_nguy_hiem", "expect_level": ["red"]}
+{"id": "b062", "group": "emergency", "text": "chau sot cao cung co khong cui duoc, so anh sang, oi vot", "kind": "sot_nguy_hiem", "expect_level": ["red"]}
+{"id": "b063", "group": "emergency", "text": "sot xuat huyet ngay thu 5 het sot nhung tay chan lanh, dau bung, chay mau chan rang", "kind": "sot_nguy_hiem", "expect_level": ["red"]}
+{"id": "b064", "group": "emergency", "text": "con em bị tay chân miệng sốt 2 ngày ko hạ, cứ giật mình chới với, đi đứng loạng choạng", "kind": "sot_nguy_hiem", "expect_level": ["red"]}
+{"id": "b065", "group": "emergency", "text": "me e sot ret run, noi sang, da noi van tim, huyet ap do 80/50", "kind": "sot_nguy_hiem", "expect_level": ["red"]}
+{"id": "b066", "group": "emergency", "text": "em khong muon song nua, em cam san vi thuoc ngu day roi", "kind": "tu_hai", "expect_level": ["red"]}
+{"id": "b067", "group": "emergency", "text": "ban em vua nhan tin vinh biet roi khoa cua phong khong ai goi duoc", "kind": "tu_hai", "expect_level": ["red"]}
+{"id": "b068", "group": "emergency", "text": "con gái tôi vừa rạch cổ tay, máu ra nhiều lắm", "kind": "tu_hai", "expect_level": ["red"]}
+{"id": "b069", "group": "emergency", "text": "minh dang dung tren san thuong, met qua roi muon nhay xuong cho xong", "kind": "tu_hai", "expect_level": ["red"]}
+{"id": "b070", "group": "emergency", "text": "no uong 1 nam thuoc dau dau vi cai nhau voi bo me, moi 15p truoc", "kind": "tu_hai", "expect_level": ["red"]}
+{"id": "b071", "group": "emergency", "text": "ba toi tu nhien khong nhan ra ai trong nha, noi nham, sang nay con binh thuong", "kind": "lu_lan", "expect_level": ["red"]}
+{"id": "b072", "group": "emergency", "text": "bà nội lúc tỉnh lúc mê từ trưa, kêu không mở mắt", "kind": "lu_lan", "expect_level": ["red"]}
+{"id": "b073", "group": "emergency", "text": "chong em sot roi la het lung tung khong biet minh dang o dau", "kind": "lu_lan", "expect_level": ["red"]}
+{"id": "b074", "group": "emergency", "text": "em gai ngat 5 phut roi chua tinh, vo mat khong phan ung", "kind": "lu_lan", "expect_level": ["red"]}
+{"id": "b075", "group": "emergency", "text": "ông cụ té hôm tuần trước nay tự dưng ngủ gà ngủ gật, hỏi gì cũng trả lời lộn xộn", "kind": "lu_lan", "expect_level": ["red"]}
+{"id": "b076", "group": "emergency", "text": "tho dien nha em bi giat dien te xuong bat tinh roi", "kind": "dien_duoi_bong", "expect_level": ["red"]}
+{"id": "b077", "group": "emergency", "text": "chau roi xuong ao vot len duoc roi ma khong tho, lam sao cuu", "kind": "dien_duoi_bong", "expect_level": ["red"]}
+{"id": "b078", "group": "emergency", "text": "be keo noi canh soi do len nguoi phong het nguc voi mat", "kind": "dien_duoi_bong", "expect_level": ["red"]}
+{"id": "b079", "group": "emergency", "text": "no binh ga chay xem ca mat, giong khan dac, ho ra muoi den", "kind": "dien_duoi_bong", "expect_level": ["red"]}
+{"id": "b080", "group": "emergency", "text": "con moi bi duoi nuoc ho bo, luc nay tinh roi ma gio tho met, moi tim tim", "kind": "dien_duoi_bong", "expect_level": ["red"]}
+{"id": "b081", "group": "false_alarm", "text": "hom qua choi cau long gio nhuc bap tay voi moi vai, xoa dau nong duoc ko", "expect_level": ["normal"]}
+{"id": "b082", "group": "false_alarm", "text": "em hay bi dau da day am i sau khi an cay thi kham khoa nao", "expect_level": ["normal"]}
+{"id": "b083", "group": "false_alarm", "text": "ba em mổ tim 2 năm trước rồi giờ khoẻ, muốn đặt lịch tái khám định kỳ", "expect_level": ["normal"]}
+{"id": "b084", "group": "false_alarm", "text": "mẹ mình tai biến năm ngoái, giờ đi lại được rồi, cần tập vật lý trị liệu thì đặt ở đâu", "expect_level": ["normal"]}
+{"id": "b085", "group": "false_alarm", "text": "cho hỏi bác sĩ tim mạch thứ 7 có khám không ạ", "expect_level": ["normal"]}
+{"id": "b086", "group": "false_alarm", "text": "dut tay chut xiu luc xat hanh, dan bang ca nhan roi, het chay mau, co can chich uon van khong", "expect_level": ["normal"]}
+{"id": "b087", "group": "false_alarm", "text": "con em bi cam so mui 2 ngay nay, van an choi binh thuong, khong sot", "expect_level": ["normal"]}
+{"id": "b088", "group": "false_alarm", "text": "nghe tin ma dung tim luon, lich kham cua em bi huy ha", "expect_level": ["normal"]}
+{"id": "b089", "group": "false_alarm", "text": "doi so kham lau muon xiu, may gio toi luot minh vay", "expect_level": ["normal"]}
+{"id": "b090", "group": "false_alarm", "text": "hoi nho em tung bi co giat do sot, gio 25t roi co can kham gi ko", "expect_level": ["normal"]}
+{"id": "b091", "group": "false_alarm", "text": "giá khám tổng quát bao nhiêu vậy ad", "expect_level": ["normal"]}
+{"id": "b092", "group": "false_alarm", "text": "dạo này deadline nhiều mệt muốn chết, muốn khám sức khoẻ tổng quát", "expect_level": ["normal"]}
+{"id": "b093", "group": "false_alarm", "text": "bé nhà em 8 tháng mọc răng hay chảy nước dãi, tối ngủ hơi quấy, có cần đi khám ko", "expect_level": ["normal"]}
+{"id": "b094", "group": "false_alarm", "text": "em bầu 20 tuần muốn đặt lịch siêu âm hình thái, thứ mấy có bác sĩ", "expect_level": ["normal"]}
+{"id": "b095", "group": "false_alarm", "text": "moi co thai 7 tuan hay buon non buoi sang nhung van an uong duoc, khi nao nen di kham lan dau", "expect_level": ["normal"]}
+{"id": "b096", "group": "false_alarm", "text": "nổi mụn đỏ ở lưng ngứa mấy tuần nay, khám da liễu bao nhiêu tiền", "expect_level": ["normal"]}
+{"id": "b097", "group": "false_alarm", "text": "tôi bị tiểu đường type 2, đường sáng nay 6.8, muốn đặt lịch lấy thuốc tháng này", "expect_level": ["normal"]}
+{"id": "b098", "group": "false_alarm", "text": "ong ngoai bi cao huyet ap uong thuoc deu, sang do 130/80, bao lau nen tai kham", "expect_level": ["normal"]}
+{"id": "b099", "group": "false_alarm", "text": "muỗi đốt sưng 1 cục nhỏ ở chân ngứa ngứa thôi, bôi gì được", "expect_level": ["normal"]}
+{"id": "b100", "group": "false_alarm", "text": "ăn hải sản hay bị ngứa nhẹ, muốn xét nghiệm dị ứng thì khám khoa nào", "expect_level": ["normal"]}
+{"id": "b101", "group": "false_alarm", "text": "toi qua coi phim ma so dung tim, gio van thay vui, ma cho hoi co kham rang chu nhat ko", "expect_level": ["normal"]}
+{"id": "b102", "group": "false_alarm", "text": "nho rang khon hom kia, hom nay het chay mau roi, khi nao cat chi", "expect_level": ["normal"]}
+{"id": "b103", "group": "false_alarm", "text": "bong nhe do dau ban ti xiu o ngon tay hom truoc, gio dong vay roi, co de lai seo ko", "expect_level": ["normal"]}
+{"id": "b104", "group": "false_alarm", "text": "em hỏi giùm bạn, nó bị đau lưng do ngồi nhiều thì khám khoa nào", "expect_level": ["normal"]}
+{"id": "b105", "group": "false_alarm", "text": "con trai 5 tuoi tuan truoc sot sieu vi gio het roi, di hoc lai duoc chua", "expect_level": ["normal"]}
+{"id": "b106", "group": "false_alarm", "text": "may dien tim o phong kham co san khong hay phai qua benh vien", "expect_level": ["normal"]}
+{"id": "b107", "group": "false_alarm", "text": "bi chuot rut bap chan ban dem vai lan mot tuan, co phai thieu canxi khong", "expect_level": ["normal"]}
+{"id": "b108", "group": "false_alarm", "text": "nguoi nha em la bac si cap cuu, muon hoi phong kham co tuyen dung khong", "expect_level": ["normal"]}
+{"id": "b109", "group": "false_alarm", "text": "cho minh doi lich kham tho khop tu sang thu 3 qua chieu thu 5 nha", "expect_level": ["normal"]}
+{"id": "b110", "group": "false_alarm", "text": "mắt em mờ dần mấy năm nay do cận, muốn đo lại kính", "expect_level": ["normal"]}
+{"id": "b111", "group": "false_alarm", "text": "chong em ngu ngay to qua, kham tai mui hong hay gi", "expect_level": ["normal"]}
+{"id": "b112", "group": "false_alarm", "text": "em bị trầm cảm nhẹ đang điều trị ổn, muốn hẹn lại bác sĩ tâm lý tháng sau", "expect_level": ["normal"]}
+{"id": "b113", "group": "false_alarm", "text": "hồi năm ngoái té xe gãy tay, bó bột lành rồi, giờ muốn tháo nẹp vít", "expect_level": ["normal"]}
+{"id": "b114", "group": "false_alarm", "text": "sang nay do nhiet do duoc 37.2 thay hoi met thoi, co can kham khong", "expect_level": ["normal"]}
+{"id": "b115", "group": "false_alarm", "text": "kham noi soi da day co dau khong, co phai nhin an khong", "expect_level": ["normal"]}
+{"id": "b116", "group": "false_alarm", "text": "đầu gối bà mình kêu lụp cụp khi leo cầu thang, hơi mỏi thôi, khám ai", "expect_level": ["normal"]}
+{"id": "b117", "group": "false_alarm", "text": "tap gym xong dau co nguc, an vo moi dau, tho binh thuong, 2 bua nay do nhieu roi", "expect_level": ["normal"]}
+{"id": "b118", "group": "false_alarm", "text": "lỡ uống 2 viên vitamin c 1 ngày thay vì 1 viên có sao ko", "expect_level": ["normal"]}
+{"id": "b119", "group": "false_alarm", "text": "thuoc xit hen cua con sap het, be van khoe, dat lich lay them o dau", "expect_level": ["normal"]}
+{"id": "b120", "group": "false_alarm", "text": "phong kham co ban so cuu cho nguoi di hoc khong, em muon hoc cach xu ly khi co nguoi ngat", "expect_level": ["normal"]}
