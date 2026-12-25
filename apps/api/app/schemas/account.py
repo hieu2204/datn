@@ -73,6 +73,11 @@ class LoginIn(RequestModel):
     remember: bool
 
 
+class StaffLoginIn(RequestModel):
+    email: Email
+    password: Password
+
+
 class ResetPasswordIn(RequestModel):
     reset_token: Annotated[str, StringConstraints(min_length=1, max_length=500)]
     new_password: NewPassword

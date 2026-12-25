@@ -222,9 +222,9 @@ def test_login_remember_and_logout(client, db, make_account):
 @pytest.mark.parametrize(
     ("role", "home"), [("receptionist", "/le-tan"), ("doctor", "/bs"), ("admin", "/quan-tri")]
 )
-def test_staff_login_ignores_remember(client, db, make_account, role, home):
+def test_staff_session_is_short(client, db, make_account, role, home):
     account = make_account(role)
-    answer = post(client, "/auth/login", email=account.email, password=TEST_PASSWORD, remember=True)
+    answer = post(client, "/auth/staff/login", email=account.email, password=TEST_PASSWORD)
     assert answer.json()["me"]["home_path"] == home
     assert "max-age" not in answer.headers["set-cookie"].lower()
     session = db.scalar(select(AuthSession))
@@ -340,3 +340,31 @@ def test_stranger_cannot_plant_a_password(new_client, db, at):
     login = {"email": EMAIL, "remember": False}
     assert post(stranger, "/auth/login", password="nguoila123", **login).status_code != 200
     assert post(owner, "/auth/login", password=SIGN_UP["password"], **login).status_code == 200
+
+
+@pytest.mark.parametrize("role", ["patient", "receptionist", "doctor", "admin"])
+def test_patients_and_staff_have_separate_doors(client, new_client, make_account, role):
+    account = make_account(role)
+    body = {"email": account.email, "password": TEST_PASSWORD}
+    doors = {"/auth/login": body | {"remember": True}, "/auth/staff/login": body}
+    right = "/auth/login" if role == "patient" else "/auth/staff/login"
+    for path, fields in doors.items():
+        browser = new_client()
+        answer = post(browser, path, **fields)
+        if path == right:
+            assert answer.json()["me"]["role"] == role
+        else:
+            # Giống hệt câu trả lời khi sai mật khẩu, không lộ đây là tài khoản loại nào.
+            wrong_password = post(client, path, **fields | {"password": "saimatkhau1"})
+            assert (answer.status_code, answer.json()) == (401, wrong_password.json())
+            assert browser.get("/api/v1/me").json()["me"] is None
+
+
+def test_staff_door_shares_the_attempt_limit(client, make_account, rate_limit_on):
+    email = make_account("admin").email
+    for turn in range(5):
+        path = "/auth/login" if turn % 2 else "/auth/staff/login"
+        extra = {"remember": False} if turn % 2 else {}
+        assert post(client, path, email=email, password="saimatkhau1", **extra).status_code == 401
+    answer = post(client, "/auth/staff/login", email=email, password=TEST_PASSWORD)
+    assert answer.json()["code"] == "RATE_LIMITED"

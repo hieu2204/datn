@@ -1541,6 +1541,47 @@
         }
       }
     },
+    "/api/v1/auth/staff/login": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Staff Login",
+        "operationId": "staff_login_api_v1_auth_staff_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffLoginIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeEnvelope"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Lỗi, xem ErrorOut",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/auth/logout": {
       "post": {
         "tags": [
@@ -11178,6 +11219,28 @@
           "server_now"
         ],
         "title": "StaffAppointmentPage"
+      },
+      "StaffLoginIn": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Password"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "email",
+          "password"
+        ],
+        "title": "StaffLoginIn"
       },
       "StaffPatient": {
         "properties": {

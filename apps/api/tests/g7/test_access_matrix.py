@@ -273,6 +273,10 @@ def world(db, dev_app, login, new_client, make_account, make_patient, make_docto
                 "password": "matkhau123",
                 "remember": False,
             },
+            "POST /auth/staff/login": {
+                "email": people["admin"].account.email,
+                "password": "matkhau123",
+            },
             "POST /auth/reset-password": {"reset_token": "a.1.b", "new_password": "matkhau456"},
             "POST /auth/google/complete": {
                 "full_name": "Người Mới",

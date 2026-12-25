@@ -30,6 +30,7 @@ from app.schemas.account import (
     RegisterIn,
     ResetPasswordIn,
     SendOtpIn,
+    StaffLoginIn,
     VerifyOtpIn,
     VerifyOtpOut,
 )
@@ -72,6 +73,16 @@ def login(actor: MaybeActor, db: Db, body: LoginIn, response: Response) -> MeEnv
     with db.begin():
         account = auth.login(db, body.email, body.password)
         token, remember = auth.open_session(db, account, remember=body.remember, replaces=actor)
+        me = auth.me_out(db, account)
+    set_session_cookie(response, token, remember=remember)
+    return MeEnvelope(me=me)
+
+
+@router.post("/staff/login")
+def staff_login(actor: MaybeActor, db: Db, body: StaffLoginIn, response: Response) -> MeEnvelope:
+    with db.begin():
+        account = auth.login(db, body.email, body.password, staff=True)
+        token, remember = auth.open_session(db, account, remember=False, replaces=actor)
         me = auth.me_out(db, account)
     set_session_cookie(response, token, remember=remember)
     return MeEnvelope(me=me)

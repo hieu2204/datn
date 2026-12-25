@@ -295,12 +295,18 @@ def register(db: Session, body: RegisterIn) -> tuple[OtpSent, str]:
     return _otp_sent(body.email), proof
 
 
-def login(db: Session, email: str, password: str) -> Account:
+def login(db: Session, email: str, password: str, *, staff: bool = False) -> Account:
+    """Bệnh nhân và nhân viên có trang riêng. Vào nhầm trang thì báo như sai mật khẩu, để trang công
+    khai không cho biết email nào là của nhân viên."""
     key = f"login:{email}"
     rate_limit.hit(key, LOGIN_LIMIT, LOGIN_WINDOW)
     account = _account_by_email(db, email)
     valid = verify_password(account.password_hash if account else None, password)
-    if not valid or account.status != AccountStatus.active:
+    if (
+        not valid
+        or account.status != AccountStatus.active
+        or (account.role != Role.patient) is not staff
+    ):
         raise AppError(ErrorCode.INVALID_CREDENTIALS)
     rate_limit.refund(db, key, LOGIN_WINDOW)
     return account

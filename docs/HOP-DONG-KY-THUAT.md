@@ -349,7 +349,8 @@ Mọi đường dẫn có tiền tố `/api/v1`. "→" là thân trả về. Mã
 | POST | `/auth/register` | K | `{full_name, email, phone, password, consent: true}` → 202 `OtpSent`. Thiếu đồng ý → `VALIDATION_ERROR`. Email đã có: vẫn 202, thư `account_exists` |
 | POST | `/auth/send-otp` | K | `{email, purpose}` → 202 `OtpSent` · `OTP_LOCKED`, `RATE_LIMITED` |
 | POST | `/auth/verify-otp` | K | `{email, purpose, code, remember?: boolean}` → `{me: Me \| null, reset_token: string \| null}`; `register`/`login` đặt cookie, `reset` trả token hạn 10 phút · `OTP_INVALID`, `OTP_EXPIRED`, `OTP_LOCKED` |
-| POST | `/auth/login` | K | `{email, password, remember: boolean}` → `{me: Me}` · `INVALID_CREDENTIALS`, `RATE_LIMITED` |
+| POST | `/auth/login` | K | chỉ bệnh nhân. `{email, password, remember: boolean}` → `{me: Me}` · `INVALID_CREDENTIALS` (cả khi là tài khoản nhân viên), `RATE_LIMITED` |
+| POST | `/auth/staff/login` | K | chỉ lễ tân, bác sĩ, admin. `{email, password}` → `{me: Me}` · `INVALID_CREDENTIALS` (cả khi là tài khoản bệnh nhân), `RATE_LIMITED` |
 | POST | `/auth/logout` | K | → 204 |
 | POST | `/auth/reset-password` | K | `{reset_token, new_password}` → 204 · `RESET_TOKEN_INVALID` |
 | GET | `/auth/google` | K | → `{enabled: boolean, signup: {email, full_name} \| null}`; `signup` là danh tính Google đang chờ đồng ý điều khoản |
@@ -566,7 +567,7 @@ Tệp trong `apps/web/app`. Nhóm thư mục cho biết chủ sở hữu.
 | Nhóm (gói) | Route |
 |---|---|
 | `(public)` (4) | `/`, `/chuyen-khoa`, `/chuyen-khoa/[id]`, `/bac-si`, `/bac-si/[id]`, `/bac-si/[id]/danh-gia`, `/bang-gia`, `/cam-nang`, `/cam-nang/[slug]`, `/huong-dan/bhyt`, `/huong-dan/quy-trinh`, `/ho-tro`, `/dieu-khoan`, `/bao-mat`, `/hop-thu-demo` |
-| `(auth)` (6) | `/dang-nhap?next=&google=`, `/dang-ky`, `/dang-ky/google?next=`, `/xac-thuc-otp?email=&muc-dich=`, `/quen-mat-khau`, `/dat-lai-mat-khau` |
+| `(auth)` (7) | `/dang-nhap?next=&google=` (bệnh nhân), `/nhan-vien/dang-nhap?next=` (lễ tân, bác sĩ, admin), `/dang-ky`, `/dang-ky/google?next=`, `/xac-thuc-otp?email=&muc-dich=`, `/quen-mat-khau`, `/dat-lai-mat-khau` |
 | `(account)` (4) | `/tai-khoan` (tổng quan), `/tai-khoan/lich-hen`, `/tai-khoan/lich-hen/[ma]`, `/tai-khoan/lich-hen/[ma]/danh-gia`, `/tai-khoan/ho-so`, `/tai-khoan/thong-bao`, `/tai-khoan/cai-dat` |
 | `(booking)` (5) | `/dat-lich?buoc=&khoa=&bac-si=&ngay=&gio=`, `/dat-lich/thanh-cong/[ma]`, `/tai-khoan/lich-hen/[ma]/doi-lich`, `/tro-ly?c=&q=` |
 | `(staff)` (6) | `/le-tan`, `/le-tan/hang-doi`, `/le-tan/check-in`, `/le-tan/dat-ho`, `/le-tan/tra-cuu`, `/le-tan/lich-bac-si`, `/bs`, `/bs/tuan`, `/quan-tri`, `/quan-tri/bac-si`, `/quan-tri/danh-gia`, `/quan-tri/tri-thuc`, `/quan-tri/log-ai`, `/quan-tri/cai-dat` |
