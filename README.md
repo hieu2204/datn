@@ -1,0 +1,128 @@
+# Bệnh viện An Tâm
+
+Web đặt lịch khám bệnh có trợ lý AI. Đồ án tốt nghiệp.
+
+> Bệnh viện, bác sĩ, người bệnh và đánh giá đều là dữ liệu minh họa; ảnh do AI tạo. Không dùng cho khám chữa bệnh thật.
+
+![Trang chủ](docs/images/trang-chu.webp)
+
+## Chức năng
+
+| Người dùng | Làm được gì |
+|---|---|
+| **Khách, bệnh nhân** | Tìm bác sĩ theo khoa, giá, ngày; đặt lịch 4 bước có giữ chỗ 10 phút; đổi, hủy lịch; quản lý hồ sơ người thân; đánh giá sau khám |
+| **Trợ lý AI** | Gợi ý khoa từ triệu chứng, trả lời về BHYT, giá, quy trình kèm nguồn; tìm giờ trống và giữ chỗ; nhận dấu hiệu cấp cứu và hướng dẫn gọi 115 |
+| **Lễ tân** | Tiếp nhận trong ngày, check-in bằng mã, hàng đợi, đặt hộ tại quầy, tra cứu bệnh nhân |
+| **Bác sĩ** | Danh sách khám hôm nay, lịch tuần, gọi vào, ghi chú, hoàn thành |
+| **Quản trị** | Thống kê, bác sĩ và lịch làm việc, ngày lễ, duyệt đánh giá, kho tri thức, nhật ký AI, cài đặt |
+
+Có giao diện sáng và tối, dùng được trên điện thoại.
+
+| Đặt lịch | Trợ lý AI giữ chỗ |
+|---|---|
+| ![Đặt lịch](docs/images/dat-lich.webp) | ![Trợ lý AI](docs/images/tro-ly-ai.webp) |
+| **Trợ lý nhận dấu hiệu cấp cứu** | **Lễ tân** |
+| ![Cấp cứu](docs/images/tro-ly-cap-cuu.webp) | ![Lễ tân](docs/images/le-tan.webp) |
+
+![Trang quản trị, giao diện tối](docs/images/quan-tri-toi.webp)
+
+## Công nghệ
+
+- **Web:** Next.js 16, React 19, TypeScript, Tailwind CSS, TanStack Query.
+- **API:** Python 3.13, FastAPI, SQLAlchemy, Alembic. Chat trả lời dần qua SSE.
+- **Dữ liệu:** PostgreSQL 16 chạy trong Docker.
+- **AI:** chế độ cơ bản bằng luật và tìm kiếm BM25; dùng Claude khi có khóa API.
+- **Kiểm thử:** pytest, Playwright, axe.
+
+## Điểm kỹ thuật chính
+
+- **Không đặt trùng:** khóa chính `(doctor_id, starts_at)` trong PostgreSQL quyết định ai được giờ, không dựa vào kiểm tra trong code.
+- **AI không tự đặt lịch:** trợ lý chỉ giữ chỗ, người dùng phải bấm Xác nhận. Hội thoại có dấu hiệu cấp cứu bị khóa đặt lịch và nhả giờ đang giữ.
+- **Dữ liệu cá nhân:** số điện thoại, CCCD, thẻ BHYT, email được che trước khi lưu hội thoại hay gửi cho mô hình.
+- **Kiểu dữ liệu một nguồn:** kiểu TypeScript sinh từ OpenAPI của API.
+
+## Cài đặt và chạy
+
+Cần Windows, Docker Desktop đang mở, Python 3.13, Node.js 24, khoảng 1,5 GB RAM trống và ba cổng 3100, 8010, 15432.
+
+```powershell
+git clone https://github.com/hieu2204/datn.git
+cd datn
+npm --prefix apps/web ci
+npm --prefix apps/web run build
+.\scripts\start.ps1
+```
+
+`start.ps1` tự tạo `.env`, bật cơ sở dữ liệu, nạp dữ liệu mẫu, rồi chạy API, worker và web. Mở <http://localhost:3100>. Những lần sau chỉ cần chạy lại `start.ps1`.
+
+Dừng tất cả, giữ dữ liệu:
+
+```powershell
+.\scripts\stop.ps1
+```
+
+### Tài khoản demo
+
+Email và mật khẩu của bệnh nhân, lễ tân, bác sĩ, admin nằm trong [accounts.json](an-tam-data/seed/accounts.json). Thư hệ thống không gửi ra ngoài, xem tại <http://localhost:3100/hop-thu-demo>.
+
+**Chỉ chạy bản này trên máy cá nhân:** hộp thư demo hiện cả mã OTP và mật khẩu demo là công khai.
+
+### Bật Claude (không bắt buộc)
+
+Điền `ANTHROPIC_API_KEY` vào `.env` rồi khởi động lại. Nội dung chat của người đã đồng ý sẽ được gửi tới Anthropic. Đặt hạn mức chi phí trong trang quản trị.
+
+## Kịch bản demo
+
+Đặt lại dữ liệu trước mỗi lần. **Mọi lịch đặt thử sẽ mất.** Đồng hồ của ứng dụng trở về 07:40 của ngày bác sĩ Lê Minh có ca.
+
+```powershell
+cd apps/api; .venv/Scripts/python -m app.seed demo-reset
+```
+
+1. Khách hỏi trợ lý "Khám BHYT cần mang gì?": có câu trả lời kèm nguồn.
+2. Nhắn "Đau ngực dữ dội, vã mồ hôi": hiện hướng dẫn gọi 115, khóa đặt lịch.
+3. Bệnh nhân An đăng nhập, mở cuộc trò chuyện mới, nhắn "Đau ngực khi leo cầu thang", trả lời câu hỏi an toàn rồi đặt bác sĩ Lê Minh lúc 09:00.
+4. Bệnh nhân Bình chọn cùng 09:00: được báo hết chỗ và gợi ý giờ khác.
+5. Lễ tân check-in bằng mã lịch rồi gọi vào.
+6. Bác sĩ Minh ghi chú và hoàn thành.
+7. An gửi đánh giá, admin duyệt, đánh giá hiện ở hồ sơ bác sĩ.
+8. Admin đổi thời gian giữ chỗ: lần giữ kế tiếp đếm theo giá trị mới.
+
+## Kiểm thử
+
+```powershell
+.\scripts\check.ps1
+```
+
+Lệnh trên chạy lint, kiểm tra kiểu, đối chiếu hợp đồng API và test backend. Thử trên trình duyệt khi hệ thống đang chạy (cần Chrome, có đặt lại dữ liệu demo):
+
+```powershell
+npm --prefix apps/web run e2e
+```
+
+Kết quả ngày 25/12/2026 trên máy phát triển (8 GB RAM):
+
+| Kiểm tra | Kết quả |
+|---|---|
+| Test backend | 681/681 đạt |
+| Thử trên trình duyệt | 41/41 đạt |
+| 100 tài khoản đặt cùng một giờ, 20 vòng | mỗi vòng đúng 1 người được |
+| 50 người dùng, nghỉ 2–5 giây mỗi trang | p95 109 ms, không lỗi |
+| 50 người bấm cùng lúc mỗi giây | p95 1080 ms, không lỗi |
+
+## Giới hạn
+
+- Luật nhận dấu hiệu cấp cứu **chưa được người có chuyên môn y duyệt** và vẫn có thể bỏ sót. Các bài cẩm nang và nội dung BHYT cần đối chiếu nguồn gốc.
+- Nhánh Claude mới được thử với máy chủ giả, chưa gọi API thật.
+- Chưa có gửi email thật, hóa đơn, kết quả khám, quét QR bằng camera.
+- Chưa thử trên Firefox, Safari và trình đọc màn hình.
+
+## Cấu trúc
+
+| Thư mục | Nội dung |
+|---|---|
+| `apps/api` | API, worker nhắc lịch, trợ lý AI, test và bộ câu đánh giá |
+| `apps/web` | Giao diện web và bài thử trình duyệt |
+| `an-tam-data` | Dữ liệu mẫu và kho tri thức của trợ lý |
+| `docs` | [Hợp đồng kỹ thuật](docs/HOP-DONG-KY-THUAT.md): API, bảng dữ liệu, mã lỗi |
+| `scripts` | Bật, tắt, kiểm tra |
