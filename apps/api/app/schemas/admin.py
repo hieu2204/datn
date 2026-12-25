@@ -1,0 +1,238 @@
+"""Quản trị vận hành (hợp đồng mục 8.5)."""
+
+from enum import StrEnum
+from typing import Annotated, Literal
+
+from pydantic import Field, StringConstraints
+
+from app.enums import AiUse, KbStatus, LeaveSession, MailKind, OutboxStatus
+from app.schemas.base import DateStr, Email, Iso, Page, PatchModel, RequestModel, ResponseModel
+from app.schemas.common import AffectedAppointment, DoctorBrief, LeaveOut, ReviewOut, Shift
+
+ShortText = Annotated[str, StringConstraints(min_length=1, max_length=200)]
+Percent = Annotated[int, Field(ge=1, le=100)]
+Usd = Annotated[float, Field(ge=0, le=10_000)]
+
+
+class OverviewAppointments(ResponseModel):
+    total: int
+    ai_chat: int
+    no_show: int
+
+
+class OverviewDay(ResponseModel):
+    date: DateStr
+    web: int
+    ai_chat: int
+    counter: int
+    closed: bool
+
+
+class OverviewAi(ResponseModel):
+    conversations: int
+    tool_calls: int
+    tool_errors: int
+    avg_latency_ms: float
+    unanswered: int
+    cost_usd: float
+    monthly_budget_usd: float
+
+
+class RecentTool(ResponseModel):
+    at: Iso
+    name: str
+    ok: bool
+    error_code: str | None
+    latency_ms: int
+
+
+class OverviewKb(ResponseModel):
+    id: str
+    title: str
+    chunk_count: int
+    status: KbStatus
+    ai_use: AiUse
+
+
+class OverviewOut(ResponseModel):
+    from_date: DateStr = Field(alias="from")
+    to_date: DateStr = Field(alias="to")
+    appointments: OverviewAppointments
+    by_day: list[OverviewDay]
+    ai: OverviewAi
+    recent_tools: list[RecentTool]
+    kb: list[OverviewKb]
+
+
+class BookingSettings(ResponseModel):
+    hold_minutes: int
+    book_ahead_days: int
+    max_reschedules: int
+    change_cancel_min_hours: int
+    no_show_after_minutes: int
+    no_show_lock_count: int
+    no_show_lock_window_days: int
+    no_show_lock_days: int
+    max_upcoming: int
+    max_patient_profiles: int
+    review_window_days: int
+    slot_minutes: int
+
+
+class AiEffort(StrEnum):
+    low = "low"
+    medium = "medium"
+    high = "high"
+
+
+class AiSettings(ResponseModel):
+    model: str
+    effort: AiEffort
+    monthly_budget_usd: float
+    warn_percent: int
+    daily_budget_usd: float
+    claude_turns_per_user_day: int
+    allow_guest: bool
+    allow_booking: bool
+    retention_days: int
+    has_api_key: bool
+    month_cost_usd: float
+    model_options: list[str]
+
+
+class EmailSettings(ResponseModel):
+    sender_name: str
+    reply_to: str
+    sent_7d: int
+    failed_7d: int
+
+
+class SettingsOut(ResponseModel):
+    booking: BookingSettings
+    ai: AiSettings
+    email: EmailSettings
+    updated_at: Iso | None
+
+
+class BookingSettingsUpdate(PatchModel):
+    hold_minutes: Annotated[int, Field(ge=1, le=60)] | None = None
+    book_ahead_days: Annotated[int, Field(ge=1, le=90)] | None = None
+    max_reschedules: Annotated[int, Field(ge=0, le=10)] | None = None
+    change_cancel_min_hours: Annotated[int, Field(ge=0, le=72)] | None = None
+    no_show_after_minutes: Annotated[int, Field(ge=5, le=240)] | None = None
+    no_show_lock_count: Annotated[int, Field(ge=1, le=20)] | None = None
+    no_show_lock_window_days: Annotated[int, Field(ge=1, le=365)] | None = None
+    no_show_lock_days: Annotated[int, Field(ge=1, le=365)] | None = None
+    max_upcoming: Annotated[int, Field(ge=1, le=20)] | None = None
+    max_patient_profiles: Annotated[int, Field(ge=1, le=20)] | None = None
+    review_window_days: Annotated[int, Field(ge=1, le=365)] | None = None
+
+
+class AiSettingsUpdate(PatchModel):
+    # Dịch vụ kiểm `model` nằm trong model_options.
+    model: ShortText | None = None
+    effort: AiEffort | None = None
+    monthly_budget_usd: Usd | None = None
+    warn_percent: Percent | None = None
+    daily_budget_usd: Usd | None = None
+    claude_turns_per_user_day: Annotated[int, Field(ge=0, le=1000)] | None = None
+    allow_guest: bool | None = None
+    allow_booking: bool | None = None
+    retention_days: Annotated[int, Field(ge=1, le=365)] | None = None
+
+
+class EmailSettingsUpdate(PatchModel):
+    sender_name: ShortText | None = None
+    reply_to: Email | None = None
+
+
+class SettingsUpdate(PatchModel):
+    booking: BookingSettingsUpdate | None = None
+    ai: AiSettingsUpdate | None = None
+    email: EmailSettingsUpdate | None = None
+
+
+class AdminReview(ReviewOut):
+    doctor: DoctorBrief
+    created_at: Iso
+
+
+class AdminReviewPage(Page[AdminReview]):
+    pass
+
+
+class ModerateReviewIn(RequestModel):
+    status: Literal["approved", "hidden"]
+
+
+class AdminDoctor(DoctorBrief):
+    active: bool
+    accepts_bhyt: bool
+    shifts: list[Shift]
+    upcoming_leaves: list[LeaveOut]
+
+
+class AdminDoctorPage(Page[AdminDoctor]):
+    pass
+
+
+class DoctorUpdate(PatchModel):
+    fee: Annotated[int, Field(ge=0, le=100_000_000)] | None = None
+    accepts_bhyt: bool | None = None
+    active: bool | None = None
+    bio: Annotated[str, StringConstraints(max_length=5000)] | None = None
+
+
+class ShiftsUpdate(RequestModel):
+    shifts: Annotated[list[Shift], Field(max_length=14)]
+    force: bool = False
+
+
+class LeavePreviewIn(RequestModel):
+    date: DateStr
+    session: LeaveSession
+
+
+class LeavePreviewOut(ResponseModel):
+    affected: list[AffectedAppointment]
+
+
+class LeaveCreate(LeavePreviewIn):
+    reason: ShortText
+    force: bool = False
+
+
+class HolidayIn(RequestModel):
+    date: DateStr
+    name: ShortText
+
+
+class HolidayOut(ResponseModel):
+    date: DateStr
+    name: str
+
+
+class HolidayList(ResponseModel):
+    items: list[HolidayOut]
+
+
+class HolidayCreated(HolidayOut):
+    affected_count: int
+
+
+class OutboxItem(ResponseModel):
+    """Không có nội dung thư: thư OTP chứa mã bí mật."""
+
+    id: str
+    kind: MailKind
+    to_email: str
+    subject: str
+    status: OutboxStatus
+    attempts: int
+    created_at: Iso
+    sent_at: Iso | None
+    is_secret: bool
+
+
+class OutboxPage(Page[OutboxItem]):
+    pass
