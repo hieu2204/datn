@@ -1,0 +1,52 @@
+{
+  "name": "antam-web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -H localhost -p 3100",
+    "build": "next build",
+    "start": "next start -H localhost -p 3100",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test:unit": "node --test \"lib/**/*.test.ts\"",
+    "check:hex": "node scripts/check-hex.mjs",
+    "gen:api": "openapi-typescript ../api/openapi.json -o lib/api/schema.d.ts --default-non-nullable=false",
+    "images": "node scripts/build-images.mjs",
+    "shots": "node scripts/ui-shots.mjs",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "@hookform/resolvers": "7.0.26",
+    "@tanstack/react-query": "5.108.9",
+    "class-variance-authority": "0.7.1",
+    "clsx": "2.1.1",
+    "lucide-react": "1.95.0",
+    "next": "16.5.3",
+    "next-themes": "0.4.6",
+    "qrcode.react": "4.2.0",
+    "radix-ui": "1.9.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-hook-form": "7.94.0",
+    "react-markdown": "10.1.0",
+    "remark-gfm": "4.0.1",
+    "sonner": "2.0.8",
+    "tailwind-merge": "3.7.3",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@fontsource/be-vietnam-pro": "5.3.1",
+    "@playwright/test": "1.66.1",
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.5.3",
+    "openapi-typescript": "7.13.0",
+    "sharp": "0.35.6",
+    "tailwindcss": "4.3.5",
+    "typescript": "5.9.3"
+  }
+}

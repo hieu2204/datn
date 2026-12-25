@@ -1,0 +1,25 @@
+/* Xuất từ biến Figma ngày 23/12/2026. Dạng: --tên: sáng; bản tối ở .dark */
+:root{
+--primary-50:#eaf3fd;--primary-100:#cfe3fa;--primary-200:#a9cdf5;--primary-400:#4a93e0;--primary-600:#0b6bcb;--primary-700:#0957a6;--primary-900:#0a2a4f;
+--teal-50:#e6f6f3;--teal-100:#c9ede6;--teal-300:#7cd3c3;--teal-500:#14a08f;--teal-600:#0d7b70;--teal-700:#0a5f56;
+--accent-50:#fff3ec;--accent-100:#ffe2d1;--accent-500:#f4895a;--accent-600:#b84e1c;--accent-700:#8f3b12;
+--bg-page:#f8f7f4;--bg-surface:#ffffff;--bg-subtle:#f2f5f9;--bg-muted:#eef2f6;--bg-inverse:#0b1a2e;
+--border-default:#dce3eb;--border-strong:#848c95;--text-primary:#0f1b2d;--text-secondary:#536173;--text-on-primary:#ffffff;--text-on-dark:#ffffff;--text-on-dark-muted:#c9d6e6;
+--success:#197b49;--success-bg:#e5f5ec;--warning:#a35a00;--warning-bg:#fff3df;--danger:#c2362b;--danger-bg:#fdecea;--info:#0b6bcb;--info-bg:#eaf3fd;--ring:#4a93e0;
+--dept-tim-mach-bg:#fdecef;--dept-tim-mach-fg:#b4234a;--dept-tai-mui-hong-bg:#eaf3fd;--dept-tai-mui-hong-fg:#0957a6;--dept-nhi-bg:#fff4d6;--dept-nhi-fg:#8a5a00;--dept-da-lieu-bg:#f3edfd;--dept-da-lieu-fg:#6a3fb5;--dept-tieu-hoa-bg:#e9f7ee;--dept-tieu-hoa-fg:#1f7a45;--dept-co-xuong-khop-bg:#eef1f5;--dept-co-xuong-khop-fg:#3f4d63;--dept-mat-bg:#e6f6f3;--dept-mat-fg:#0a6e63;--dept-rang-ham-mat-bg:#e8f4fb;--dept-rang-ham-mat-fg:#16658f;--dept-than-kinh-bg:#fbedf7;--dept-than-kinh-fg:#9a2a7c;--dept-san-phu-khoa-bg:#fff0ea;--dept-san-phu-khoa-fg:#a8441c;--dept-noi-tong-quat-bg:#eef0fd;--dept-noi-tong-quat-fg:#3f44b5;--dept-ho-hap-bg:#e3f6f8;--dept-ho-hap-fg:#0b6a78;--dept-noi-tiet-bg:#f1f7dd;--dept-noi-tiet-fg:#4d6b0a;--dept-than-tiet-nieu-bg:#f5efe6;--dept-than-tiet-nieu-fg:#6b5230;--dept-yhct-phcn-bg:#e9f1ec;--dept-yhct-phcn-fg:#285c3c;
+--footer-from:#0a1f3af2;--footer-via:#0a3a72db;--footer-to:#07494ad6;--ai-from:#0a3a72;--ai-via:#0b4f8f;--ai-to:#0b6b72;
+--gradient-hero:linear-gradient(160deg,#eaf3fd 0%,#f8f7f4 55%,#fff3ec 100%);--gradient-ai:linear-gradient(120deg,#0957a6 0%,#0b6bcb 45%,#14a08f 100%);--gradient-cta:linear-gradient(110deg,#0a2a4f 0%,#0957a6 60%,#0d7b70 100%);
+--shadow-xs:0 1px 2px #0f172a0d;--shadow-sm:0 2px 8px #0f172a0d;--shadow-md:0 8px 24px #0f172a17;--shadow-lg:0 16px 40px #0f172a1f;
+--radius-sm:6px;--radius-8:8px;--radius-md:12px;--radius-16:16px;--radius-lg:20px;--radius-2xl:24px;--radius-full:999px;
+}
+.dark{
+--primary-50:#12263f;--primary-100:#183457;--primary-200:#24497a;--primary-400:#6aa8ea;--primary-600:#4a93e0;--primary-700:#7db4ee;--primary-900:#0a1f3a;
+--teal-50:#0f2b29;--teal-100:#14403b;--teal-300:#3fa698;--teal-500:#2bbba8;--teal-600:#2bb3a1;--teal-700:#5fd0c0;
+--accent-50:#33201a;--accent-100:#4a2a1c;--accent-500:#f4895a;--accent-600:#f29a6e;--accent-700:#f7b08a;
+--bg-page:#0b1220;--bg-surface:#121c2e;--bg-subtle:#162134;--bg-muted:#1b2740;--bg-inverse:#060c18;
+--border-default:#2a3850;--border-strong:#7c8aa0;--text-primary:#e8eef7;--text-secondary:#a5b2c5;--text-on-primary:#08162b;
+--success:#4cc38a;--success-bg:#112a20;--warning:#f0a840;--warning-bg:#33250f;--danger:#ff7a6e;--danger-bg:#3a1a19;--info:#6aa8ea;--info-bg:#12263f;
+--dept-tim-mach-bg:#321d34;--dept-tim-mach-fg:#dd9cae;--dept-tai-mui-hong-bg:#102846;--dept-tai-mui-hong-fg:#90b3d7;--dept-nhi-bg:#2a2825;--dept-nhi-fg:#cab58c;--dept-da-lieu-bg:#242349;--dept-da-lieu-fg:#bca9de;--dept-tieu-hoa-bg:#152f33;--dept-tieu-hoa-fg:#9ac3ab;--dept-co-xuong-khop-bg:#1b2639;--dept-co-xuong-khop-fg:#a9afb9;--dept-mat-bg:#102c39;--dept-mat-fg:#91beb9;--dept-rang-ham-mat-bg:#132b41;--dept-rang-ham-mat-fg:#96bacd;--dept-than-kinh-bg:#2d1f3e;--dept-than-kinh-fg:#d29fc4;--dept-san-phu-khoa-bg:#30242a;--dept-san-phu-khoa-fg:#d8ab99;--dept-noi-tong-quat-bg:#1b2449;--dept-noi-tong-quat-fg:#a9abde;--dept-ho-hap-bg:#112c3d;--dept-ho-hap-fg:#91bcc2;--dept-noi-tiet-bg:#1e2c27;--dept-noi-tiet-fg:#afbc91;--dept-than-tiet-nieu-bg:#24272e;--dept-than-tiet-nieu-fg:#bcb1a2;--dept-yhct-phcn-bg:#162931;--dept-yhct-phcn-fg:#9eb6a7;
+--footer-from:#060c18f5;--footer-via:#0a1f3ae5;--footer-to:#08302fe0;--ai-from:#12305a;--ai-via:#123f66;--ai-to:#0e4a4c;
+--gradient-hero:linear-gradient(160deg,#12263f 0%,#0b1220 55%,#33201a 100%);
+}

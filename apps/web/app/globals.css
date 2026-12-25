@@ -1,0 +1,203 @@
+@import "tailwindcss";
+@import "./tokens.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+  Bảng màu, cỡ chữ, bo góc, bóng của Tailwind được thay hẳn bằng token thiết kế:
+  lớp ngoài danh sách này (màu có sẵn của Tailwind) không sinh ra CSS.
+  "inline reference": lớp tiện ích trỏ thẳng tới biến trong tokens.css, không khai lại biến.
+*/
+@theme inline reference {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --color-primary-50: var(--primary-50);
+  --color-primary-100: var(--primary-100);
+  --color-primary-200: var(--primary-200);
+  --color-primary-400: var(--primary-400);
+  --color-primary-600: var(--primary-600);
+  --color-primary-700: var(--primary-700);
+  --color-primary-900: var(--primary-900);
+  --color-teal-50: var(--teal-50);
+  --color-teal-100: var(--teal-100);
+  --color-teal-300: var(--teal-300);
+  --color-teal-500: var(--teal-500);
+  --color-teal-600: var(--teal-600);
+  --color-teal-700: var(--teal-700);
+  --color-accent-50: var(--accent-50);
+  --color-accent-100: var(--accent-100);
+  --color-accent-500: var(--accent-500);
+  --color-accent-600: var(--accent-600);
+  --color-accent-700: var(--accent-700);
+
+  --color-page: var(--bg-page);
+  --color-surface: var(--bg-surface);
+  --color-subtle: var(--bg-subtle);
+  --color-muted: var(--bg-muted);
+  --color-inverse: var(--bg-inverse);
+  --color-line: var(--border-default);
+  --color-line-strong: var(--border-strong);
+  --color-ink: var(--text-primary);
+  --color-ink-muted: var(--text-secondary);
+  --color-on-primary: var(--text-on-primary);
+  --color-on-dark: var(--text-on-dark);
+  --color-on-dark-muted: var(--text-on-dark-muted);
+
+  --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
+  --color-warning: var(--warning);
+  --color-warning-bg: var(--warning-bg);
+  --color-danger: var(--danger);
+  --color-danger-bg: var(--danger-bg);
+  --color-info: var(--info);
+  --color-info-bg: var(--info-bg);
+  --color-ring: var(--ring);
+
+  --radius-*: initial;
+  --radius-sm: var(--radius-sm);
+  --radius-8: var(--radius-8);
+  --radius-md: var(--radius-md);
+  --radius-16: var(--radius-16);
+  --radius-lg: var(--radius-lg);
+  --radius-2xl: var(--radius-2xl);
+  --radius-full: var(--radius-full);
+
+  --shadow-*: initial;
+  --shadow-xs: var(--shadow-xs);
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+
+  --font-sans: var(--font-be-vietnamese), var(--font-be-latin-ext), var(--font-be-latin), system-ui, sans-serif;
+}
+
+@theme {
+  --text-*: initial;
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-13: 0.8125rem;
+  --text-13--line-height: 1.25rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.625rem;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: 1.875rem;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 2.125rem;
+  --text-3xl: 2rem;
+  --text-3xl--line-height: 2.75rem;
+  --text-4xl: 2.5rem;
+  --text-4xl--line-height: 3.25rem;
+  --text-5xl: 2.75rem;
+  --text-5xl--line-height: 3.25rem;
+  --text-6xl: 3.5rem;
+  --text-6xl--line-height: 4.25rem;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-fade-in: fade-in 160ms var(--ease-out-soft);
+  --animate-fade-out: fade-out 120ms ease-in;
+  --animate-pop-in: pop-in 180ms var(--ease-out-soft);
+  --animate-sheet-in: sheet-in 240ms var(--ease-out-soft);
+  --animate-sheet-out: sheet-out 160ms ease-in;
+  --animate-slide-left-in: slide-left-in 220ms var(--ease-out-soft);
+  --animate-slide-right-in: slide-right-in 220ms var(--ease-out-soft);
+  --animate-shimmer: shimmer 1.6s ease-in-out infinite;
+
+  @keyframes fade-in { from { opacity: 0; } }
+  @keyframes fade-out { to { opacity: 0; } }
+  @keyframes pop-in { from { opacity: 0; scale: 0.97; } }
+  @keyframes sheet-in { from { transform: translateY(100%); } }
+  @keyframes sheet-out { to { transform: translateY(100%); } }
+  @keyframes slide-left-in { from { transform: translateX(-100%); } }
+  @keyframes slide-right-in { from { transform: translateX(100%); } }
+  @keyframes shimmer { 50% { opacity: 0.5; } }
+}
+
+@layer base {
+  :root { color-scheme: light; }
+  .dark { color-scheme: dark; }
+
+  html { scroll-padding-top: 6rem; }
+
+  body {
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+    font-family: var(--font-be-vietnamese), var(--font-be-latin-ext), var(--font-be-latin), system-ui, sans-serif;
+    font-size: 1rem;
+    line-height: 1.5rem;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  *, ::before, ::after { border-color: var(--border-default); }
+
+  h1, h2, h3, h4 { text-wrap: balance; }
+
+  button:not(:disabled), [role="button"]:not([aria-disabled="true"]), summary { cursor: pointer; }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  ::selection { background-color: var(--primary-100); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after {
+      animation-duration: 1ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 1ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Khung nội dung: tối đa 1344px, lề 48px từ 1024 trở lên. */
+@utility container-page {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 90rem;
+  padding-inline: 1rem;
+  @variant md { padding-inline: 2rem; }
+  @variant lg { padding-inline: 3rem; }
+}
+
+/* Nhãn nhỏ in hoa phía trên tiêu đề. */
+@utility eyebrow {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Vùng chạm tối thiểu 44px mà không đổi kích thước nhìn thấy. */
+@utility touch-target {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: max(100%, 2.75rem);
+    height: max(100%, 2.75rem);
+    transform: translate(-50%, -50%);
+  }
+}
+
+@utility bg-hero { background-image: var(--gradient-hero); }
+@utility bg-cta { background-image: var(--gradient-cta); }
+@utility bg-ai { background-image: linear-gradient(120deg, var(--ai-from) 0%, var(--ai-via) 50%, var(--ai-to) 100%); }
+@utility bg-footer-veil {
+  background-image: linear-gradient(120deg, var(--footer-from) 0%, var(--footer-via) 55%, var(--footer-to) 100%);
+}
+/* Nền vùng làm việc của nhân viên: ánh xanh ngọc nhạt dần xuống nền trang. */
+@utility bg-staff { background-image: linear-gradient(180deg, var(--teal-50) 0, var(--bg-page) 26rem); }
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
