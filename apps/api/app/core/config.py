@@ -22,6 +22,8 @@ class Settings(BaseSettings):
     cookie_secure: bool = False
     anthropic_api_key: SecretStr = SecretStr("")
     ai_model: str = "claude-opus-5-6"
+    google_client_id: str = ""
+    google_client_secret: SecretStr = SecretStr("")
     mail_mode: Literal["outbox"] = "outbox"
     rate_limit_enabled: bool = True
 

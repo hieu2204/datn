@@ -43,7 +43,7 @@ from app.models import (
 from app.schemas.account import ExportOut, MeOut, OtpSent, RegisterIn
 
 # Đổi khi sửa Điều khoản hoặc Chính sách bảo mật.
-CONSENT_VERSION = "2026-12"
+CONSENT_VERSION = "2026-12-25"
 
 OTP_TTL = timedelta(minutes=10)
 OTP_RESEND = timedelta(seconds=60)
@@ -81,6 +81,7 @@ def me_out(db: Session, account: Account) -> MeOut:
         booking_locked_until=locked_until,
         ai_consent=account.ai_consent_at is not None,
         unread_notifications=unread or 0,
+        google_linked=account.google_sub is not None,
         home_path=HOME_PATHS[account.role],
     )
 
@@ -241,6 +242,27 @@ def _signup_proof(email: str, password_hash: str) -> str:
     return sign("signup", email, password_hash)
 
 
+def fill_patient_account(
+    db: Session, *, email: str, full_name: str, phone: str, password_hash: str
+) -> Account:
+    """Tạo tài khoản chờ xác thực, hoặc ghi đè lần đăng ký dở của cùng email.
+
+    Chỉ gọi khi email chưa có tài khoản nào đã xác thực và đang giữ khóa của email đó.
+    """
+    account = _account_by_email(db, email, lock=True)
+    if account is None:
+        account = Account(id=new_id(), email=email, role=Role.patient, status=AccountStatus.pending)
+        account.created_at = clock.now(db)
+        db.add(account)
+    account.full_name = full_name
+    account.phone = phone
+    account.password_hash = password_hash
+    account.consent_at = clock.now(db)
+    account.consent_version = CONSENT_VERSION
+    db.flush()
+    return account
+
+
 def register(db: Session, body: RegisterIn) -> tuple[OtpSent, str]:
     """Trả thêm dấu của lần đăng ký để đặt vào cookie; `verify_otp` đòi lại dấu này.
 
@@ -262,18 +284,13 @@ def register(db: Session, body: RegisterIn) -> tuple[OtpSent, str]:
             account_id=account.id,
         )
         return _otp_sent(body.email), proof
-    if account is None:
-        account = Account(
-            id=new_id(), email=body.email, role=Role.patient, status=AccountStatus.pending
-        )
-        account.created_at = clock.now(db)
-        db.add(account)
-    account.full_name = body.full_name
-    account.phone = body.phone
-    account.password_hash = password_hash
-    account.consent_at = clock.now(db)
-    account.consent_version = CONSENT_VERSION
-    db.flush()
+    account = fill_patient_account(
+        db,
+        email=body.email,
+        full_name=body.full_name,
+        phone=body.phone,
+        password_hash=password_hash,
+    )
     _mail_otp(db, account.email, account.id, OtpPurpose.register, otp_id, code)
     return _otp_sent(body.email), proof
 
@@ -391,7 +408,10 @@ def export_data(db: Session, actor: Actor) -> ExportOut:
             "consent_version",
             "ai_consent_at",
         )
-        | {"phone_masked": mask_phone(account.phone)},
+        | {
+            "phone_masked": mask_phone(account.phone),
+            "google_linked": account.google_sub is not None,
+        },
         patients=[
             _pick(
                 patient,

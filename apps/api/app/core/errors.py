@@ -19,6 +19,7 @@ class ErrorCode(StrEnum):
     OTP_EXPIRED = "OTP_EXPIRED"
     OTP_LOCKED = "OTP_LOCKED"
     RESET_TOKEN_INVALID = "RESET_TOKEN_INVALID"
+    GOOGLE_EXPIRED = "GOOGLE_EXPIRED"
     UNAUTHENTICATED = "UNAUTHENTICATED"
     SESSION_EXPIRED = "SESSION_EXPIRED"
     INVALID_CREDENTIALS = "INVALID_CREDENTIALS"
@@ -56,6 +57,7 @@ CATALOG: dict[ErrorCode, tuple[int, str]] = {
     ErrorCode.OTP_EXPIRED: (400, "Mã xác thực đã hết hạn. Vui lòng lấy mã mới."),
     ErrorCode.OTP_LOCKED: (429, "Bạn đã nhập sai quá nhiều lần. Vui lòng thử lại sau."),
     ErrorCode.RESET_TOKEN_INVALID: (400, "Yêu cầu đặt lại mật khẩu đã hết hạn hoặc không đúng."),
+    ErrorCode.GOOGLE_EXPIRED: (400, "Lượt đăng nhập bằng Google đã hết hạn. Vui lòng thử lại."),
     ErrorCode.UNAUTHENTICATED: (401, "Vui lòng đăng nhập để tiếp tục."),
     ErrorCode.SESSION_EXPIRED: (401, "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại."),
     ErrorCode.INVALID_CREDENTIALS: (401, "Email hoặc mật khẩu không đúng."),

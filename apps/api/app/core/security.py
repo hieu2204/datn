@@ -47,6 +47,8 @@ def verify_password(password_hash: str | None, password: str) -> bool:
 
 
 SIGNUP_COOKIE = "antam_signup"
+GOOGLE_FLOW_COOKIE = "antam_google_flow"
+GOOGLE_SIGNUP_COOKIE = "antam_google_signup"
 
 
 def sign(*parts: str) -> str:
@@ -174,6 +176,11 @@ def clear_session_cookie(response: Response) -> None:
 
 def set_signup_cookie(response: Response, proof: str) -> None:
     _set_cookie(response, SIGNUP_COOKIE, proof, 24 * 3600)
+
+
+def set_google_cookie(response: Response, name: str, value: str) -> None:
+    """Hạn thật nằm trong giá trị đã ký; cookie mất khi đóng trình duyệt. Rỗng là xóa."""
+    _set_cookie(response, name, value, None if value else 0)
 
 
 def guest_id_of(request: Request) -> str | None:

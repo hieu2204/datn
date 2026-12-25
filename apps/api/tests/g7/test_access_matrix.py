@@ -274,6 +274,11 @@ def world(db, dev_app, login, new_client, make_account, make_patient, make_docto
                 "remember": False,
             },
             "POST /auth/reset-password": {"reset_token": "a.1.b", "new_password": "matkhau456"},
+            "POST /auth/google/complete": {
+                "full_name": "Người Mới",
+                "phone": "0911111111",
+                "consent": True,
+            },
             "PATCH /me": {"phone": "0911111112"},
             "POST /me/change-password": {
                 "current_password": "matkhau123",
@@ -340,6 +345,7 @@ ROLE_OF = {
 EXPECTED_REFUSAL = {
     ("POST", "/auth/verify-otp"): "OTP_EXPIRED",
     ("POST", "/auth/reset-password"): "RESET_TOKEN_INVALID",
+    ("POST", "/auth/google/complete"): "GOOGLE_EXPIRED",
 }
 IGNORED_TABLES = {"sessions", "audit_logs", "rate_limits"}
 
@@ -372,7 +378,7 @@ def test_endpoint(method, shape, world, db):
     path = "/api/v1" + shape.replace("{}", "%s") % tuple(values)
 
     def call(who):
-        response = people[who].request(method, path, json=body)
+        response = people[who].request(method, path, json=body, follow_redirects=False)
         assert response.status_code < 500, (who, response.text)
         assert_no_leak(who, shape, response)
         return response

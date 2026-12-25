@@ -136,6 +136,8 @@ class Account(Base):
     id: Mapped[StrPk]
     email: Mapped[str] = mapped_column(unique=True)
     password_hash: Mapped[str]
+    # Trường `sub` của Google: cố định cả khi người dùng đổi địa chỉ Gmail.
+    google_sub: Mapped[str | None] = mapped_column(unique=True)
     full_name: Mapped[str]
     phone: Mapped[str | None]
     role: Mapped[Role]

@@ -47,7 +47,7 @@ def from_contract() -> dict[tuple[str, str], Endpoint]:
         if match := ROW.match(line):
             method, path, query, permission, answer = match.groups()
             public, roles = PERMISSIONS[permission]
-            status = re.search(r"→ (20[0-9])\b", answer)
+            status = re.search(r"→ (20[0-9]|302)\b", answer)
             endpoints[method, _shape(path)] = Endpoint(
                 public,
                 roles,

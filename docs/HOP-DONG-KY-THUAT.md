@@ -38,6 +38,7 @@ Trình duyệt chỉ gọi `http://localhost:3100/api/v1/...`; `next.config.ts` 
 | `WEB_ORIGIN` | `http://localhost:3100` | dùng để kiểm `Origin` |
 | `API_INTERNAL_URL` | `http://127.0.0.1:8010` | Next dùng ở phía máy chủ |
 | `COOKIE_SECURE` | `false` | `true` khi HTTPS |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | trống | trống = ẩn đăng nhập Google. Người dùng tự điền |
 | `ANTHROPIC_API_KEY` | trống | trống = chế độ cơ bản. Người dùng tự điền |
 | `AI_MODEL` | `claude-opus-5-6` | chỉ là giá trị khởi tạo; sau đó đọc `settings` |
 | `MAIL_MODE` | `outbox` | chỉ có giá trị này, không gửi thật |
@@ -130,11 +131,11 @@ Chuyển khác → `INVALID_STATE`. Gọi hủy lần hai trên lịch đã hủ
 
 ## 4. CSDL
 
-Chỉ gói 0 tạo migration (Alembic, `0001_init`). `id` là `text` PK trừ khi ghi khác. `?` = cho phép null. `ts` = `timestamptz`.
+Migration Alembic: `0001_init`, `0002_google_sub`. `id` là `text` PK trừ khi ghi khác. `?` = cho phép null. `ts` = `timestamptz`.
 
 | Bảng | Cột |
 |---|---|
-| `accounts` | id, email (unique, chữ thường), password_hash, full_name, phone?, role, doctor_id?, status (`pending`/`active`/`disabled`), email_verified_at ts?, booking_locked_until ts?, consent_at ts?, consent_version?, ai_consent_at ts?, is_demo bool, created_at ts |
+| `accounts` | id, email (unique, chữ thường), password_hash, google_sub? (unique), full_name, phone?, role, doctor_id?, status (`pending`/`active`/`disabled`), email_verified_at ts?, booking_locked_until ts?, consent_at ts?, consent_version?, ai_consent_at ts?, is_demo bool, created_at ts |
 | `sessions` | token_hash (PK, SHA-256), account_id, remember bool, created_at, last_seen_at, expires_at |
 | `otps` | id, email, purpose, code_hash (HMAC), attempts int, expires_at, used_at?, locked_until?, created_at |
 | `rate_limits` | key, window_start ts, count int; PK (key, window_start) |
@@ -215,6 +216,8 @@ SQL trên chưa chạy thử; gói 2 phải chứng minh bằng test đồng th�
 - Mọi yêu cầu khác GET: `Origin` phải bằng `WEB_ORIGIN` và thân là JSON (hoặc không có thân); sai → 403 `CSRF_FAILED`. GET không đổi dữ liệu.
 - Mật khẩu Argon2id, ít nhất 8 ký tự, có chữ và số.
 - OTP 6 số, hạn 10 phút, dùng một lần, gửi lại sau 60 giây, sai 5 lần khóa mã của email + mục đích đó 15 phút. Nhân viên không dùng OTP email.
+- Đăng nhập Google: OpenID Connect, luồng mã ủy quyền có `state`, `nonce`, PKCE; máy chủ tự đổi mã. Chỉ nhận email đã xác thực thuộc Gmail hoặc Google Workspace. Tài khoản khớp theo `google_sub`, chưa có thì theo email rồi gắn lại. Email mới hoặc đang `pending`: chỉ tạo tài khoản sau khi đồng ý điều khoản, mật khẩu và tên của lần đăng ký dở bị thay. Nhân viên không dùng Google. Phiên 12 giờ.
+- Cookie `antam_google_flow` (10 phút) và `antam_google_signup` (15 phút): HttpOnly, SameSite=Lax, ký HMAC. `?google=` nhận `da-huy`, `het-han`, `khong-ho-tro`, `khong-dung-duoc`, `loi`.
 - Phản hồi đăng ký, gửi OTP, đăng nhập sai không tiết lộ email có tồn tại hay không.
 - Quyền khai báo ở `app/core/permissions.py`: mỗi route có đúng một `require(...)`. Test duyệt `app.routes`; route chưa khai báo → đỏ.
 - Khách → 401 `UNAUTHENTICATED`; sai vai trò → 403 `FORBIDDEN`; dữ liệu của người khác → **404** `NOT_FOUND`.
@@ -242,6 +245,7 @@ Thân lỗi luôn là `{"code": "...", "message": "câu tiếng Việt cho ngư�
 | 400 | `OTP_EXPIRED` | |
 | 429 | `OTP_LOCKED` | `{retry_after}` giây |
 | 400 | `RESET_TOKEN_INVALID` | |
+| 400 | `GOOGLE_EXPIRED` | |
 | 401 | `UNAUTHENTICATED` | |
 | 401 | `SESSION_EXPIRED` | có cookie nhưng hết hạn |
 | 401 | `INVALID_CREDENTIALS` | |
@@ -289,7 +293,7 @@ interface Slot { starts_at: Iso; time: string; session: Session; status: SlotSta
 interface Day  { date: DateStr; weekday: number; status: DayStatus; note: string | null /* "Bác sĩ nghỉ", "Tết Dương lịch"... */; available_count: number; slots: Slot[] }
 interface Hold { hold_id: string; doctor: DoctorBrief; starts_at: Iso; ends_at: Iso; expires_at: Iso; server_now: Iso; fee: number; for_appointment_code: string | null }
 
-interface Me { id: string; email: string; full_name: string; phone_masked: string | null; role: Role; doctor_id: string | null; booking_locked_until: Iso | null; ai_consent: boolean; unread_notifications: number; home_path: string /* "/tai-khoan", "/le-tan", "/bs", "/quan-tri" */ }
+interface Me { id: string; email: string; full_name: string; phone_masked: string | null; role: Role; doctor_id: string | null; booking_locked_until: Iso | null; ai_consent: boolean; unread_notifications: number; google_linked: boolean; home_path: string /* "/tai-khoan", "/le-tan", "/bs", "/quan-tri" */ }
 interface Patient { id: string; full_name: string; relation: Relation; dob: DateStr; age: number; gender: Gender; phone_masked: string | null; bhyt_masked: string | null; upcoming_count: number }
 
 interface Appointment {
@@ -348,6 +352,10 @@ Mọi đường dẫn có tiền tố `/api/v1`. "→" là thân trả về. Mã
 | POST | `/auth/login` | K | `{email, password, remember: boolean}` → `{me: Me}` · `INVALID_CREDENTIALS`, `RATE_LIMITED` |
 | POST | `/auth/logout` | K | → 204 |
 | POST | `/auth/reset-password` | K | `{reset_token, new_password}` → 204 · `RESET_TOKEN_INVALID` |
+| GET | `/auth/google` | K | → `{enabled: boolean, signup: {email, full_name} \| null}`; `signup` là danh tính Google đang chờ đồng ý điều khoản |
+| GET | `/auth/google/start?next=` | K | → 302 sang Google, đặt cookie `antam_google_flow`. Chưa cấu hình → về `/dang-nhap?google=loi` |
+| GET | `/auth/google/callback?code=&state=&error=` | K | → 302: đã có tài khoản → đăng nhập, về `next`; người mới → `/dang-ky/google`; lỗi → `/dang-nhap?google=<lý do>` |
+| POST | `/auth/google/complete` | K | `{full_name, phone, consent: true}` → `{me: Me}` · `GOOGLE_EXPIRED` |
 | GET | `/me` | K | → `{me: Me \| null, server_now}` (khách nhận `null`, không 401) |
 | PATCH | `/me` | TK | `{full_name?, phone?}` → `{me: Me}` |
 | POST | `/me/change-password` | TK | `{current_password, new_password}` → 204 · `INVALID_CREDENTIALS` |
@@ -558,7 +566,7 @@ Tệp trong `apps/web/app`. Nhóm thư mục cho biết chủ sở hữu.
 | Nhóm (gói) | Route |
 |---|---|
 | `(public)` (4) | `/`, `/chuyen-khoa`, `/chuyen-khoa/[id]`, `/bac-si`, `/bac-si/[id]`, `/bac-si/[id]/danh-gia`, `/bang-gia`, `/cam-nang`, `/cam-nang/[slug]`, `/huong-dan/bhyt`, `/huong-dan/quy-trinh`, `/ho-tro`, `/dieu-khoan`, `/bao-mat`, `/hop-thu-demo` |
-| `(auth)` (4) | `/dang-nhap?next=`, `/dang-ky`, `/xac-thuc-otp?email=&muc-dich=`, `/quen-mat-khau`, `/dat-lai-mat-khau` |
+| `(auth)` (6) | `/dang-nhap?next=&google=`, `/dang-ky`, `/dang-ky/google?next=`, `/xac-thuc-otp?email=&muc-dich=`, `/quen-mat-khau`, `/dat-lai-mat-khau` |
 | `(account)` (4) | `/tai-khoan` (tổng quan), `/tai-khoan/lich-hen`, `/tai-khoan/lich-hen/[ma]`, `/tai-khoan/lich-hen/[ma]/danh-gia`, `/tai-khoan/ho-so`, `/tai-khoan/thong-bao`, `/tai-khoan/cai-dat` |
 | `(booking)` (5) | `/dat-lich?buoc=&khoa=&bac-si=&ngay=&gio=`, `/dat-lich/thanh-cong/[ma]`, `/tai-khoan/lich-hen/[ma]/doi-lich`, `/tro-ly?c=&q=` |
 | `(staff)` (6) | `/le-tan`, `/le-tan/hang-doi`, `/le-tan/check-in`, `/le-tan/dat-ho`, `/le-tan/tra-cuu`, `/le-tan/lich-bac-si`, `/bs`, `/bs/tuan`, `/quan-tri`, `/quan-tri/bac-si`, `/quan-tri/danh-gia`, `/quan-tri/tri-thuc`, `/quan-tri/log-ai`, `/quan-tri/cai-dat` |

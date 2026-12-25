@@ -56,6 +56,8 @@ def pytest_configure(config: pytest.Config) -> None:
         RATE_LIMIT_ENABLED="false",
         # Test không bao giờ được gọi API thật.
         ANTHROPIC_API_KEY="",
+        GOOGLE_CLIENT_ID="",
+        GOOGLE_CLIENT_SECRET="",
     )
 
 

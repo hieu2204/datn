@@ -32,6 +32,7 @@ class MeOut(ResponseModel):
     booking_locked_until: Iso | None
     ai_consent: bool
     unread_notifications: int
+    google_linked: bool
     home_path: str
 
 
@@ -75,6 +76,22 @@ class LoginIn(RequestModel):
 class ResetPasswordIn(RequestModel):
     reset_token: Annotated[str, StringConstraints(min_length=1, max_length=500)]
     new_password: NewPassword
+
+
+class GoogleSignup(ResponseModel):
+    email: str
+    full_name: str
+
+
+class GoogleState(ResponseModel):
+    enabled: bool
+    signup: GoogleSignup | None
+
+
+class GoogleCompleteIn(RequestModel):
+    full_name: FullName
+    phone: Phone
+    consent: Literal[True]
 
 
 class MeEnvelope(ResponseModel):

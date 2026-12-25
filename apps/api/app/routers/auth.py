@@ -1,18 +1,29 @@
 """Đăng ký, OTP, đăng nhập (gói 1)."""
 
-from fastapi import APIRouter, Request, Response
+from typing import Annotated
+from urllib.parse import urlencode
 
+from fastapi import APIRouter, Query, Request, Response
+from fastapi.responses import RedirectResponse
+
+from app.core.config import settings
 from app.core.db import Db, DbRoute
 from app.core.permissions import MaybeActor
 from app.core.security import (
+    GOOGLE_FLOW_COOKIE,
+    GOOGLE_SIGNUP_COOKIE,
     SESSION_COOKIE,
     SIGNUP_COOKIE,
     clear_session_cookie,
     revoke_session,
+    set_google_cookie,
     set_session_cookie,
     set_signup_cookie,
 )
 from app.schemas.account import (
+    GoogleCompleteIn,
+    GoogleSignup,
+    GoogleState,
     LoginIn,
     MeEnvelope,
     OtpSent,
@@ -22,7 +33,7 @@ from app.schemas.account import (
     VerifyOtpIn,
     VerifyOtpOut,
 )
-from app.services import auth
+from app.services import auth, google
 
 router = APIRouter(prefix="/auth", tags=["auth"], route_class=DbRoute)
 
@@ -79,3 +90,78 @@ def logout(actor: MaybeActor, db: Db, request: Request, response: Response) -> N
 def reset_password(actor: MaybeActor, db: Db, body: ResetPasswordIn) -> None:
     with db.begin():
         auth.reset_password(db, body.reset_token, body.new_password)
+
+
+# --- Google -------------------------------------------------------------------
+
+ShortQuery = Annotated[str | None, Query(max_length=2000)]
+
+
+def _to_web(path: str, **query: str | None) -> RedirectResponse:
+    values = {name: value for name, value in query.items() if value}
+    suffix = f"?{urlencode(values)}" if values else ""
+    return RedirectResponse(settings.web_origin + path + suffix, status_code=302)
+
+
+@router.get("/google")
+def google_state(actor: MaybeActor, request: Request) -> GoogleState:
+    identity = google.read_signup(request.cookies.get(GOOGLE_SIGNUP_COOKIE))
+    signup = GoogleSignup(email=identity.email, full_name=identity.full_name) if identity else None
+    return GoogleState(enabled=google.enabled(), signup=signup)
+
+
+# Trình duyệt mở thẳng hai địa chỉ dưới đây nên lỗi chuyển về trang đăng nhập, không trả JSON.
+@router.get("/google/start", status_code=302, response_class=RedirectResponse)
+def google_start(
+    actor: MaybeActor, next_path: Annotated[str | None, Query(alias="next")] = None
+) -> RedirectResponse:
+    if not google.enabled():
+        return _to_web("/dang-nhap", google="loi", next=google.safe_next(next_path))
+    url, flow = google.begin(next_path)
+    response = RedirectResponse(url, status_code=302)
+    set_google_cookie(response, GOOGLE_FLOW_COOKIE, flow)
+    return response
+
+
+@router.get("/google/callback", status_code=302, response_class=RedirectResponse)
+def google_callback(
+    actor: MaybeActor,
+    db: Db,
+    request: Request,
+    code: ShortQuery = None,
+    state: ShortQuery = None,
+    error: ShortQuery = None,
+) -> RedirectResponse:
+    flow = request.cookies.get(GOOGLE_FLOW_COOKIE)
+    next_path = google.next_of(flow)
+    try:
+        identity = google.identify(flow, state, code, error)
+        with db.begin():
+            account = google.find_account(db, identity)
+            if account:
+                token, remember = auth.open_session(db, account, remember=False, replaces=actor)
+                home = auth.HOME_PATHS[account.role]
+    except google.GoogleRefused as refused:
+        response = _to_web("/dang-nhap", google=refused.reason, next=next_path)
+    else:
+        if account:
+            response = _to_web(next_path or home)
+            set_session_cookie(response, token, remember=remember)
+        else:
+            response = _to_web("/dang-ky/google", next=next_path)
+            set_google_cookie(response, GOOGLE_SIGNUP_COOKIE, google.seal_signup(identity))
+    set_google_cookie(response, GOOGLE_FLOW_COOKIE, "")
+    return response
+
+
+@router.post("/google/complete")
+def google_complete(
+    actor: MaybeActor, db: Db, body: GoogleCompleteIn, request: Request, response: Response
+) -> MeEnvelope:
+    with db.begin():
+        account = google.complete(db, request.cookies.get(GOOGLE_SIGNUP_COOKIE), body)
+        token, remember = auth.open_session(db, account, remember=False, replaces=actor)
+        me = auth.me_out(db, account)
+    set_session_cookie(response, token, remember=remember)
+    set_google_cookie(response, GOOGLE_SIGNUP_COOKIE, "")
+    return MeEnvelope(me=me)
