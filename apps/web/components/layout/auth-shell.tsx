@@ -1,4 +1,4 @@
-import { ArrowLeft, Check, User } from "lucide-react";
+import { ArrowLeft, Check, Stethoscope, User } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -6,7 +6,18 @@ import { Logo } from "./logo";
 import { MAIN_ID, SkipLink } from "./skip-link";
 import { ThemeToggle } from "./theme-toggle";
 
-const benefits = ["Xem giờ trống theo thời gian thực", "Đặt lịch cho cả gia đình với tối đa 5 hồ sơ", "Email xác nhận và nhắc lịch tự động"];
+const intros = {
+  patient: {
+    icon: User,
+    headline: "Đặt lịch khám, xem lịch hẹn và hỏi trợ lý AI ở một nơi",
+    points: ["Xem giờ trống theo thời gian thực", "Đặt lịch cho cả gia đình với tối đa 5 hồ sơ", "Email xác nhận và nhắc lịch tự động"],
+  },
+  staff: {
+    icon: Stethoscope,
+    headline: "Trang làm việc của nhân viên bệnh viện",
+    points: ["Lễ tân: tiếp nhận, check-in và đặt lịch hộ", "Bác sĩ: lịch khám hôm nay và lịch tuần", "Quản trị: bác sĩ, đánh giá, kho tri thức và cài đặt"],
+  },
+};
 
 interface AuthShellProps {
   title: string;
@@ -14,10 +25,12 @@ interface AuthShellProps {
   children: ReactNode;
   /** Dòng số liệu trong khung trắng bên trái, lấy từ GET /hospital. */
   highlight?: ReactNode;
+  audience?: keyof typeof intros;
 }
 
 /** Khung đăng nhập, đăng ký, OTP, quên mật khẩu: ảnh bên trái từ 1024px, thẻ biểu mẫu bên phải. */
-export function AuthShell({ title, description, children, highlight }: AuthShellProps) {
+export function AuthShell({ title, description, children, highlight, audience = "patient" }: AuthShellProps) {
+  const { icon: Icon, headline, points } = intros[audience];
   return (
     <div className="grid min-h-dvh lg:grid-cols-[39%_1fr]">
       <SkipLink />
@@ -28,15 +41,15 @@ export function AuthShell({ title, description, children, highlight }: AuthShell
         <div>
           <div className="flex items-start gap-3.5">
             <span aria-hidden className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-8 bg-primary-50 text-primary-600">
-              <User className="size-5" />
+              <Icon className="size-5" />
             </span>
-            <p className="text-2xl font-semibold">Đặt lịch khám, xem lịch hẹn và hỏi trợ lý AI ở một nơi</p>
+            <p className="text-2xl font-semibold">{headline}</p>
           </div>
           <ul className="mt-6 flex flex-col gap-4">
-            {benefits.map((benefit) => (
-              <li key={benefit} className="flex items-center gap-3">
+            {points.map((point) => (
+              <li key={point} className="flex items-center gap-3">
                 <Check aria-hidden className="size-5 shrink-0" />
-                {benefit}
+                {point}
               </li>
             ))}
           </ul>

@@ -24,6 +24,7 @@ export function GoogleButton({ next, enabled }: GoogleButtonProps) {
 
   function open() {
     const target = next === undefined ? window.location.pathname + window.location.search : next;
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- đường dẫn API, chuyển tiếp sang Google
     window.location.assign(`${window.location.origin}/api/v1/auth/google/start${target ? `?next=${encodeURIComponent(target)}` : ""}`);
   }
 

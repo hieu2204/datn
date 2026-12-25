@@ -42,12 +42,13 @@ export function useSetMe() {
 }
 
 export function useLogout() {
+  const client = useQueryClient();
   return useMutation({
     mutationFn: () => api.post("/auth/logout"),
     // Tải lại hẳn trang để không còn dữ liệu sức khỏe nào trong bộ nhớ trình duyệt.
     onSuccess: () => {
-      // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- cố ý tải lại cả trang
-      window.location.assign("/");
+      const role = client.getQueryData<{ me: Me | null }>(ME_KEY)?.me?.role;
+      window.location.assign(role && role !== "patient" ? STAFF_LOGIN : "/");
     },
   });
 }
@@ -58,8 +59,11 @@ export function safeNextPath(next: string | null | undefined, fallback: string):
   return next;
 }
 
-export function loginPath(next: string): string {
-  return `/dang-nhap?next=${encodeURIComponent(next)}`;
+const STAFF_LOGIN = "/nhan-vien/dang-nhap";
+
+/** Bệnh nhân và nhân viên đăng nhập ở hai trang riêng. */
+export function loginPath(next: string, staff = false): string {
+  return `${staff ? STAFF_LOGIN : "/dang-nhap"}?next=${encodeURIComponent(next)}`;
 }
 
 /** Bộ gác của các khung cần đăng nhập. Quyền thật do API kiểm, đây chỉ để điều hướng. */
@@ -68,9 +72,10 @@ export function useRequireRole(...roles: Role[]) {
   const router = useRouter();
   const pathname = usePathname();
   const isGuest = session.me === null;
+  const staff = !roles.includes("patient");
   useEffect(() => {
-    if (isGuest) router.replace(loginPath(pathname + window.location.search));
-  }, [isGuest, pathname, router]);
+    if (isGuest) router.replace(loginPath(pathname + window.location.search, staff));
+  }, [isGuest, pathname, router, staff]);
   const allowed = session.me ? roles.includes(session.me.role) : false;
   return { ...session, allowed, forbidden: Boolean(session.me) && !allowed };
 }

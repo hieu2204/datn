@@ -11,7 +11,7 @@ const outDir = path.join(root, "docs/anh-san-pham");
 const base = "http://localhost:3100";
 const headers = { Origin: base };
 const seed = JSON.parse(await readFile(path.join(root, "an-tam-data/seed/accounts.json"), "utf8"));
-const emailOf = (id) => seed.accounts.find((account) => account.id === id).email;
+const accountOf = (id) => seed.accounts.find((account) => account.id === id);
 
 const apiDir = path.join(root, "apps/api");
 execFileSync(path.join(apiDir, ".venv/Scripts/python.exe"), ["-m", "app.seed", "demo-reset"], { cwd: apiDir, env: { ...process.env, PYTHONUTF8: "1" }, stdio: "inherit" });
@@ -23,7 +23,12 @@ try {
   for (const who of [null, "acc-an", "acc-letan", "acc-bs-minh", "acc-admin"]) {
     const context = await browser.newContext();
     if (who) {
-      const response = await context.request.post(`${base}/api/v1/auth/login`, { headers, data: { email: emailOf(who), password: seed.password, remember: false } });
+      const { email, role } = accountOf(who);
+      const isPatient = role === "patient";
+      const response = await context.request.post(`${base}/api/v1/auth/${isPatient ? "login" : "staff/login"}`, {
+        headers,
+        data: { email, password: seed.password, ...(isPatient && { remember: false }) },
+      });
       if (!response.ok()) throw new Error(`Không đăng nhập được ${who}: ${response.status()}`);
     }
     states[who] = await context.storageState();
@@ -61,6 +66,7 @@ try {
     { name: "tro-ly-cap-cuu", who: "acc-an", url: emergency },
     { name: "chuyen-khoa", who: null, url: "/chuyen-khoa" },
     { name: "dang-nhap", who: null, url: "/dang-nhap" },
+    { name: "dang-nhap-nhan-vien", who: null, url: "/nhan-vien/dang-nhap" },
     { name: "dat-lich-buoc-1", who: null, url: "/dat-lich?khoa=tim-mach" },
     { name: "lich-cua-toi", who: "acc-an", url: "/tai-khoan/lich-hen" },
     { name: "chi-tiet-lich-hen", who: "acc-an", url: `/tai-khoan/lich-hen/${upcoming[0].code}`, full: true },

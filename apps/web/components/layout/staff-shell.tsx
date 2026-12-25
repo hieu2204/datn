@@ -112,7 +112,7 @@ function StaffNav({ me, role, rail = false, onNavigate }: { me: Me; role: StaffR
   );
 }
 
-/** Khung làm việc của lễ tân, bác sĩ, quản trị. Khách bị chuyển tới /dang-nhap, sai vai trò thì báo rõ. */
+/** Khung làm việc của lễ tân, bác sĩ, quản trị. Khách bị chuyển tới /nhan-vien/dang-nhap, sai vai trò thì báo rõ. */
 export function StaffShell({ role, children }: { role: StaffRole; children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const { me, allowed, forbidden, isError, error, refetch } = useRequireRole(role);

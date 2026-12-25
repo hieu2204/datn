@@ -10,7 +10,7 @@ export const API = `${ORIGIN}/api/v1`;
 
 interface Seed {
   password: string;
-  accounts: { id: string; email: string; full_name: string }[];
+  accounts: { id: string; email: string; full_name: string; role: string }[];
 }
 const seed = JSON.parse(readFileSync(path.join(root, "an-tam-data/seed/accounts.json"), "utf8")) as Seed;
 export const PASSWORD = seed.password;
@@ -20,6 +20,13 @@ export function emailOf(who: Who): string {
   const account = seed.accounts.find(({ id }) => id === who);
   if (!account) throw new Error(`Không có tài khoản ${who} trong seed`);
   return account.email;
+}
+
+/** Bệnh nhân và nhân viên đăng nhập ở hai địa chỉ riêng. */
+export function loginRequest(who: Who): { url: string; data: Record<string, unknown> } {
+  const data = { email: emailOf(who), password: PASSWORD };
+  const isStaff = seed.accounts.find(({ id }) => id === who)?.role !== "patient";
+  return isStaff ? { url: `${API}/auth/staff/login`, data } : { url: `${API}/auth/login`, data: { ...data, remember: false } };
 }
 
 /** Đưa CSDL demo về đầu buổi: 07:40 ngày Lê Minh có ca sáng, giờ 09:00 còn trống. */
@@ -48,10 +55,8 @@ export const test = base.extend<{ open: Open }>({
       contexts.push(context);
       context.on("page", (page) => watch(page, problems, expectHttp, tracing));
       if (who) {
-        const response = await context.request.post(`${API}/auth/login`, {
-          headers: { Origin: ORIGIN },
-          data: { email: emailOf(who), password: PASSWORD, remember: false },
-        });
+        const { url, data } = loginRequest(who);
+        const response = await context.request.post(url, { headers: { Origin: ORIGIN }, data });
         expect(response.status(), `đăng nhập ${who}`).toBe(200);
       }
       return context.newPage();

@@ -109,7 +109,6 @@ export function LoginForm({ next, googleEnabled, googleError }: LoginFormProps) 
         </Link>
       </p>
       <ArrowLink href="/bac-si">Tiếp tục xem bác sĩ không cần đăng nhập</ArrowLink>
-      <p className="rounded-md bg-muted p-4 text-13 text-ink-muted">Nhân viên bệnh viện đăng nhập tại cùng trang này; hệ thống tự chuyển đến trang làm việc theo vai trò.</p>
     </form>
   );
 }

@@ -22,6 +22,7 @@ const guestPages = [
   "/bao-mat",
   "/hop-thu-demo",
   "/dang-nhap",
+  "/nhan-vien/dang-nhap",
   "/dang-ky",
   "/xac-thuc-otp?muc-dich=dang-ky",
   "/quen-mat-khau",

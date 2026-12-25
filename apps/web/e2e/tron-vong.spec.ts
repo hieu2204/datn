@@ -1,4 +1,4 @@
-import { API, bookingUrl, demoDay, demoReset, expect, finishBooking, PASSWORD, readMail, slot, test } from "./helpers";
+import { API, bookingUrl, demoDay, demoReset, emailOf, expect, finishBooking, ORIGIN, PASSWORD, readMail, slot, test, type Who } from "./helpers";
 
 test.beforeEach(demoReset);
 
@@ -84,11 +84,37 @@ test("đăng ký, lấy mã OTP trong hộp thư giả, sai mã bị báo, đún
   await expect(page.getByText("Đỗ Thử Nghiệm").first()).toBeVisible();
 });
 
+test("bệnh nhân và nhân viên đăng nhập ở hai trang riêng", async ({ open }) => {
+  const page = await open(null, { expectHttp: [401] });
+  const signIn = async (who: Who) => {
+    await page.getByLabel("Email").fill(emailOf(who));
+    await page.getByLabel("Mật khẩu", { exact: true }).fill(PASSWORD);
+    await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
+  };
+  const refused = page.getByText("Email hoặc mật khẩu không đúng.");
+
+  await page.goto("/dang-nhap");
+  await expect(page.locator("main")).not.toContainText(/nhân viên/i);
+  await signIn("acc-admin");
+  await expect(refused).toBeVisible();
+
+  await page.goto("/quan-tri/log-ai");
+  await expect(page).toHaveURL(/\/nhan-vien\/dang-nhap\?next=/);
+  await expect(page.getByTestId("google-login")).toHaveCount(0);
+  await signIn("acc-an");
+  await expect(refused).toBeVisible();
+  await signIn("acc-admin");
+  await expect(page).toHaveURL(`${ORIGIN}/quan-tri/log-ai`);
+  await page.getByRole("button", { name: "Đăng xuất" }).click();
+  await expect(page).toHaveURL(`${ORIGIN}/nhan-vien/dang-nhap`);
+});
+
 test("sai quyền: trang và API đều chặn", async ({ open }) => {
   const guest = await open(null, { expectHttp: [401] });
   for (const target of ["/tai-khoan", "/le-tan", "/bs", "/quan-tri"]) {
     await guest.goto(target);
-    await expect(guest).toHaveURL(new RegExp(`/dang-nhap\\?next=${encodeURIComponent(target)}`));
+    const login = target === "/tai-khoan" ? "/dang-nhap" : "/nhan-vien/dang-nhap";
+    await expect(guest).toHaveURL(`${ORIGIN}${login}?next=${encodeURIComponent(target)}`);
   }
   const cases = [
     { who: "acc-an", pages: ["/le-tan", "/bs", "/quan-tri", "/quan-tri/cai-dat"], apis: ["/staff/appointments", "/admin/settings", "/admin/ai-logs"] },
