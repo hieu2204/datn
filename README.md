@@ -10,7 +10,7 @@ Web đặt lịch khám bệnh có trợ lý AI. Đồ án tốt nghiệp.
 
 | Người dùng | Làm được gì |
 |---|---|
-| **Khách, bệnh nhân** | Tìm bác sĩ theo khoa, giá, ngày; đặt lịch 4 bước có giữ chỗ 10 phút; đổi, hủy lịch; quản lý hồ sơ người thân; đánh giá sau khám |
+| **Khách, bệnh nhân** | Tìm bác sĩ theo khoa, giá, ngày; đăng nhập bằng email hoặc Google; đặt lịch 4 bước có giữ chỗ 10 phút; đổi, hủy lịch; quản lý hồ sơ người thân; đánh giá sau khám |
 | **Trợ lý AI** | Gợi ý khoa từ triệu chứng, trả lời về BHYT, giá, quy trình kèm nguồn; tìm giờ trống và giữ chỗ; nhận dấu hiệu cấp cứu và hướng dẫn gọi 115 |
 | **Lễ tân** | Tiếp nhận trong ngày, check-in bằng mã, hàng đợi, đặt hộ tại quầy, tra cứu bệnh nhân |
 | **Bác sĩ** | Danh sách khám hôm nay, lịch tuần, gọi vào, ghi chú, hoàn thành |
@@ -67,6 +67,18 @@ Email và mật khẩu của bệnh nhân, lễ tân, bác sĩ, admin nằm tron
 
 **Chỉ chạy bản này trên máy cá nhân:** hộp thư demo hiện cả mã OTP và mật khẩu demo là công khai.
 
+### Bật đăng nhập Google (không bắt buộc)
+
+Chưa điền mã thì nút Google không hiện. Để bật:
+
+1. Vào [Google Cloud Console](https://console.cloud.google.com/), tạo một project.
+2. Mở **Google Auth Platform**, khai báo tên ứng dụng, chọn đối tượng **External**. Khi ứng dụng còn ở chế độ thử nghiệm, thêm các Gmail sẽ dùng vào **Test users**.
+3. Vào **Clients**, tạo client loại **Web application** với **Authorized redirect URI**:
+   `http://localhost:3100/api/v1/auth/google/callback`
+4. Chép Client ID và Client secret vào `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` trong `.env`, rồi chạy `.\scripts\stop.ps1` và `.\scripts\start.ps1`.
+
+Chỉ nhận địa chỉ Gmail hoặc Google Workspace, và chỉ dành cho bệnh nhân. Người vào lần đầu phải đồng ý điều khoản trước khi có tài khoản; email đã có tài khoản thì được gắn với Google.
+
 ### Bật Claude (không bắt buộc)
 
 Điền `ANTHROPIC_API_KEY` vào `.env` rồi khởi động lại. Nội dung chat của người đã đồng ý sẽ được gửi tới Anthropic. Đặt hạn mức chi phí trong trang quản trị.
@@ -104,7 +116,7 @@ Kết quả ngày 25/12/2026 trên máy phát triển (8 GB RAM):
 
 | Kiểm tra | Kết quả |
 |---|---|
-| Test backend | 681/681 đạt |
+| Test backend | 728/728 đạt |
 | Thử trên trình duyệt | 41/41 đạt |
 | 100 tài khoản đặt cùng một giờ, 20 vòng | mỗi vòng đúng 1 người được |
 | 50 người dùng, nghỉ 2–5 giây mỗi trang | p95 109 ms, không lỗi |
