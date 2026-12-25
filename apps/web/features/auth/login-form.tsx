@@ -17,6 +17,7 @@ import { Field } from "@/components/ui/field";
 import { Input, PasswordInput } from "@/components/ui/input";
 import { ArrowLink } from "@/features/public/section";
 import { emailField } from "./fields";
+import { GoogleButton } from "./google-button";
 import { otpPath, saveOtpRequest } from "./otp-request";
 import { useLeaveWhenSignedIn } from "./use-after-login";
 
@@ -25,11 +26,26 @@ type Values = z.infer<typeof schema>;
 
 const linkClasses = "touch-target rounded-sm text-sm font-semibold text-primary-700 underline-offset-4 hover:underline";
 
-export function LoginForm({ next }: { next: string | null }) {
+/** Lý do máy chủ gửi về ở `?google=`. */
+const googleErrors: Partial<Record<string, string>> = {
+  "da-huy": "Bạn đã hủy đăng nhập bằng Google.",
+  "het-han": "Lượt đăng nhập bằng Google đã hết hạn. Hãy thử lại.",
+  "khong-ho-tro": "Chỉ dùng được tài khoản Google có địa chỉ Gmail hoặc Google Workspace. Hãy đăng nhập bằng email.",
+  "khong-dung-duoc": "Không đăng nhập được bằng tài khoản Google này. Hãy dùng email và mật khẩu.",
+  loi: "Chưa kết nối được với Google. Hãy thử lại sau hoặc đăng nhập bằng email.",
+};
+
+interface LoginFormProps {
+  next: string | null;
+  googleEnabled: boolean;
+  googleError: string | null;
+}
+
+export function LoginForm({ next, googleEnabled, googleError }: LoginFormProps) {
   const router = useRouter();
   const setMe = useSetMe();
   const leaving = useLeaveWhenSignedIn(next);
-  const [formError, setFormError] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>((googleError && googleErrors[googleError]) || null);
   const [sendingCode, setSendingCode] = useState(false);
   const { register, control, handleSubmit, trigger, getValues, setError, setFocus, resetField, formState } = useForm<Values>({
     resolver: zodResolver(schema),
@@ -81,6 +97,7 @@ export function LoginForm({ next }: { next: string | null }) {
         Đăng nhập
       </Button>
       <p className="flex items-center gap-4 text-13 text-ink-muted before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">hoặc</p>
+      <GoogleButton next={next} enabled={googleEnabled} />
       <Button variant="secondary" size="lg" fullWidth className="max-sm:px-3 max-sm:text-sm" loading={sendingCode} disabled={isSubmitting || leaving} onClick={() => void sendCode()}>
         {!sendingCode && <Mail aria-hidden />}
         Đăng nhập bằng mã gửi qua email

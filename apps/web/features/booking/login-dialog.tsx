@@ -15,6 +15,7 @@ import { Checkbox } from "@/components/ui/choice";
 import { Dialog } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
 import { Input, PasswordInput } from "@/components/ui/input";
+import { GoogleButton } from "@/features/auth/google-button";
 
 const schema = z.object({
   email: z.email("Email chưa đúng, ví dụ ten@example.com"),
@@ -77,6 +78,7 @@ export function LoginForm({ onSuccess, submitLabel = "Đăng nhập" }: { onSucc
       <Button type="submit" size="lg" fullWidth loading={isSubmitting}>
         {submitLabel}
       </Button>
+      <GoogleButton />
       <p className="text-center text-sm text-ink-muted">
         Chưa có tài khoản?{" "}
         <Link href="/dang-ky" className="touch-target rounded-sm font-semibold text-primary-700 hover:underline">

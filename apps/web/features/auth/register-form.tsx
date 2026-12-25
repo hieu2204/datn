@@ -11,10 +11,11 @@ import { api } from "@/lib/api/client";
 import { applyFormError } from "@/lib/errors";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/choice";
 import { Field } from "@/components/ui/field";
 import { Input, PasswordInput } from "@/components/ui/input";
+import { ConsentField } from "./consent-field";
 import { emailField, fullNameField, newPasswordField, normalizePhone, phoneField } from "./fields";
+import { GoogleButton } from "./google-button";
 import { otpPath, saveOtpRequest } from "./otp-request";
 import { PasswordRules } from "./password-rules";
 import { useLeaveWhenSignedIn } from "./use-after-login";
@@ -30,7 +31,7 @@ type Values = z.infer<typeof schema>;
 
 const linkClasses = "font-semibold text-primary-700 underline-offset-4 hover:underline";
 
-export function RegisterForm({ next }: { next: string | null }) {
+export function RegisterForm({ next, googleEnabled }: { next: string | null; googleEnabled: boolean }) {
   const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
   const leaving = useLeaveWhenSignedIn(next);
@@ -76,36 +77,12 @@ export function RegisterForm({ next }: { next: string | null }) {
       <Controller
         control={control}
         name="consent"
-        render={({ field }) => (
-          <div>
-            <Checkbox
-              checked={field.value}
-              onCheckedChange={field.onChange}
-              aria-invalid={Boolean(errors.consent) || undefined}
-              label={
-                <>
-                  Tôi đồng ý với{" "}
-                  <Link href="/dieu-khoan" target="_blank" className={linkClasses}>
-                    Điều khoản sử dụng
-                  </Link>{" "}
-                  và cho phép xử lý dữ liệu sức khỏe theo{" "}
-                  <Link href="/bao-mat" target="_blank" className={linkClasses}>
-                    Chính sách bảo mật
-                  </Link>
-                </>
-              }
-            />
-            {errors.consent && (
-              <p role="alert" className="mt-1 text-13 text-danger">
-                {errors.consent.message}
-              </p>
-            )}
-          </div>
-        )}
+        render={({ field }) => <ConsentField checked={field.value} onChange={field.onChange} error={errors.consent?.message} />}
       />
       <Button type="submit" size="lg" fullWidth loading={isSubmitting || isSubmitSuccessful || leaving}>
         Đăng ký
       </Button>
+      <GoogleButton next={next} enabled={googleEnabled} />
       <p className="text-sm text-ink-muted">
         Đã có tài khoản?{" "}
         <Link href={next ? `/dang-nhap?next=${encodeURIComponent(next)}` : "/dang-nhap"} className={`touch-target ${linkClasses}`}>

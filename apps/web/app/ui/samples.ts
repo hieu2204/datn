@@ -197,6 +197,7 @@ export function sampleMe(role: Role): Me {
     doctor_id: role === "doctor" ? "le-minh" : null,
     booking_locked_until: null,
     ai_consent: false,
+    google_linked: false,
     unread_notifications: role === "patient" ? 4 : 0,
     home_path: homes[role],
   };

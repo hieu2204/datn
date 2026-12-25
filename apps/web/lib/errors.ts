@@ -26,6 +26,7 @@ const messages = {
   OTP_EXPIRED: "Mã đã hết hạn. Hãy bấm gửi lại mã.",
   OTP_LOCKED: (d) => `Bạn đã nhập sai quá nhiều lần.${waitText(d)}`,
   RESET_TOKEN_INVALID: "Phiên đặt lại mật khẩu đã hết hạn. Hãy yêu cầu mã mới.",
+  GOOGLE_EXPIRED: "Lượt đăng nhập bằng Google đã hết hạn. Hãy thử lại.",
   UNAUTHENTICATED: "Bạn cần đăng nhập để tiếp tục.",
   SESSION_EXPIRED: "Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.",
   INVALID_CREDENTIALS: "Email hoặc mật khẩu không đúng.",

@@ -486,6 +486,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/google": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Google State */
+        get: operations["google_state_api_v1_auth_google_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/google/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Google Start */
+        get: operations["google_start_api_v1_auth_google_start_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/google/callback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Google Callback */
+        get: operations["google_callback_api_v1_auth_google_callback_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/google/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Google Complete */
+        post: operations["google_complete_api_v1_auth_google_complete_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -2427,7 +2495,7 @@ export interface components {
          * ErrorCode
          * @enum {string}
          */
-        ErrorCode: "VALIDATION_ERROR" | "OTP_INVALID" | "OTP_EXPIRED" | "OTP_LOCKED" | "RESET_TOKEN_INVALID" | "UNAUTHENTICATED" | "SESSION_EXPIRED" | "INVALID_CREDENTIALS" | "FORBIDDEN" | "CSRF_FAILED" | "ACCOUNT_LOCKED" | "NOT_FOUND" | "SLOT_TAKEN" | "SLOT_UNAVAILABLE" | "HOLD_EXISTS" | "HOLD_EXPIRED" | "LIMIT_UPCOMING" | "LIMIT_PROFILES" | "PATIENT_BUSY" | "PATIENT_IN_USE" | "TOO_LATE" | "MAX_RESCHEDULES" | "INVALID_STATE" | "DOCTOR_BUSY" | "CHECKIN_WRONG_DAY" | "CHECKIN_TOO_LATE" | "REVIEW_NOT_ALLOWED" | "LEAVE_CONFLICT" | "CONVERSATION_LOCKED" | "CHAT_GUEST_DISABLED" | "RATE_LIMITED" | "INTERNAL" | "NOT_IMPLEMENTED";
+        ErrorCode: "VALIDATION_ERROR" | "OTP_INVALID" | "OTP_EXPIRED" | "OTP_LOCKED" | "RESET_TOKEN_INVALID" | "GOOGLE_EXPIRED" | "UNAUTHENTICATED" | "SESSION_EXPIRED" | "INVALID_CREDENTIALS" | "FORBIDDEN" | "CSRF_FAILED" | "ACCOUNT_LOCKED" | "NOT_FOUND" | "SLOT_TAKEN" | "SLOT_UNAVAILABLE" | "HOLD_EXISTS" | "HOLD_EXPIRED" | "LIMIT_UPCOMING" | "LIMIT_PROFILES" | "PATIENT_BUSY" | "PATIENT_IN_USE" | "TOO_LATE" | "MAX_RESCHEDULES" | "INVALID_STATE" | "DOCTOR_BUSY" | "CHECKIN_WRONG_DAY" | "CHECKIN_TOO_LATE" | "REVIEW_NOT_ALLOWED" | "LEAVE_CONFLICT" | "CONVERSATION_LOCKED" | "CHAT_GUEST_DISABLED" | "RATE_LIMITED" | "INTERNAL" | "NOT_IMPLEMENTED";
         /** ErrorData */
         ErrorData: {
             /** Code */
@@ -2487,6 +2555,31 @@ export interface components {
          * @enum {string}
          */
         Gender: "male" | "female" | "other";
+        /** GoogleCompleteIn */
+        GoogleCompleteIn: {
+            /** Full Name */
+            full_name: string;
+            /** Phone */
+            phone: string;
+            /**
+             * Consent
+             * @constant
+             */
+            consent: true;
+        };
+        /** GoogleSignup */
+        GoogleSignup: {
+            /** Email */
+            email: string;
+            /** Full Name */
+            full_name: string;
+        };
+        /** GoogleState */
+        GoogleState: {
+            /** Enabled */
+            enabled: boolean;
+            signup: components["schemas"]["GoogleSignup"] | null;
+        };
         /**
          * GuideId
          * @enum {string}
@@ -2966,6 +3059,8 @@ export interface components {
             ai_consent: boolean;
             /** Unread Notifications */
             unread_notifications: number;
+            /** Google Linked */
+            google_linked: boolean;
             /** Home Path */
             home_path: string;
         };
@@ -4974,6 +5069,128 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Lỗi, xem ErrorOut */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    google_state_api_v1_auth_google_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoogleState"];
+                };
+            };
+            /** @description Lỗi, xem ErrorOut */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    google_start_api_v1_auth_google_start_get: {
+        parameters: {
+            query?: {
+                next?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            302: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Lỗi, xem ErrorOut */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    google_callback_api_v1_auth_google_callback_get: {
+        parameters: {
+            query?: {
+                code?: string | null;
+                state?: string | null;
+                error?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            302: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Lỗi, xem ErrorOut */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    google_complete_api_v1_auth_google_complete_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GoogleCompleteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeEnvelope"];
+                };
             };
             /** @description Lỗi, xem ErrorOut */
             default: {

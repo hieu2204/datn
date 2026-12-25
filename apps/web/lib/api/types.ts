@@ -44,6 +44,7 @@ export type Day = Schemas["DayOut"];
 
 // Tài khoản và đặt lịch
 export type Me = Schemas["MeOut"];
+export type GoogleState = Schemas["GoogleState"];
 export type Patient = Schemas["PatientOut"];
 export type Hold = Schemas["HoldOut"];
 export type Appointment = Schemas["AppointmentOut"];

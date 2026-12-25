@@ -87,7 +87,7 @@ const passwordSchema = z
   .refine((values) => values.new_password === values.confirm, { path: ["confirm"], message: "Hai mật khẩu chưa giống nhau" });
 const emptyPasswords = { current_password: "", new_password: "", confirm: "" };
 
-function PasswordForm() {
+function PasswordForm({ me }: { me: Me }) {
   const [formError, setFormError] = useState<string | null>(null);
   const { register, control, handleSubmit, setError, reset, formState } = useForm({ resolver: zodResolver(passwordSchema), defaultValues: emptyPasswords });
   const { errors, isSubmitting } = formState;
@@ -108,6 +108,15 @@ function PasswordForm() {
   return (
     <form noValidate onSubmit={handleSubmit(submit)} className="flex flex-col gap-4">
       {formError && <Alert tone="danger">{formError}</Alert>}
+      {me.google_linked && (
+        <Alert tone="neutral">
+          Bạn đăng nhập được bằng Google. Nếu tài khoản chưa từng có mật khẩu,{" "}
+          <Link href="/quen-mat-khau" className="font-semibold text-primary-700 underline-offset-4 hover:underline">
+            đặt mật khẩu qua email
+          </Link>
+          .
+        </Alert>
+      )}
       <Field label="Mật khẩu hiện tại" error={errors.current_password?.message}>
         <PasswordInput {...register("current_password")} />
       </Field>
@@ -205,7 +214,7 @@ export function AccountSettings() {
         <ProfileForm me={me} />
       </SettingsCard>
       <SettingsCard icon={KeyRound} title="Mật khẩu" description="Đổi mật khẩu sẽ đăng xuất mọi thiết bị khác, trừ thiết bị này.">
-        <PasswordForm />
+        <PasswordForm me={me} />
       </SettingsCard>
       <SettingsCard icon={Bot} title="Trợ lý AI" description="Bạn quyết định nội dung trò chuyện có được gửi cho mô hình Claude hay không.">
         <AiConsent me={me} />

@@ -12,7 +12,7 @@ export default function PrivacyPage() {
       title="Chính sách bảo mật"
       description="Hệ thống lưu gì, ai xem được, gửi cho ai và bạn yêu cầu xóa ra sao."
       icon={ShieldCheck}
-      updated="23/12/2026"
+      updated="25/12/2026"
       sections={[
         {
           id: "du-lieu",
@@ -22,6 +22,9 @@ export default function PrivacyPage() {
               <ul>
                 <li>
                   <strong>Tài khoản:</strong> họ tên, email, số điện thoại. Mật khẩu chỉ lưu dạng băm Argon2id, không đọc ngược lại được.
+                </li>
+                <li>
+                  <strong>Đăng nhập bằng Google</strong> (nếu bạn chọn): hệ thống nhận họ tên, email và mã tài khoản từ Google. Google biết bạn đã đăng nhập vào An Tâm, nhưng không nhận thông tin khám.
                 </li>
                 <li>
                   <strong>Hồ sơ người khám:</strong> họ tên, quan hệ, ngày sinh, giới tính, số điện thoại. Mã thẻ BHYT chỉ lưu dạng đã che bớt số.
@@ -102,7 +105,7 @@ export default function PrivacyPage() {
         {
           id: "cookie",
           title: "Cookie",
-          content: <p>Trang chỉ dùng cookie cần thiết: một cookie phiên đăng nhập và một cookie nhận ra cuộc trò chuyện của khách. Lựa chọn giao diện sáng, tối lưu trong trình duyệt của bạn. Không có cookie quảng cáo hay theo dõi.</p>,
+          content: <p>Trang chỉ dùng cookie cần thiết: một cookie phiên đăng nhập và một cookie nhận ra cuộc trò chuyện của khách, và cookie ngắn hạn trong lúc đăng ký hoặc đăng nhập bằng Google. Lựa chọn giao diện sáng, tối lưu trong trình duyệt của bạn. Không có cookie quảng cáo hay theo dõi.</p>,
         },
         {
           id: "quyen",
