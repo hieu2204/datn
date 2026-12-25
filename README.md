@@ -63,7 +63,12 @@ Dừng tất cả, giữ dữ liệu:
 
 ### Tài khoản demo
 
-Email và mật khẩu của bệnh nhân, lễ tân, bác sĩ, admin nằm trong [accounts.json](an-tam-data/seed/accounts.json). Thư hệ thống không gửi ra ngoài, xem tại <http://localhost:3100/hop-thu-demo>.
+Email và mật khẩu của bệnh nhân, lễ tân, bác sĩ, admin nằm trong [accounts.json](an-tam-data/seed/accounts.json). Hai trang đăng nhập tách riêng:
+
+- Bệnh nhân: <http://localhost:3100/dang-nhap>
+- Lễ tân, bác sĩ, admin: <http://localhost:3100/nhan-vien/dang-nhap>
+
+Thư hệ thống không gửi ra ngoài, xem tại <http://localhost:3100/hop-thu-demo>.
 
 **Chỉ chạy bản này trên máy cá nhân:** hộp thư demo hiện cả mã OTP và mật khẩu demo là công khai.
 
@@ -116,8 +121,8 @@ Kết quả ngày 25/12/2026 trên máy phát triển (8 GB RAM):
 
 | Kiểm tra | Kết quả |
 |---|---|
-| Test backend | 728/728 đạt |
-| Thử trên trình duyệt | 41/41 đạt |
+| Test backend | 734/734 đạt |
+| Thử trên trình duyệt | 42/42 đạt |
 | 100 tài khoản đặt cùng một giờ, 20 vòng | mỗi vòng đúng 1 người được |
 | 50 người dùng, nghỉ 2–5 giây mỗi trang | p95 109 ms, không lỗi |
 | 50 người bấm cùng lúc mỗi giây | p95 1080 ms, không lỗi |
