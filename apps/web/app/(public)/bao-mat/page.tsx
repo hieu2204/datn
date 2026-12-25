@@ -1,0 +1,128 @@
+import { ShieldCheck } from "lucide-react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { legalLink, LegalPage, MailLink } from "@/features/public/legal-page";
+import { SUPPORT_EMAIL } from "@/lib/site";
+
+export const metadata: Metadata = { title: "Chính sách bảo mật" };
+
+export default function PrivacyPage() {
+  return (
+    <LegalPage
+      title="Chính sách bảo mật"
+      description="Hệ thống lưu gì, ai xem được, gửi cho ai và bạn yêu cầu xóa ra sao."
+      icon={ShieldCheck}
+      updated="23/12/2026"
+      sections={[
+        {
+          id: "du-lieu",
+          title: "Dữ liệu được lưu",
+          content: (
+            <>
+              <ul>
+                <li>
+                  <strong>Tài khoản:</strong> họ tên, email, số điện thoại. Mật khẩu chỉ lưu dạng băm Argon2id, không đọc ngược lại được.
+                </li>
+                <li>
+                  <strong>Hồ sơ người khám:</strong> họ tên, quan hệ, ngày sinh, giới tính, số điện thoại. Mã thẻ BHYT chỉ lưu dạng đã che bớt số.
+                </li>
+                <li>
+                  <strong>Lịch hẹn:</strong> bác sĩ, giờ khám, lý do khám, ghi chú của bác sĩ và đánh giá của bạn.
+                </li>
+                <li>
+                  <strong>Trò chuyện với trợ lý:</strong> nội dung sau khi đã che số điện thoại, số căn cước, mã thẻ BHYT và email.
+                </li>
+              </ul>
+              <p>Đây là bản demo của đồ án. Vui lòng không nhập thông tin sức khỏe thật.</p>
+            </>
+          ),
+        },
+        {
+          id: "muc-dich",
+          title: "Mục đích sử dụng",
+          content: <p>Dữ liệu chỉ dùng để đặt và quản lý lịch khám, nhắc lịch, tiếp đón tại quầy và trả lời câu hỏi của bạn. Không dùng để quảng cáo, không bán cho bên khác.</p>,
+        },
+        {
+          id: "ai-xem",
+          title: "Ai xem được",
+          content: (
+            <ul>
+              <li>Bạn xem được dữ liệu trong tài khoản của mình.</li>
+              <li>Lễ tân xem thông tin để tiếp đón, số điện thoại và thẻ BHYT được che một phần, và không thấy lý do khám.</li>
+              <li>Bác sĩ xem lý do khám và ghi chú của lịch do mình khám.</li>
+              <li>Quản trị viên xem được nhật ký trò chuyện đã che thông tin cá nhân. Mỗi lần nhân viên mở hồ sơ hoặc nhật ký đều được ghi lại.</li>
+            </ul>
+          ),
+        },
+        {
+          id: "tro-ly-ai",
+          title: "Trợ lý AI và bên nhận dữ liệu",
+          content: (
+            <>
+              <p>
+                Trợ lý có hai chế độ. Ở <strong>chế độ cơ bản</strong>, câu hỏi được xử lý ngay trên máy chủ của hệ thống, không gửi ra ngoài.
+              </p>
+              <p>
+                Khi chế độ <strong>Claude</strong> được bật và bạn đã đồng ý, nội dung trò chuyện (đã che số điện thoại, số căn cước, mã thẻ BHYT và email) được gửi tới <strong>Anthropic</strong>, công ty cung cấp mô hình Claude, có máy chủ ở nước ngoài. Với mô hình đang chọn mặc định (claude-opus-5-6), Anthropic lưu dữ liệu này <strong>30 ngày</strong>.
+              </p>
+              <p>
+                Che tự động có thể sót, nên đừng gõ họ tên hay thông tin nhận dạng vào khung chat. Bạn rút lại đồng ý bất cứ lúc nào ở{" "}
+                <Link href="/tai-khoan/cai-dat" className={legalLink}>
+                  Cài đặt tài khoản
+                </Link>
+                ; khi đó trợ lý quay về chế độ cơ bản.
+              </p>
+            </>
+          ),
+        },
+        {
+          id: "email",
+          title: "Email",
+          content: (
+            <p>
+              Bản demo dùng <strong>hộp thư giả</strong>, không gửi email thật ra ngoài. Mã xác thực và thư xác nhận nằm ở trang{" "}
+              <Link href="/hop-thu-demo" className={legalLink}>
+                Hộp thư giả
+              </Link>
+              , ai mở được bản demo đều xem được. Đây là thêm một lý do để không dùng thông tin thật.
+            </p>
+          ),
+        },
+        {
+          id: "thoi-han",
+          title: "Thời hạn lưu",
+          content: (
+            <ul>
+              <li>Cuộc trò chuyện với trợ lý: mặc định 90 ngày, sau đó tự xóa.</li>
+              <li>Phiên đăng nhập: 12 giờ, hoặc 30 ngày nếu bạn chọn Ghi nhớ đăng nhập.</li>
+              <li>Tài khoản, hồ sơ và lịch hẹn: tới khi bạn yêu cầu xóa hoặc bản demo được đặt lại.</li>
+            </ul>
+          ),
+        },
+        {
+          id: "cookie",
+          title: "Cookie",
+          content: <p>Trang chỉ dùng cookie cần thiết: một cookie phiên đăng nhập và một cookie nhận ra cuộc trò chuyện của khách. Lựa chọn giao diện sáng, tối lưu trong trình duyệt của bạn. Không có cookie quảng cáo hay theo dõi.</p>,
+        },
+        {
+          id: "quyen",
+          title: "Quyền của bạn",
+          content: (
+            <>
+              <p>
+                Bạn xem, sửa thông tin và tải bản sao dữ liệu ở{" "}
+                <Link href="/tai-khoan/cai-dat" className={legalLink}>
+                  Cài đặt tài khoản
+                </Link>
+                .
+              </p>
+              <p>
+                <strong>Xóa dữ liệu:</strong> gửi yêu cầu tới <MailLink address={SUPPORT_EMAIL} /> từ email đã đăng ký. Hệ thống chưa có nút tự xóa tài khoản.
+              </p>
+            </>
+          ),
+        },
+      ]}
+    />
+  );
+}
