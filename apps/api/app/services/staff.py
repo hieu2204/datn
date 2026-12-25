@@ -1,0 +1,591 @@
+"""Nghiệp vụ của lễ tân và bác sĩ (gói 2)."""
+
+import re
+from collections import Counter, defaultdict
+from collections.abc import Sequence
+from datetime import date, datetime, timedelta
+from typing import Any
+
+from sqlalchemy import and_, func, or_, select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session, contains_eager
+from sqlalchemy.sql.elements import ColumnElement
+
+from app.core import audit, clock, settings_store
+from app.core.errors import AppError, ErrorCode
+from app.core.masking import mask_bhyt, mask_phone
+from app.core.security import Actor
+from app.core.text import fold
+from app.enums import AppointmentStatus, Channel, EventType, Relation, Role
+from app.models import Account, Appointment, Department, Doctor, Patient
+from app.schemas.common import DoctorBrief
+from app.schemas.staff import (
+    ChannelStats,
+    CounterBookingIn,
+    DayStats,
+    DoctorScheduleItem,
+    DoctorsSchedule,
+    MyWeek,
+    QueueItem,
+    QueueOut,
+    StaffAppointment,
+    StaffAppointmentPage,
+    StaffPatient,
+    StaffPatientBrief,
+    StaffPatientDetail,
+    WeekDay,
+)
+from app.services import booking, notifications
+
+SEARCH_LIMIT = 20
+PATIENT_HISTORY_LIMIT = 50
+QR_PREFIX = "ANTAM:"
+# Dưới số chữ số này thì không coi là SĐT, tránh dò ra cả loạt người bệnh.
+MIN_PHONE_DIGITS = 4
+
+
+# --- Đọc và trình bày --------------------------------------------------------
+
+
+def _staff_out(
+    actor: Actor, appointments: Sequence[Appointment], now: datetime, wait: timedelta
+) -> list[StaffAppointment]:
+    today = clock.to_vn(now).date()
+    result = []
+    for item in appointments:
+        is_own_doctor = actor.role == Role.doctor and actor.doctor_id == item.doctor_id
+        result.append(
+            StaffAppointment(
+                code=item.code,
+                status=item.status,
+                channel=item.channel,
+                starts_at=item.starts_at,
+                ends_at=item.ends_at,
+                doctor=DoctorBrief.model_validate(item.doctor),
+                patient=StaffPatientBrief(**_patient_fields(item.patient, today)),
+                reason=item.reason if is_own_doctor else None,
+                doctor_note=item.doctor_note if is_own_doctor else None,
+                use_bhyt=item.use_bhyt,
+                checked_in_at=item.checked_in_at,
+                started_at=item.started_at,
+                completed_at=item.completed_at,
+                allowed_actions=_allowed_actions(actor, item, now, wait),
+            )
+        )
+    return result
+
+
+def _patient_fields(patient: Patient, today: date) -> dict[str, Any]:
+    return {
+        "id": patient.id,
+        "full_name": patient.full_name,
+        "gender": patient.gender,
+        "age": booking.age_on(patient.dob, today),
+        "phone_masked": mask_phone(patient.phone),
+        "bhyt_masked": patient.bhyt_masked,
+    }
+
+
+def _allowed_actions(
+    actor: Actor, appointment: Appointment, now: datetime, wait: timedelta
+) -> list[str]:
+    status = appointment.status
+    if actor.role == Role.receptionist:
+        if status == AppointmentStatus.confirmed:
+            return [] if _check_in_error(appointment, now, wait) else ["check_in"]
+        return ["start"] if status == AppointmentStatus.checked_in else []
+    if actor.doctor_id != appointment.doctor_id:
+        return []
+    return {
+        AppointmentStatus.checked_in: ["start"],
+        AppointmentStatus.in_progress: ["note", "complete"],
+    }.get(status, [])
+
+
+def _present(
+    db: Session, actor: Actor, appointments: Sequence[Appointment], now: datetime
+) -> list[StaffAppointment]:
+    return _staff_out(actor, appointments, now, _no_show_wait(db))
+
+
+def _no_show_wait(db: Session) -> timedelta:
+    return timedelta(minutes=settings_store.get(db, "booking.no_show_after_minutes"))
+
+
+def _on_day(day: date) -> tuple[ColumnElement[bool], ...]:
+    start, end = booking.day_bounds(day)
+    return Appointment.starts_at >= start, Appointment.starts_at < end
+
+
+def list_day(
+    db: Session,
+    actor: Actor,
+    day: date | None,
+    doctor_id: str | None,
+    status: AppointmentStatus | None,
+    page: int,
+    page_size: int,
+) -> StaffAppointmentPage:
+    now = clock.now(db)
+    day = day or clock.to_vn(now).date()
+    if actor.role == Role.doctor:
+        # So với chuỗi rỗng khi tài khoản chưa gắn bác sĩ: không thấy lịch nào.
+        doctor_id = actor.doctor_id or ""
+    scope = list(_on_day(day))
+    if doctor_id is not None:
+        scope.append(Appointment.doctor_id == doctor_id)
+
+    by_status: Counter[AppointmentStatus] = Counter()
+    by_channel: Counter[Channel] = Counter()
+    rows = db.execute(
+        select(Appointment.status, Appointment.channel, func.count())
+        .where(*scope)
+        .group_by(Appointment.status, Appointment.channel)
+    )
+    for row_status, channel, count in rows:
+        by_status[row_status] += count
+        if row_status != AppointmentStatus.cancelled:
+            by_channel[channel] += count
+
+    filters = [*scope, Appointment.status == status] if status else scope
+    appointments = db.scalars(
+        select(Appointment)
+        .options(*booking.WITH_PEOPLE)
+        .where(*filters)
+        .order_by(Appointment.starts_at, Appointment.code)
+        .offset((page - 1) * page_size)
+        .limit(page_size)
+    ).all()
+    return StaffAppointmentPage(
+        items=_present(db, actor, appointments, now),
+        total=by_status[status] if status else by_status.total(),
+        page=page,
+        page_size=page_size,
+        stats=DayStats(
+            total=by_channel.total(),
+            by_channel=ChannelStats(**{item.value: by_channel[item] for item in Channel}),
+            **{item.value: by_status[item] for item in AppointmentStatus},
+        ),
+        date=day,
+        server_now=now,
+    )
+
+
+def get_appointment(db: Session, actor: Actor, code: str) -> StaffAppointment:
+    now = clock.now(db)
+    appointment = db.scalars(
+        select(Appointment).options(*booking.WITH_PEOPLE).where(*_visible(actor, code))
+    ).one_or_none()
+    if appointment is None:
+        raise AppError(ErrorCode.NOT_FOUND)
+    audit.log(db, actor, "view_appointment", "appointment", appointment.id)
+    return _present(db, actor, [appointment], now)[0]
+
+
+def _visible(actor: Actor, code: str) -> tuple[ColumnElement[bool], ...]:
+    """Bác sĩ chỉ thấy lịch của mình; lịch của bác sĩ khác coi như không tồn tại."""
+    by_code = Appointment.code == code.strip().upper()
+    if actor.role == Role.doctor:
+        return by_code, Appointment.doctor_id == (actor.doctor_id or "")
+    return (by_code,)
+
+
+# --- Tìm kiếm ----------------------------------------------------------------
+
+
+def _accent_table() -> tuple[str, str]:
+    letters = [chr(code) for code in (*range(0xC0, 0x1B1), *range(0x1EA0, 0x1EFA))]
+    pairs = [(letter, fold(letter)) for letter in letters]
+    pairs = [(letter, plain) for letter, plain in pairs if len(plain) == 1 and plain.isascii()]
+    return "".join(letter for letter, _ in pairs), "".join(plain for _, plain in pairs)
+
+
+ACCENTED, PLAIN = _accent_table()
+
+
+def _folded(column: Any) -> ColumnElement[str]:
+    """Bản SQL của `fold`: bảng patients không có cột tìm kiếm không dấu."""
+    return func.lower(func.translate(func.normalize(column), ACCENTED, PLAIN))
+
+
+def _person_matches(q: str) -> list[ColumnElement[bool]]:
+    """Điều kiện theo tên hoặc SĐT của người bệnh, kể cả SĐT của tài khoản đặt lịch."""
+    matches = []
+    name = fold(q)
+    if any(char.isalpha() for char in name):
+        matches.append(_folded(Patient.full_name).contains(name, autoescape=True))
+    digits = re.sub(r"[\s.\-()]", "", q)
+    digits = "0" + digits[3:] if digits.startswith("+84") else digits
+    if digits.isascii() and digits.isdigit() and len(digits) >= MIN_PHONE_DIGITS:
+        owners = select(Account.id).where(Account.phone.contains(digits))
+        matches += [Patient.phone.contains(digits), Patient.account_id.in_(owners)]
+    return matches
+
+
+def search_appointments(db: Session, actor: Actor, q: str) -> list[StaffAppointment]:
+    now = clock.now(db)
+    code = q.strip().upper()
+    matches = _person_matches(q)
+    if any(char.isdigit() for char in code) and len(code) >= MIN_PHONE_DIGITS:
+        matches.append(Appointment.code.contains(code, autoescape=True))
+    if not matches:
+        return []
+    day_start = booking.day_bounds(clock.to_vn(now).date())[0]
+    distance = func.abs(func.extract("epoch", Appointment.starts_at - now))
+    appointments = db.scalars(
+        select(Appointment)
+        .options(*booking.WITH_PEOPLE)
+        .join(Patient, Patient.id == Appointment.patient_id)
+        .where(or_(*matches))
+        # Lịch từ hôm nay trở đi trước, gần giờ hiện tại nhất đứng đầu.
+        .order_by(Appointment.starts_at < day_start, distance, Appointment.code)
+        .limit(SEARCH_LIMIT)
+    ).all()
+    return _present(db, actor, appointments, now)
+
+
+def _staff_patients(db: Session, patients: Sequence[Patient], now: datetime) -> list[StaffPatient]:
+    today = clock.to_vn(now).date()
+    upcoming = booking.upcoming_counts(db, [patient.id for patient in patients], now)
+    return [
+        StaffPatient(
+            **_patient_fields(patient, today),
+            dob=patient.dob,
+            has_account=patient.account_id is not None,
+            upcoming_count=upcoming.get(patient.id, 0),
+        )
+        for patient in patients
+    ]
+
+
+def search_patients(db: Session, actor: Actor, q: str) -> list[StaffPatient]:
+    matches = _person_matches(q)
+    if not matches:
+        return []
+    patients = db.scalars(
+        select(Patient)
+        .where(Patient.deleted_at.is_(None), or_(*matches))
+        .order_by(Patient.full_name, Patient.id)
+        .limit(SEARCH_LIMIT)
+    ).all()
+    # Ghi từng người đã hiện ra, không ghi từ khóa vì có thể là SĐT.
+    for patient in patients:
+        audit.log(db, actor, "search_patient", "patient", patient.id)
+    return _staff_patients(db, patients, clock.now(db))
+
+
+def get_patient(db: Session, actor: Actor, patient_id: str) -> StaffPatientDetail:
+    now = clock.now(db)
+    patient = _find_patient(db, patient_id)
+    appointments = db.scalars(
+        select(Appointment)
+        .options(*booking.WITH_PEOPLE)
+        .where(Appointment.patient_id == patient.id)
+        .order_by(Appointment.starts_at.desc())
+        .limit(PATIENT_HISTORY_LIMIT)
+    ).all()
+    audit.log(db, actor, "view_patient", "patient", patient.id)
+    return StaffPatientDetail(
+        **dict(_staff_patients(db, [patient], now)[0]),
+        appointments=_present(db, actor, appointments, now),
+    )
+
+
+def _find_patient(db: Session, patient_id: str) -> Patient:
+    patient = db.scalars(
+        select(Patient).where(Patient.id == patient_id, Patient.deleted_at.is_(None))
+    ).one_or_none()
+    if patient is None:
+        raise AppError(ErrorCode.NOT_FOUND, "Không tìm thấy hồ sơ người bệnh.")
+    return patient
+
+
+# --- Tiếp nhận và khám -------------------------------------------------------
+
+
+def book_at_counter(db: Session, actor: Actor, body: CounterBookingIn) -> StaffAppointment:
+    if body.patient_id:
+        patient = _find_patient(db, body.patient_id)
+        if patient.account_id:
+            booking.lock_account(db, patient.account_id)
+        now = clock.now(db)
+    else:
+        now = clock.now(db)
+        new = body.new_patient
+        patient = Patient(
+            full_name=new.full_name,
+            relation=Relation.self,
+            dob=new.dob,
+            gender=new.gender,
+            phone=new.phone,
+            bhyt_masked=mask_bhyt(new.bhyt_number),
+            created_by=actor.id,
+            created_at=now,
+        )
+        if patient.dob > clock.to_vn(now).date():
+            raise AppError(
+                ErrorCode.VALIDATION_ERROR,
+                details={"fields": {"new_patient.dob": "Ngày sinh không được ở tương lai"}},
+            )
+        db.add(patient)
+        db.flush()
+    appointment = booking.book_directly(
+        db,
+        actor,
+        patient,
+        body.doctor_id,
+        body.starts_at,
+        now,
+        reason=body.reason,
+        use_bhyt=body.use_bhyt,
+    )
+    return _present(db, actor, [appointment], now)[0]
+
+
+def _check_in_error(appointment: Appointment, now: datetime, wait: timedelta) -> AppError | None:
+    details = {"starts_at": appointment.starts_at}
+    if clock.to_vn(appointment.starts_at).date() != clock.to_vn(now).date():
+        return AppError(ErrorCode.CHECKIN_WRONG_DAY, details=details)
+    if now > appointment.starts_at + wait:
+        return AppError(ErrorCode.CHECKIN_TOO_LATE, details=details)
+    return None
+
+
+def _require_status(appointment: Appointment, *allowed: AppointmentStatus) -> None:
+    if appointment.status not in allowed:
+        raise AppError(ErrorCode.INVALID_STATE, details={"status": appointment.status})
+
+
+def check_in(db: Session, actor: Actor, value: str) -> StaffAppointment:
+    """`value` là mã lịch hẹn, hoặc nội dung mã QR (có hay không có tiền tố ANTAM:)."""
+    value = value.strip()
+    if value.upper().startswith(QR_PREFIX):
+        value = value[len(QR_PREFIX) :].strip()
+    appointment = booking.lock_appointment(
+        db, or_(Appointment.qr_token == value, Appointment.code == value.upper())
+    )
+    now = clock.now(db)
+    _require_status(appointment, AppointmentStatus.confirmed)
+    if error := _check_in_error(appointment, now, _no_show_wait(db)):
+        raise error
+    appointment.status = AppointmentStatus.checked_in
+    appointment.checked_in_at = appointment.updated_at = now
+    booking.add_event(
+        db,
+        appointment,
+        EventType.checked_in,
+        now,
+        actor=actor,
+        from_status=AppointmentStatus.confirmed,
+    )
+    db.flush()
+    return _present(db, actor, [appointment], now)[0]
+
+
+def start_visit(db: Session, actor: Actor, code: str) -> StaffAppointment:
+    appointment = booking.lock_appointment(db, *_visible(actor, code))
+    now = clock.now(db)
+    _require_status(appointment, AppointmentStatus.checked_in)
+    doctor_id = appointment.doctor_id
+    if _current_code(db, doctor_id):
+        raise _doctor_busy(db, doctor_id)
+    try:
+        with db.begin_nested():
+            appointment.status = AppointmentStatus.in_progress
+            appointment.started_at = appointment.updated_at = now
+    except IntegrityError as error:
+        # Lễ tân và bác sĩ gọi hai người vào cùng lúc.
+        if error.orig.diag.constraint_name != "uq_appointments_doctor_in_progress":
+            raise
+        raise _doctor_busy(db, doctor_id) from error
+    booking.add_event(
+        db,
+        appointment,
+        EventType.started,
+        now,
+        actor=actor,
+        from_status=AppointmentStatus.checked_in,
+    )
+    db.flush()
+    return _present(db, actor, [appointment], now)[0]
+
+
+def _current_code(db: Session, doctor_id: str) -> str | None:
+    return db.scalar(
+        select(Appointment.code).where(
+            Appointment.doctor_id == doctor_id,
+            Appointment.status == AppointmentStatus.in_progress,
+        )
+    )
+
+
+def _doctor_busy(db: Session, doctor_id: str) -> AppError:
+    return AppError(ErrorCode.DOCTOR_BUSY, details={"code": _current_code(db, doctor_id)})
+
+
+def save_note(db: Session, actor: Actor, code: str, note: str) -> StaffAppointment:
+    appointment = booking.lock_appointment(db, *_visible(actor, code))
+    now = clock.now(db)
+    _require_status(appointment, AppointmentStatus.in_progress)
+    appointment.doctor_note = note or None
+    appointment.updated_at = now
+    db.flush()
+    return _present(db, actor, [appointment], now)[0]
+
+
+def complete_visit(db: Session, actor: Actor, code: str, note: str) -> StaffAppointment:
+    appointment = booking.lock_appointment(db, *_visible(actor, code))
+    now = clock.now(db)
+    _require_status(appointment, AppointmentStatus.in_progress)
+    appointment.status = AppointmentStatus.completed
+    appointment.doctor_note = note or None
+    appointment.completed_at = appointment.updated_at = now
+    booking.add_event(
+        db,
+        appointment,
+        EventType.completed,
+        now,
+        actor=actor,
+        from_status=AppointmentStatus.in_progress,
+    )
+    db.flush()
+    if appointment.account_id:
+        notifications.notify(
+            db,
+            appointment.account_id,
+            "review_invite",
+            "Bạn thấy buổi khám thế nào?",
+            f"{appointment.patient.full_name} đã khám xong với "
+            f"{appointment.doctor.display_name}. Hãy gửi đánh giá để giúp người bệnh khác.",
+            f"{booking.appointment_link(appointment.code)}/danh-gia",
+            f"review_invite:{appointment.id}",
+        )
+    return _present(db, actor, [appointment], now)[0]
+
+
+# --- Hàng đợi, lịch bác sĩ, lịch tuần ----------------------------------------
+
+
+def get_queue(db: Session, actor: Actor, doctor_id: str | None) -> QueueOut:
+    """Hàng đợi hôm nay của các bác sĩ có người khám."""
+    now = clock.now(db)
+    # Ca đang khám được lấy dù hẹn ngày nào, vì nó chặn bác sĩ gọi người tiếp theo.
+    waiting_today = and_(
+        *_on_day(clock.to_vn(now).date()),
+        Appointment.status.in_((AppointmentStatus.checked_in, AppointmentStatus.confirmed)),
+    )
+    statement = (
+        select(Appointment)
+        .options(*booking.WITH_PEOPLE)
+        .where(or_(Appointment.status == AppointmentStatus.in_progress, waiting_today))
+        .order_by(Appointment.starts_at, Appointment.checked_in_at)
+    )
+    if doctor_id:
+        statement = statement.where(Appointment.doctor_id == doctor_id)
+    appointments = db.scalars(statement).all()
+    outs = _present(db, actor, appointments, now)
+
+    groups: dict[str, dict[AppointmentStatus, list[StaffAppointment]]] = defaultdict(
+        lambda: defaultdict(list)
+    )
+    doctors: dict[str, Doctor] = {}
+    for appointment, out in zip(appointments, outs, strict=True):
+        groups[appointment.doctor_id][appointment.status].append(out)
+        doctors[appointment.doctor_id] = appointment.doctor
+    if doctor_id and doctor_id not in doctors:
+        doctor = db.get(Doctor, doctor_id)
+        if doctor is None:
+            raise AppError(ErrorCode.NOT_FOUND)
+        doctors[doctor_id] = doctor
+    ordered = sorted(
+        doctors.values(), key=lambda doctor: (doctor.department.sort_order, doctor.name, doctor.id)
+    )
+    return QueueOut(
+        items=[
+            QueueItem(
+                doctor=DoctorBrief.model_validate(doctor),
+                current=next(iter(groups[doctor.id][AppointmentStatus.in_progress]), None),
+                waiting=groups[doctor.id][AppointmentStatus.checked_in],
+                remaining_confirmed=len(groups[doctor.id][AppointmentStatus.confirmed]),
+            )
+            for doctor in ordered
+        ],
+        server_now=now,
+    )
+
+
+def doctors_schedule(db: Session, day: date | None, department_id: str | None) -> DoctorsSchedule:
+    day = day or clock.today(db)
+    statement = (
+        select(Doctor)
+        .join(Department, Department.id == Doctor.department_id)
+        .options(contains_eager(Doctor.department))
+        .where(Doctor.active)
+        .order_by(Department.sort_order, Doctor.name, Doctor.id)
+    )
+    if department_id:
+        statement = statement.where(Doctor.department_id == department_id)
+    doctors = db.scalars(statement).all()
+    ids = [doctor.id for doctor in doctors]
+    days = booking.list_days_bulk(db, ids, day, day)
+    counts = {
+        doctor_id: count
+        for doctor_id, count in db.execute(
+            select(Appointment.doctor_id, func.count())
+            .where(
+                Appointment.doctor_id.in_(ids),
+                Appointment.status != AppointmentStatus.cancelled,
+                *_on_day(day),
+            )
+            .group_by(Appointment.doctor_id)
+        )
+    }
+    return DoctorsSchedule(
+        date=day,
+        items=[
+            DoctorScheduleItem(
+                doctor=DoctorBrief.model_validate(doctor),
+                day=days[doctor.id][0],
+                booked_count=counts.get(doctor.id, 0),
+            )
+            for doctor in doctors
+        ],
+    )
+
+
+def my_week(db: Session, actor: Actor, date_from: date | None) -> MyWeek:
+    """Bảy ngày từ `date_from`, mặc định từ thứ Hai của tuần này. Không kể lịch đã hủy."""
+    now = clock.now(db)
+    today = clock.to_vn(now).date()
+    date_from = date_from or today - timedelta(days=today.weekday())
+    date_to = date_from + timedelta(days=6)
+    doctor_id = actor.doctor_id or ""
+    appointments = db.scalars(
+        select(Appointment)
+        .options(*booking.WITH_PEOPLE)
+        .where(
+            Appointment.doctor_id == doctor_id,
+            Appointment.status != AppointmentStatus.cancelled,
+            Appointment.starts_at >= booking.day_bounds(date_from)[0],
+            Appointment.starts_at < booking.day_bounds(date_to)[1],
+        )
+        .order_by(Appointment.starts_at)
+    ).all()
+    by_day: dict[date, list[StaffAppointment]] = defaultdict(list)
+    for item in _present(db, actor, appointments, now):
+        by_day[clock.to_vn(item.starts_at).date()].append(item)
+    return MyWeek(
+        from_date=date_from,
+        to_date=date_to,
+        days=[
+            WeekDay(
+                date=day.date,
+                weekday=day.weekday,
+                status=day.status,
+                note=day.note,
+                appointments=by_day[day.date],
+            )
+            for day in booking.list_days(db, doctor_id, date_from, date_to)
+        ],
+        server_now=now,
+    )
