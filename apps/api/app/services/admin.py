@@ -1,0 +1,473 @@
+"""Quản trị: tổng quan, cài đặt, bác sĩ, ca, ngày nghỉ, ngày lễ, hộp thư đi."""
+
+from collections.abc import Collection, Sequence
+from datetime import date, datetime, timedelta
+from typing import Any
+
+from sqlalchemy import delete, func, select
+from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.orm import Session, joinedload
+
+from app.core import audit, clock, settings_store
+from app.core.config import settings as env
+from app.core.errors import AppError, ErrorCode
+from app.core.masking import mask_phone
+from app.core.security import Actor
+from app.enums import AppointmentStatus, Channel, LeaveSession, OutboxStatus
+from app.enums import Session as Shift
+from app.models import (
+    AiUsage,
+    Appointment,
+    Conversation,
+    Doctor,
+    DoctorLeave,
+    DoctorShift,
+    Holiday,
+    KbChunk,
+    KbDocument,
+    Outbox,
+    Setting,
+    ToolLog,
+    new_id,
+)
+from app.schemas.admin import (
+    AdminDoctor,
+    AdminDoctorPage,
+    AiSettings,
+    BookingSettings,
+    DoctorUpdate,
+    EmailSettings,
+    HolidayCreated,
+    HolidayIn,
+    HolidayList,
+    HolidayOut,
+    LeaveCreate,
+    OutboxItem,
+    OutboxPage,
+    OverviewAi,
+    OverviewAppointments,
+    OverviewDay,
+    OverviewKb,
+    OverviewOut,
+    RecentTool,
+    SettingsOut,
+    SettingsUpdate,
+    ShiftsUpdate,
+)
+from app.schemas.base import PageParams
+from app.schemas.common import AffectedAppointment, DoctorBrief, LeaveOut
+from app.schemas.common import Shift as ShiftItem
+from app.services.booking import day_bounds
+from app.services.catalog import count_rows, invalid, matches_words
+
+MODEL_OPTIONS = ["claude-opus-5-6", "claude-opus-5-5", "claude-sonnet-5-6", "claude-haiku-5-5"]
+RECENT_TOOLS = 10
+# Lịch chưa khám xong; đổi ca hay thêm ngày nghỉ phải báo cho những người này.
+WAITING = (AppointmentStatus.confirmed, AppointmentStatus.checked_in)
+
+
+# --- Cài đặt -----------------------------------------------------------------
+
+
+def month_cost_usd(db: Session) -> float:
+    """Chi phí AI từ đầu tháng này, theo giờ thật và lịch Việt Nam."""
+    first = clock.to_vn(clock.real_now()).date().replace(day=1)
+    total = db.scalar(
+        select(func.sum(AiUsage.cost_usd)).where(AiUsage.created_at >= day_bounds(first)[0])
+    )
+    return float(total or 0)
+
+
+def get_settings(db: Session) -> SettingsOut:
+    since = clock.now(db) - timedelta(days=7)
+    mails = dict(
+        db.execute(
+            select(Outbox.status, func.count())
+            .where(Outbox.created_at >= since)
+            .group_by(Outbox.status)
+        ).all()
+    )
+    return SettingsOut(
+        booking=BookingSettings(**settings_store.get_group(db, "booking")),
+        ai=AiSettings(
+            **settings_store.get_group(db, "ai"),
+            has_api_key=bool(env.anthropic_api_key.get_secret_value()),
+            month_cost_usd=month_cost_usd(db),
+            model_options=MODEL_OPTIONS,
+        ),
+        email=EmailSettings(
+            **settings_store.get_group(db, "email"),
+            sent_7d=mails.get(OutboxStatus.sent, 0),
+            failed_7d=mails.get(OutboxStatus.failed, 0),
+        ),
+        updated_at=db.scalar(select(func.max(Setting.updated_at))),
+    )
+
+
+def update_settings(db: Session, actor: Actor, body: SettingsUpdate) -> SettingsOut:
+    changes = {
+        f"{group}.{name}": value
+        for group, fields in body.model_dump(mode="json", exclude_unset=True).items()
+        for name, value in fields.items()
+    }
+    if changes.get("ai.model", MODEL_OPTIONS[0]) not in MODEL_OPTIONS:
+        raise invalid("ai.model", "Model này không nằm trong danh sách cho phép")
+    for key, value in changes.items():
+        settings_store.set_value(db, key, value, actor.id)
+        audit.log(db, actor, "settings.update", "setting", key)
+    return get_settings(db)
+
+
+# --- Tổng quan ---------------------------------------------------------------
+
+
+def _closed_days(db: Session, first: date, last: date) -> set[date]:
+    """Ngày lễ và ngày trong tuần không bác sĩ nào có ca."""
+    working = set(
+        db.scalars(
+            select(DoctorShift.weekday)
+            .join(Doctor, Doctor.id == DoctorShift.doctor_id)
+            .where(Doctor.active)
+            .distinct()
+        )
+    )
+    closed = set(db.scalars(select(Holiday.date).where(Holiday.date.between(first, last))))
+    days = (first + timedelta(days=index) for index in range((last - first).days + 1))
+    return closed | {day for day in days if day.isoweekday() not in working}
+
+
+def _ai_overview(db: Session, start: datetime, end: datetime) -> OverviewAi:
+    in_range = ToolLog.created_at.between(start, end)
+    calls, errors, latency, unanswered = db.execute(
+        select(
+            func.count(),
+            func.count().filter(ToolLog.ok.is_(False)),
+            func.avg(ToolLog.latency_ms),
+            func.count().filter(
+                ToolLog.name == "search_knowledge",
+                ToolLog.output["answered"].as_boolean().is_(False),
+            ),
+        ).where(in_range)
+    ).one()
+    conversations = db.scalar(
+        select(func.count())
+        .select_from(Conversation)
+        .where(Conversation.created_at.between(start, end))
+    )
+    return OverviewAi(
+        conversations=conversations or 0,
+        tool_calls=calls,
+        tool_errors=errors,
+        avg_latency_ms=round(float(latency or 0), 1),
+        unanswered=unanswered,
+        cost_usd=month_cost_usd(db),
+        monthly_budget_usd=settings_store.get(db, "ai.monthly_budget_usd"),
+    )
+
+
+def get_overview(db: Session, days: int) -> OverviewOut:
+    """Đếm theo ngày khám, không tính lịch đã hủy. Chi phí AI tính từ đầu tháng để so ngân sách."""
+    last = clock.today(db)
+    first = last - timedelta(days=days - 1)
+    start, end = day_bounds(first)[0], day_bounds(last)[1]
+    visit_day = func.date(func.timezone(clock.VN_TZ.key, Appointment.starts_at))
+    by_day: dict[date, dict[Channel, int]] = {}
+    no_shows = 0
+    rows = db.execute(
+        select(visit_day, Appointment.channel, Appointment.status, func.count())
+        .where(
+            Appointment.starts_at >= start,
+            Appointment.starts_at < end,
+            Appointment.status != AppointmentStatus.cancelled,
+        )
+        .group_by(visit_day, Appointment.channel, Appointment.status)
+    )
+    for day, channel, status, count in rows:
+        channels = by_day.setdefault(day, {})
+        channels[channel] = channels.get(channel, 0) + count
+        no_shows += count if status == AppointmentStatus.no_show else 0
+    closed = _closed_days(db, first, last)
+    chart = [
+        OverviewDay(
+            date=day,
+            **{channel.value: by_day.get(day, {}).get(channel, 0) for channel in Channel},
+            closed=day in closed,
+        )
+        for day in (first + timedelta(days=index) for index in range(days))
+    ]
+    chunks = dict(
+        db.execute(select(KbChunk.document_id, func.count()).group_by(KbChunk.document_id)).all()
+    )
+    return OverviewOut(
+        from_date=first,
+        to_date=last,
+        appointments=OverviewAppointments(
+            total=sum(day.web + day.ai_chat + day.counter for day in chart),
+            ai_chat=sum(day.ai_chat for day in chart),
+            no_show=no_shows,
+        ),
+        by_day=chart,
+        ai=_ai_overview(db, start, end),
+        recent_tools=[
+            RecentTool(
+                at=log.created_at,
+                name=log.name,
+                ok=log.ok,
+                error_code=log.error_code,
+                latency_ms=log.latency_ms,
+            )
+            for log in db.scalars(
+                select(ToolLog).order_by(ToolLog.created_at.desc()).limit(RECENT_TOOLS)
+            )
+        ],
+        kb=[
+            OverviewKb(
+                id=item.id,
+                title=item.title,
+                chunk_count=chunks.get(item.id, 0),
+                status=item.status,
+                ai_use=item.ai_use,
+            )
+            for item in db.scalars(select(KbDocument).order_by(KbDocument.kind, KbDocument.id))
+        ],
+    )
+
+
+# --- Bác sĩ, ca, ngày nghỉ ---------------------------------------------------
+
+
+def _admin_doctors(db: Session, doctors: Sequence[Doctor]) -> list[AdminDoctor]:
+    ids = [doctor.id for doctor in doctors]
+    shifts: dict[str, list[ShiftItem]] = {doctor_id: [] for doctor_id in ids}
+    for shift in db.scalars(
+        select(DoctorShift)
+        .where(DoctorShift.doctor_id.in_(ids))
+        .order_by(DoctorShift.weekday, DoctorShift.session.desc())
+    ):
+        shifts[shift.doctor_id].append(ShiftItem(weekday=shift.weekday, session=shift.session))
+    leaves: dict[str, list[LeaveOut]] = {doctor_id: [] for doctor_id in ids}
+    for leave in db.scalars(
+        select(DoctorLeave)
+        .where(DoctorLeave.doctor_id.in_(ids), DoctorLeave.date >= clock.today(db))
+        .order_by(DoctorLeave.date, DoctorLeave.session)
+    ):
+        leaves[leave.doctor_id].append(LeaveOut.model_validate(leave))
+    return [
+        AdminDoctor(
+            **DoctorBrief.model_validate(doctor).model_dump(),
+            active=doctor.active,
+            accepts_bhyt=doctor.accepts_bhyt,
+            shifts=shifts[doctor.id],
+            upcoming_leaves=leaves[doctor.id],
+        )
+        for doctor in doctors
+    ]
+
+
+def list_doctors(
+    db: Session, q: str | None, department_id: str | None, paging: PageParams
+) -> AdminDoctorPage:
+    statement = select(Doctor).where(*matches_words(Doctor.search_text, q))
+    if department_id:
+        statement = statement.where(Doctor.department_id == department_id)
+    doctors = db.scalars(
+        statement.options(joinedload(Doctor.department))
+        .order_by(Doctor.department_id, Doctor.name, Doctor.id)
+        .offset(paging.offset)
+        .limit(paging.page_size)
+    ).all()
+    return AdminDoctorPage(
+        items=_admin_doctors(db, doctors),
+        total=count_rows(db, statement),
+        page=paging.page,
+        page_size=paging.page_size,
+    )
+
+
+def _lock_doctor(db: Session, doctor_id: str) -> Doctor:
+    """Khóa FOR UPDATE: đặt lịch giữ khóa FOR SHARE nên không lịch nào lọt vào giữa chừng."""
+    doctor = db.scalar(select(Doctor).where(Doctor.id == doctor_id).with_for_update())
+    if doctor is None:
+        raise AppError(ErrorCode.NOT_FOUND)
+    return doctor
+
+
+def update_doctor(db: Session, actor: Actor, doctor_id: str, body: DoctorUpdate) -> AdminDoctor:
+    doctor = _lock_doctor(db, doctor_id)
+    for name, value in body.model_dump(exclude_unset=True).items():
+        setattr(doctor, name, value)
+    audit.log(db, actor, "doctor.update", "doctor", doctor_id)
+    db.flush()
+    return _admin_doctors(db, [doctor])[0]
+
+
+def _session_of(starts_at: datetime) -> Shift:
+    return Shift.morning if clock.to_vn(starts_at).hour < 12 else Shift.afternoon
+
+
+def _waiting_appointments(db: Session, *conditions: Any) -> list[Appointment]:
+    return list(
+        db.scalars(
+            select(Appointment)
+            .options(joinedload(Appointment.patient))
+            .where(
+                Appointment.status.in_(WAITING), Appointment.starts_at > clock.now(db), *conditions
+            )
+            .order_by(Appointment.starts_at)
+        )
+    )
+
+
+def _affected(appointments: Sequence[Appointment]) -> list[AffectedAppointment]:
+    return [
+        AffectedAppointment(
+            code=item.code,
+            starts_at=item.starts_at,
+            patient_name=item.patient.full_name,
+            phone_masked=mask_phone(item.patient.phone),
+        )
+        for item in appointments
+    ]
+
+
+def _reject_conflict(affected: Collection[AffectedAppointment], force: bool) -> None:
+    if affected and not force:
+        raise AppError(ErrorCode.LEAVE_CONFLICT, details={"appointments": list(affected)})
+
+
+def update_shifts(db: Session, actor: Actor, doctor_id: str, body: ShiftsUpdate) -> AdminDoctor:
+    doctor = _lock_doctor(db, doctor_id)
+    wanted = {(shift.weekday, shift.session) for shift in body.shifts}
+    current = {
+        (shift.weekday, shift.session): shift
+        for shift in db.scalars(select(DoctorShift).where(DoctorShift.doctor_id == doctor_id))
+    }
+    removed = current.keys() - wanted
+    if removed:
+        waiting = _waiting_appointments(db, Appointment.doctor_id == doctor_id)
+        in_removed = [
+            item
+            for item in waiting
+            if (clock.to_vn(item.starts_at).isoweekday(), _session_of(item.starts_at)) in removed
+        ]
+        _reject_conflict(_affected(in_removed), body.force)
+    for key in removed:
+        db.delete(current[key])
+    db.add_all(
+        DoctorShift(id=new_id(), doctor_id=doctor_id, weekday=weekday, session=session)
+        for weekday, session in wanted - current.keys()
+    )
+    audit.log(db, actor, "doctor.shifts", "doctor", doctor_id)
+    db.flush()
+    return _admin_doctors(db, [doctor])[0]
+
+
+def leave_affects(
+    db: Session, doctor_id: str, day: date, session: LeaveSession
+) -> list[AffectedAppointment]:
+    if db.get(Doctor, doctor_id) is None:
+        raise AppError(ErrorCode.NOT_FOUND)
+    start, end = day_bounds(day)
+    waiting = _waiting_appointments(
+        db,
+        Appointment.doctor_id == doctor_id,
+        Appointment.starts_at >= start,
+        Appointment.starts_at < end,
+    )
+    return _affected(
+        [
+            item
+            for item in waiting
+            if session == LeaveSession.full or _session_of(item.starts_at).value == session.value
+        ]
+    )
+
+
+def create_leave(db: Session, actor: Actor, doctor_id: str, body: LeaveCreate) -> LeaveOut:
+    _lock_doctor(db, doctor_id)
+    if body.date < clock.today(db):
+        raise invalid("date", "Không thêm được ngày nghỉ trong quá khứ")
+    existing = db.scalars(
+        select(DoctorLeave.session).where(
+            DoctorLeave.doctor_id == doctor_id, DoctorLeave.date == body.date
+        )
+    ).all()
+    if body.session in existing or LeaveSession.full in existing:
+        raise invalid("date", "Bác sĩ đã có ngày nghỉ trùng thời gian này")
+    _reject_conflict(leave_affects(db, doctor_id, body.date, body.session), body.force)
+    leave = DoctorLeave(
+        id=new_id(),
+        doctor_id=doctor_id,
+        date=body.date,
+        session=body.session,
+        reason=body.reason,
+        created_by=actor.id,
+        created_at=clock.now(db),
+    )
+    db.add(leave)
+    audit.log(db, actor, "doctor.leave_create", "doctor", doctor_id)
+    db.flush()
+    return LeaveOut.model_validate(leave)
+
+
+def delete_leave(db: Session, actor: Actor, doctor_id: str, leave_id: str) -> None:
+    deleted = db.scalar(
+        delete(DoctorLeave)
+        .where(DoctorLeave.id == leave_id, DoctorLeave.doctor_id == doctor_id)
+        .returning(DoctorLeave.id)
+    )
+    if deleted is None:
+        raise AppError(ErrorCode.NOT_FOUND)
+    audit.log(db, actor, "doctor.leave_delete", "doctor", doctor_id)
+
+
+# --- Ngày lễ, hộp thư đi -----------------------------------------------------
+
+
+def list_holidays(db: Session) -> HolidayList:
+    rows = db.scalars(select(Holiday).order_by(Holiday.date))
+    return HolidayList(items=[HolidayOut.model_validate(row) for row in rows])
+
+
+def create_holiday(db: Session, actor: Actor, body: HolidayIn) -> HolidayCreated:
+    """Không tự hủy lịch đã đặt; `affected_count` để admin biết còn bao nhiêu người cần báo."""
+    added = db.scalar(
+        insert(Holiday)
+        .values(date=body.date, name=body.name)
+        .on_conflict_do_nothing()
+        .returning(Holiday.date)
+    )
+    if added is None:
+        raise invalid("date", "Ngày này đã có trong danh sách nghỉ lễ")
+    audit.log(db, actor, "holiday.create", "holiday", body.date.isoformat())
+    db.flush()
+    start, end = day_bounds(body.date)
+    affected = _waiting_appointments(
+        db, Appointment.starts_at >= start, Appointment.starts_at < end
+    )
+    return HolidayCreated(date=body.date, name=body.name, affected_count=len(affected))
+
+
+def delete_holiday(db: Session, actor: Actor, day: date) -> None:
+    holiday = db.get(Holiday, day)
+    if holiday is None:
+        raise AppError(ErrorCode.NOT_FOUND)
+    db.delete(holiday)
+    audit.log(db, actor, "holiday.delete", "holiday", day.isoformat())
+
+
+def list_outbox(db: Session, paging: PageParams) -> OutboxPage:
+    # Chỉ đọc các cột được phép trả; nội dung thư OTP không rời CSDL.
+    columns = [getattr(Outbox, name) for name in OutboxItem.model_fields]
+    statement = select(*columns)
+    rows = db.execute(
+        statement.order_by(Outbox.created_at.desc(), Outbox.id)
+        .offset(paging.offset)
+        .limit(paging.page_size)
+    )
+    return OutboxPage(
+        items=[OutboxItem.model_validate(row) for row in rows],
+        total=count_rows(db, statement),
+        page=paging.page,
+        page_size=paging.page_size,
+    )
