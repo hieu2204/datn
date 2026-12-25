@@ -1,0 +1,321 @@
+[
+  {
+    "id": "noi-tong-quat",
+    "name": "Nội tổng quát",
+    "short_name": "Nội tổng quát",
+    "group": "Nội",
+    "location": "Tầng 1, nhà A",
+    "description": "Khám sức khỏe tổng quát, bệnh nội khoa thường gặp; nơi tiếp nhận khi chưa rõ nên khám khoa nào.",
+    "symptoms": [
+      "mệt mỏi kéo dài",
+      "sốt không rõ nguyên nhân",
+      "sụt cân",
+      "khám sức khỏe định kỳ",
+      "chưa biết khám khoa nào"
+    ],
+    "icon": "icon/dept/noi-tong-quat",
+    "color": {
+      "bg": "dept/noi-tong-quat/bg",
+      "fg": "dept/noi-tong-quat/fg"
+    },
+    "doctor_count": 3
+  },
+  {
+    "id": "tim-mach",
+    "name": "Tim mạch",
+    "short_name": "Tim mạch",
+    "group": "Nội",
+    "location": "Tầng 3, nhà B",
+    "description": "Tăng huyết áp, bệnh mạch vành, rối loạn nhịp tim, suy tim.",
+    "symptoms": [
+      "đau ngực",
+      "hồi hộp",
+      "tim đập nhanh",
+      "khó thở khi gắng sức",
+      "huyết áp cao",
+      "phù chân"
+    ],
+    "icon": "icon/dept/tim-mach",
+    "color": {
+      "bg": "dept/tim-mach/bg",
+      "fg": "dept/tim-mach/fg"
+    },
+    "doctor_count": 4
+  },
+  {
+    "id": "tieu-hoa",
+    "name": "Tiêu hóa",
+    "short_name": "Tiêu hóa",
+    "group": "Nội",
+    "location": "Tầng 2, nhà A",
+    "description": "Bệnh dạ dày, đại tràng, gan mật; nội soi tiêu hóa.",
+    "symptoms": [
+      "đau bụng",
+      "ợ chua",
+      "trào ngược",
+      "rối loạn tiêu hóa",
+      "đi ngoài ra máu",
+      "vàng da"
+    ],
+    "icon": "icon/dept/tieu-hoa",
+    "color": {
+      "bg": "dept/tieu-hoa/bg",
+      "fg": "dept/tieu-hoa/fg"
+    },
+    "doctor_count": 3
+  },
+  {
+    "id": "ho-hap",
+    "name": "Hô hấp",
+    "short_name": "Hô hấp",
+    "group": "Nội",
+    "location": "Tầng 2, nhà B",
+    "description": "Hen phế quản, COPD, viêm phổi, ho kéo dài.",
+    "symptoms": [
+      "ho kéo dài",
+      "khò khè",
+      "khó thở",
+      "đau tức ngực khi thở",
+      "ho ra đờm"
+    ],
+    "icon": "icon/dept/ho-hap",
+    "color": {
+      "bg": "dept/ho-hap/bg",
+      "fg": "dept/ho-hap/fg"
+    },
+    "doctor_count": 2
+  },
+  {
+    "id": "than-kinh",
+    "name": "Thần kinh",
+    "short_name": "Thần kinh",
+    "group": "Nội",
+    "location": "Tầng 4, nhà B",
+    "description": "Đau đầu, chóng mặt, mất ngủ, động kinh, di chứng đột quỵ.",
+    "symptoms": [
+      "đau đầu",
+      "chóng mặt",
+      "tê bì tay chân",
+      "mất ngủ",
+      "run tay",
+      "tiền sử co giật"
+    ],
+    "icon": "icon/dept/than-kinh",
+    "color": {
+      "bg": "dept/than-kinh/bg",
+      "fg": "dept/than-kinh/fg"
+    },
+    "doctor_count": 2
+  },
+  {
+    "id": "noi-tiet",
+    "name": "Nội tiết – Đái tháo đường",
+    "short_name": "Nội tiết",
+    "group": "Nội",
+    "location": "Tầng 3, nhà A",
+    "description": "Đái tháo đường, bệnh tuyến giáp, rối loạn mỡ máu.",
+    "symptoms": [
+      "khát nhiều",
+      "tiểu nhiều",
+      "đường huyết cao",
+      "bướu cổ",
+      "tăng cân nhanh",
+      "mỡ máu cao"
+    ],
+    "icon": "icon/dept/noi-tiet",
+    "color": {
+      "bg": "dept/noi-tiet/bg",
+      "fg": "dept/noi-tiet/fg"
+    },
+    "doctor_count": 2
+  },
+  {
+    "id": "than-tiet-nieu",
+    "name": "Thận – Tiết niệu",
+    "short_name": "Thận – Tiết niệu",
+    "group": "Nội",
+    "location": "Tầng 3, nhà A",
+    "description": "Sỏi thận, nhiễm trùng tiết niệu, bệnh thận mạn, tiền liệt tuyến.",
+    "symptoms": [
+      "tiểu buốt",
+      "tiểu rắt",
+      "đau hông lưng",
+      "tiểu ra máu",
+      "phù mặt"
+    ],
+    "icon": "icon/dept/than-tiet-nieu",
+    "color": {
+      "bg": "dept/than-tiet-nieu/bg",
+      "fg": "dept/than-tiet-nieu/fg"
+    },
+    "doctor_count": 2
+  },
+  {
+    "id": "co-xuong-khop",
+    "name": "Cơ xương khớp",
+    "short_name": "Cơ xương khớp",
+    "group": "Nội",
+    "location": "Tầng 1, nhà B",
+    "description": "Đau lưng, thoái hóa khớp, gút, viêm khớp dạng thấp, loãng xương.",
+    "symptoms": [
+      "đau khớp",
+      "đau lưng",
+      "cứng khớp buổi sáng",
+      "sưng ngón chân",
+      "đau vai gáy"
+    ],
+    "icon": "icon/dept/co-xuong-khop",
+    "color": {
+      "bg": "dept/co-xuong-khop/bg",
+      "fg": "dept/co-xuong-khop/fg"
+    },
+    "doctor_count": 3
+  },
+  {
+    "id": "tai-mui-hong",
+    "name": "Tai Mũi Họng",
+    "short_name": "Tai Mũi Họng",
+    "group": "Chuyên khoa lẻ",
+    "location": "Tầng 2, nhà C",
+    "description": "Viêm xoang, viêm họng, viêm tai, nội soi tai mũi họng.",
+    "symptoms": [
+      "đau họng",
+      "nghẹt mũi",
+      "chảy mũi",
+      "ù tai",
+      "đau tai",
+      "khàn tiếng"
+    ],
+    "icon": "icon/dept/tai-mui-hong",
+    "color": {
+      "bg": "dept/tai-mui-hong/bg",
+      "fg": "dept/tai-mui-hong/fg"
+    },
+    "doctor_count": 2
+  },
+  {
+    "id": "mat",
+    "name": "Mắt",
+    "short_name": "Mắt",
+    "group": "Chuyên khoa lẻ",
+    "location": "Tầng 2, nhà C",
+    "description": "Tật khúc xạ, khô mắt, đục thủy tinh thể, đo thị lực.",
+    "symptoms": [
+      "mờ mắt",
+      "đỏ mắt",
+      "khô mắt",
+      "nhìn đôi",
+      "cận thị"
+    ],
+    "icon": "icon/dept/mat",
+    "color": {
+      "bg": "dept/mat/bg",
+      "fg": "dept/mat/fg"
+    },
+    "doctor_count": 2
+  },
+  {
+    "id": "rang-ham-mat",
+    "name": "Răng Hàm Mặt",
+    "short_name": "Răng Hàm Mặt",
+    "group": "Chuyên khoa lẻ",
+    "location": "Tầng 1, nhà C",
+    "description": "Khám răng, cạo vôi, trám răng, nhổ răng khôn.",
+    "symptoms": [
+      "đau răng",
+      "chảy máu chân răng",
+      "ê buốt răng",
+      "sưng lợi",
+      "răng khôn"
+    ],
+    "icon": "icon/dept/rang-ham-mat",
+    "color": {
+      "bg": "dept/rang-ham-mat/bg",
+      "fg": "dept/rang-ham-mat/fg"
+    },
+    "doctor_count": 2
+  },
+  {
+    "id": "da-lieu",
+    "name": "Da liễu",
+    "short_name": "Da liễu",
+    "group": "Chuyên khoa lẻ",
+    "location": "Tầng 1, nhà C",
+    "description": "Mụn, viêm da, dị ứng, nấm da, bệnh móng tóc.",
+    "symptoms": [
+      "nổi mẩn ngứa",
+      "mụn",
+      "phát ban",
+      "rụng tóc",
+      "nấm da"
+    ],
+    "icon": "icon/dept/da-lieu",
+    "color": {
+      "bg": "dept/da-lieu/bg",
+      "fg": "dept/da-lieu/fg"
+    },
+    "doctor_count": 2
+  },
+  {
+    "id": "nhi",
+    "name": "Nhi",
+    "short_name": "Nhi",
+    "group": "Đối tượng đặc biệt",
+    "location": "Tầng 1, nhà D",
+    "description": "Khám bệnh trẻ em dưới 16 tuổi, tư vấn dinh dưỡng và tiêm chủng.",
+    "symptoms": [
+      "trẻ sốt",
+      "trẻ ho",
+      "trẻ biếng ăn",
+      "trẻ tiêu chảy",
+      "trẻ phát ban"
+    ],
+    "icon": "icon/dept/nhi",
+    "color": {
+      "bg": "dept/nhi/bg",
+      "fg": "dept/nhi/fg"
+    },
+    "doctor_count": 3
+  },
+  {
+    "id": "san-phu-khoa",
+    "name": "Sản phụ khoa",
+    "short_name": "Sản phụ khoa",
+    "group": "Đối tượng đặc biệt",
+    "location": "Tầng 2, nhà D",
+    "description": "Khám thai, phụ khoa, kế hoạch hóa gia đình.",
+    "symptoms": [
+      "khám thai",
+      "trễ kinh",
+      "đau bụng kinh",
+      "khí hư bất thường",
+      "tư vấn tránh thai"
+    ],
+    "icon": "icon/dept/san-phu-khoa",
+    "color": {
+      "bg": "dept/san-phu-khoa/bg",
+      "fg": "dept/san-phu-khoa/fg"
+    },
+    "doctor_count": 3
+  },
+  {
+    "id": "yhct-phcn",
+    "name": "Y học cổ truyền – Phục hồi chức năng",
+    "short_name": "Y học cổ truyền",
+    "group": "Khác",
+    "location": "Tầng 4, nhà A",
+    "description": "Châm cứu, xoa bóp bấm huyệt, vật lý trị liệu sau chấn thương, đột quỵ.",
+    "symptoms": [
+      "đau mỏi vai gáy",
+      "phục hồi sau đột quỵ",
+      "phục hồi sau chấn thương",
+      "đau thần kinh tọa"
+    ],
+    "icon": "icon/dept/yhct-phcn",
+    "color": {
+      "bg": "dept/yhct-phcn/bg",
+      "fg": "dept/yhct-phcn/fg"
+    },
+    "doctor_count": 2
+  }
+]

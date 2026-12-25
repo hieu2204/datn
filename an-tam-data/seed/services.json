@@ -1,0 +1,281 @@
+[
+  {
+    "group": "Khám bệnh",
+    "code": "KB-BS",
+    "name": "Khám chuyên khoa – Bác sĩ",
+    "price": 150000,
+    "price_from": true,
+    "note": null,
+    "bhyt": "yes"
+  },
+  {
+    "group": "Khám bệnh",
+    "code": "KB-CKI",
+    "name": "Khám chuyên khoa – BS Chuyên khoa I",
+    "price": 200000,
+    "price_from": true,
+    "note": null,
+    "bhyt": "yes"
+  },
+  {
+    "group": "Khám bệnh",
+    "code": "KB-THS",
+    "name": "Khám chuyên khoa – Thạc sĩ, Bác sĩ",
+    "price": 300000,
+    "price_from": true,
+    "note": null,
+    "bhyt": "yes"
+  },
+  {
+    "group": "Khám bệnh",
+    "code": "KB-CKII",
+    "name": "Khám chuyên khoa – BS Chuyên khoa II",
+    "price": 350000,
+    "price_from": true,
+    "note": null,
+    "bhyt": "yes"
+  },
+  {
+    "group": "Khám bệnh",
+    "code": "KB-TS",
+    "name": "Khám chuyên khoa – Tiến sĩ, Bác sĩ",
+    "price": 350000,
+    "price_from": true,
+    "note": null,
+    "bhyt": "yes"
+  },
+  {
+    "group": "Khám bệnh",
+    "code": "KB-PGS",
+    "name": "Khám chuyên khoa – Phó giáo sư",
+    "price": 500000,
+    "price_from": true,
+    "note": null,
+    "bhyt": "yes"
+  },
+  {
+    "group": "Khám bệnh",
+    "code": "KB-TQ",
+    "name": "Gói khám sức khỏe tổng quát cơ bản",
+    "price": 1200000,
+    "price_from": true,
+    "note": "Gồm khám nội, xét nghiệm máu cơ bản, X-quang ngực, siêu âm ổ bụng",
+    "bhyt": "no"
+  },
+  {
+    "group": "Xét nghiệm",
+    "code": "XN-CTM",
+    "name": "Tổng phân tích tế bào máu",
+    "price": 90000,
+    "price_from": false,
+    "note": null,
+    "bhyt": "yes"
+  },
+  {
+    "group": "Xét nghiệm",
+    "code": "XN-GLU",
+    "name": "Đường huyết lúc đói",
+    "price": 40000,
+    "price_from": false,
+    "note": "Nhịn ăn 8 giờ",
+    "bhyt": "yes"
+  },
+  {
+    "group": "Xét nghiệm",
+    "code": "XN-HBA1C",
+    "name": "HbA1c",
+    "price": 150000,
+    "price_from": false,
+    "note": null,
+    "bhyt": "yes"
+  },
+  {
+    "group": "Xét nghiệm",
+    "code": "XN-LIPID",
+    "name": "Mỡ máu (Cholesterol, Triglyceride, HDL, LDL)",
+    "price": 160000,
+    "price_from": false,
+    "note": "Nhịn ăn 8–12 giờ",
+    "bhyt": "yes"
+  },
+  {
+    "group": "Xét nghiệm",
+    "code": "XN-GAN",
+    "name": "Chức năng gan (AST, ALT, GGT)",
+    "price": 120000,
+    "price_from": false,
+    "note": null,
+    "bhyt": "yes"
+  },
+  {
+    "group": "Xét nghiệm",
+    "code": "XN-THAN",
+    "name": "Chức năng thận (Ure, Creatinin)",
+    "price": 80000,
+    "price_from": false,
+    "note": null,
+    "bhyt": "yes"
+  },
+  {
+    "group": "Xét nghiệm",
+    "code": "XN-NT",
+    "name": "Tổng phân tích nước tiểu",
+    "price": 60000,
+    "price_from": false,
+    "note": null,
+    "bhyt": "yes"
+  },
+  {
+    "group": "Xét nghiệm",
+    "code": "XN-TSH",
+    "name": "Hormone tuyến giáp (TSH, FT4)",
+    "price": 220000,
+    "price_from": false,
+    "note": null,
+    "bhyt": "yes"
+  },
+  {
+    "group": "Chẩn đoán hình ảnh",
+    "code": "CDHA-SAOB",
+    "name": "Siêu âm ổ bụng tổng quát",
+    "price": 200000,
+    "price_from": false,
+    "note": null,
+    "bhyt": "yes"
+  },
+  {
+    "group": "Chẩn đoán hình ảnh",
+    "code": "CDHA-SATIM",
+    "name": "Siêu âm tim",
+    "price": 350000,
+    "price_from": false,
+    "note": null,
+    "bhyt": "yes"
+  },
+  {
+    "group": "Chẩn đoán hình ảnh",
+    "code": "CDHA-SAGIAP",
+    "name": "Siêu âm tuyến giáp",
+    "price": 180000,
+    "price_from": false,
+    "note": null,
+    "bhyt": "yes"
+  },
+  {
+    "group": "Chẩn đoán hình ảnh",
+    "code": "CDHA-XQN",
+    "name": "X-quang ngực thẳng",
+    "price": 150000,
+    "price_from": false,
+    "note": null,
+    "bhyt": "yes"
+  },
+  {
+    "group": "Thăm dò chức năng",
+    "code": "TD-ECG",
+    "name": "Điện tim (ECG)",
+    "price": 80000,
+    "price_from": false,
+    "note": null,
+    "bhyt": "yes"
+  },
+  {
+    "group": "Thăm dò chức năng",
+    "code": "TD-HOLTER",
+    "name": "Holter điện tim 24 giờ",
+    "price": 900000,
+    "price_from": false,
+    "note": null,
+    "bhyt": "yes"
+  },
+  {
+    "group": "Thăm dò chức năng",
+    "code": "TD-HHAP",
+    "name": "Đo chức năng hô hấp",
+    "price": 250000,
+    "price_from": false,
+    "note": null,
+    "bhyt": "yes"
+  },
+  {
+    "group": "Nội soi",
+    "code": "NS-DD",
+    "name": "Nội soi dạ dày (không gây mê)",
+    "price": 700000,
+    "price_from": false,
+    "note": "Nhịn ăn 6–8 giờ",
+    "bhyt": "yes"
+  },
+  {
+    "group": "Nội soi",
+    "code": "NS-DDGM",
+    "name": "Nội soi dạ dày có gây mê",
+    "price": 1800000,
+    "price_from": false,
+    "note": "Cần người nhà đi cùng",
+    "bhyt": "yes"
+  },
+  {
+    "group": "Nội soi",
+    "code": "NS-TMH",
+    "name": "Nội soi tai mũi họng",
+    "price": 250000,
+    "price_from": false,
+    "note": null,
+    "bhyt": "yes"
+  },
+  {
+    "group": "Mắt",
+    "code": "MAT-THILUC",
+    "name": "Đo thị lực, khúc xạ",
+    "price": 100000,
+    "price_from": false,
+    "note": null,
+    "bhyt": "depends"
+  },
+  {
+    "group": "Răng Hàm Mặt",
+    "code": "RHM-CAOVOI",
+    "name": "Cạo vôi, đánh bóng răng",
+    "price": 300000,
+    "price_from": false,
+    "note": null,
+    "bhyt": "no"
+  },
+  {
+    "group": "Răng Hàm Mặt",
+    "code": "RHM-TRAM",
+    "name": "Trám răng composite (1 răng)",
+    "price": 400000,
+    "price_from": false,
+    "note": null,
+    "bhyt": "no"
+  },
+  {
+    "group": "Răng Hàm Mặt",
+    "code": "RHM-NHORK",
+    "name": "Nhổ răng khôn mọc lệch",
+    "price": 2000000,
+    "price_from": false,
+    "note": "Giá thay đổi theo mức độ",
+    "bhyt": "depends"
+  },
+  {
+    "group": "YHCT – PHCN",
+    "code": "PHCN-CC",
+    "name": "Châm cứu (1 lần)",
+    "price": 150000,
+    "price_from": false,
+    "note": null,
+    "bhyt": "yes"
+  },
+  {
+    "group": "YHCT – PHCN",
+    "code": "PHCN-VLTL",
+    "name": "Vật lý trị liệu (1 lần)",
+    "price": 200000,
+    "price_from": false,
+    "note": null,
+    "bhyt": "yes"
+  }
+]

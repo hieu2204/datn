@@ -1,0 +1,269 @@
+{
+  "demo": {
+    "doctor_id": "le-minh",
+    "session": "morning",
+    "time": "07:40",
+    "last_no": 41
+  },
+  "leaves": [
+    {
+      "doctor_id": "le-minh",
+      "day": 7,
+      "session": "full",
+      "reason": "Nghỉ phép"
+    }
+  ],
+  "appointments": [
+    {
+      "patient_id": "p-khang",
+      "doctor_id": "nguyen-lan",
+      "day": 7,
+      "time": "08:30",
+      "status": "confirmed",
+      "channel": "web",
+      "no": 107,
+      "booked": 3,
+      "reason": "Bé ho, sổ mũi 3 ngày",
+      "moved_from": {
+        "day": 3,
+        "time": "09:15"
+      }
+    },
+    {
+      "patient_id": "p-hoa",
+      "doctor_id": "pham-quang",
+      "day": -10,
+      "time": "10:15",
+      "status": "completed",
+      "channel": "web",
+      "no": 31,
+      "booked": 4,
+      "reason": "Đau thượng vị, ợ chua",
+      "doctor_note": "Theo dõi viêm dạ dày. Hẹn nội soi nếu còn đau sau 2 tuần."
+    },
+    {
+      "patient_id": "p-an",
+      "doctor_id": "tran-ha",
+      "day": -20,
+      "time": "14:00",
+      "status": "cancelled",
+      "channel": "web",
+      "no": 12,
+      "booked": 5,
+      "reason": "Viêm họng",
+      "cancel_reason": "Bận việc đột xuất"
+    },
+    {
+      "patient_id": "p-khoa",
+      "doctor_id": "nguyen-oanh",
+      "day": -55,
+      "time": "09:00",
+      "status": "no_show",
+      "channel": "web",
+      "no": 18,
+      "booked": 3,
+      "reason": "Khám sức khỏe định kỳ"
+    },
+    {
+      "patient_id": "p-khoa",
+      "doctor_id": "tran-linh",
+      "day": -30,
+      "time": "14:30",
+      "status": "no_show",
+      "channel": "web",
+      "no": 26,
+      "booked": 2,
+      "reason": "Nổi mẩn ngứa"
+    },
+    {
+      "patient_id": "p-khoa",
+      "doctor_id": "nguyen-oanh",
+      "day": -5,
+      "time": "10:00",
+      "status": "no_show",
+      "channel": "ai_chat",
+      "no": 22,
+      "booked": 2,
+      "reason": "Mệt mỏi kéo dài"
+    },
+    {
+      "patient_id": "p-du",
+      "doctor_id": "dang-mai",
+      "day": 2,
+      "time": "08:45",
+      "status": "confirmed",
+      "channel": "web",
+      "no": 9,
+      "booked": 6,
+      "reason": "Khám phụ khoa định kỳ"
+    },
+    {
+      "patient_id": "p-du-con",
+      "doctor_id": "pham-chau",
+      "day": 4,
+      "time": "14:15",
+      "status": "confirmed",
+      "channel": "ai_chat",
+      "no": 14,
+      "booked": 4,
+      "reason": "Bé biếng ăn"
+    },
+    {
+      "patient_id": "p-du",
+      "doctor_id": "le-quyen",
+      "day": 9,
+      "time": "09:30",
+      "status": "confirmed",
+      "channel": "web",
+      "no": 6,
+      "booked": 1,
+      "reason": "Mỏi mắt, nhìn mờ khi làm việc lâu"
+    },
+    {
+      "patient_id": "p-q01",
+      "doctor_id": "le-minh",
+      "day": 0,
+      "time": "07:00",
+      "status": "completed",
+      "channel": "web",
+      "no": 3,
+      "booked": 6,
+      "reason": "Tái khám tăng huyết áp",
+      "doctor_note": "Huyết áp 135/85. Giữ thuốc, tái khám sau 1 tháng."
+    },
+    {
+      "patient_id": "p-q02",
+      "doctor_id": "le-minh",
+      "day": 0,
+      "time": "07:15",
+      "status": "completed",
+      "channel": "counter",
+      "no": 8,
+      "booked": 3,
+      "reason": "Hồi hộp, tim đập nhanh",
+      "doctor_note": "Điện tim bình thường. Theo dõi thêm."
+    },
+    {
+      "patient_id": "p-q03",
+      "doctor_id": "le-minh",
+      "day": 0,
+      "time": "08:00",
+      "status": "checked_in",
+      "channel": "web",
+      "no": 11,
+      "booked": 5,
+      "reason": "Khó thở khi leo dốc"
+    },
+    {
+      "patient_id": "p-q04",
+      "doctor_id": "le-minh",
+      "day": 0,
+      "time": "08:15",
+      "status": "confirmed",
+      "channel": "ai_chat",
+      "no": 15,
+      "booked": 4,
+      "reason": "Hay hồi hộp về đêm"
+    },
+    {
+      "patient_id": "p-q05",
+      "doctor_id": "le-minh",
+      "day": 0,
+      "time": "08:30",
+      "status": "confirmed",
+      "channel": "web",
+      "no": 17,
+      "booked": 4,
+      "reason": "Huyết áp cao khi khám sức khỏe công ty"
+    },
+    {
+      "patient_id": "p-q06",
+      "doctor_id": "le-minh",
+      "day": 0,
+      "time": "09:30",
+      "status": "confirmed",
+      "channel": "ai_chat",
+      "no": 23,
+      "booked": 2,
+      "reason": "Phù chân buổi chiều"
+    },
+    {
+      "patient_id": "p-q07",
+      "doctor_id": "le-minh",
+      "day": 0,
+      "time": "10:00",
+      "status": "confirmed",
+      "channel": "counter",
+      "no": 29,
+      "booked": 1,
+      "reason": "Tái khám bệnh mạch vành"
+    },
+    {
+      "patient_id": "p-q08",
+      "doctor_id": "le-minh",
+      "day": 0,
+      "time": "10:30",
+      "status": "confirmed",
+      "channel": "web",
+      "no": 36,
+      "booked": 1,
+      "reason": "Tư vấn kết quả siêu âm tim"
+    },
+    {
+      "patient_id": "p-q09",
+      "doctor_id": "hoang-yen",
+      "day": 0,
+      "time": "07:00",
+      "status": "no_show",
+      "channel": "web",
+      "no": 5,
+      "booked": 5,
+      "reason": "Đeo Holter điện tim"
+    },
+    {
+      "patient_id": "p-q10",
+      "doctor_id": "hoang-yen",
+      "day": 0,
+      "time": "08:45",
+      "status": "cancelled",
+      "channel": "ai_chat",
+      "no": 19,
+      "booked": 3,
+      "reason": "Tim đập không đều",
+      "cancel_reason": "Đổi kế hoạch"
+    },
+    {
+      "patient_id": "p-q11",
+      "doctor_id": "nguyen-oanh",
+      "day": 0,
+      "time": "08:00",
+      "status": "confirmed",
+      "channel": "counter",
+      "no": 40,
+      "booked": 0,
+      "reason": "Sốt nhẹ hai ngày"
+    },
+    {
+      "patient_id": "p-q12",
+      "doctor_id": "nguyen-oanh",
+      "day": 0,
+      "time": "09:15",
+      "status": "confirmed",
+      "channel": "web",
+      "no": 33,
+      "booked": 1,
+      "reason": "Khám sức khỏe định kỳ"
+    },
+    {
+      "patient_id": "p-q09",
+      "doctor_id": "do-loan",
+      "day": 0,
+      "time": "10:15",
+      "status": "confirmed",
+      "channel": "ai_chat",
+      "no": 38,
+      "booked": 1,
+      "reason": "Ho kéo dài hơn 3 tuần"
+    }
+  ]
+}

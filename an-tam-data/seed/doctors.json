@@ -1,0 +1,2929 @@
+[
+  {
+    "id": "le-minh",
+    "name": "Lê Minh",
+    "title": "ThS.BS",
+    "display_name": "ThS.BS Lê Minh",
+    "gender": "male",
+    "department_id": "tim-mach",
+    "years_experience": 12,
+    "position": "Phó trưởng khoa Tim mạch",
+    "focus": [
+      "Tăng huyết áp",
+      "Bệnh mạch vành",
+      "Siêu âm tim"
+    ],
+    "fee": 300000,
+    "accepts_bhyt": true,
+    "bio": "ThS.BS Lê Minh có 12 năm khám và điều trị chuyên ngành tim mạch, chuyên sâu tăng huyết áp, bệnh mạch vành, siêu âm tim.",
+    "career": [
+      {
+        "from": 2014,
+        "to": 2020,
+        "title": "Bác sĩ khoa Tim mạch, bệnh viện tuyến tỉnh (giả định)"
+      },
+      {
+        "from": 2020,
+        "to": null,
+        "title": "Phó trưởng khoa Tim mạch, Bệnh viện An Tâm"
+      }
+    ],
+    "education": [
+      {
+        "year": 2013,
+        "degree": "Bác sĩ Đa khoa",
+        "school": "Học viện Quân y (giả định)"
+      },
+      {
+        "year": 2017,
+        "degree": "Thạc sĩ Y học",
+        "school": "Đại học Y Dược (giả định)"
+      }
+    ],
+    "room": "Tầng 3, nhà B",
+    "rating": 4.9,
+    "review_count": 128,
+    "rating_distribution": {
+      "5": 122,
+      "4": 4,
+      "3": 1,
+      "2": 1,
+      "1": 0
+    },
+    "photo_url": "/images/doctors/le-minh.webp",
+    "shifts": [
+      {
+        "weekday": 1,
+        "session": "morning"
+      },
+      {
+        "weekday": 1,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 2,
+        "session": "morning"
+      },
+      {
+        "weekday": 2,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 3,
+        "session": "morning"
+      },
+      {
+        "weekday": 3,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 5,
+        "session": "morning"
+      }
+    ]
+  },
+  {
+    "id": "hoang-yen",
+    "name": "Hoàng Yến",
+    "title": "TS.BS",
+    "display_name": "TS.BS Hoàng Yến",
+    "gender": "female",
+    "department_id": "tim-mach",
+    "years_experience": 18,
+    "position": "Trưởng khoa Tim mạch",
+    "focus": [
+      "Rối loạn nhịp tim",
+      "Holter điện tim",
+      "Suy tim"
+    ],
+    "fee": 400000,
+    "accepts_bhyt": true,
+    "bio": "TS.BS Hoàng Yến có 18 năm khám và điều trị chuyên ngành tim mạch, chuyên sâu rối loạn nhịp tim, holter điện tim, suy tim.",
+    "career": [
+      {
+        "from": 2008,
+        "to": 2017,
+        "title": "Bác sĩ khoa Tim mạch, bệnh viện tuyến tỉnh (giả định)"
+      },
+      {
+        "from": 2017,
+        "to": null,
+        "title": "Trưởng khoa Tim mạch, Bệnh viện An Tâm"
+      }
+    ],
+    "education": [
+      {
+        "year": 2007,
+        "degree": "Bác sĩ Đa khoa",
+        "school": "Đại học Y (giả định)"
+      },
+      {
+        "year": 2011,
+        "degree": "Thạc sĩ Y học",
+        "school": "Học viện Quân y (giả định)"
+      },
+      {
+        "year": 2016,
+        "degree": "Tiến sĩ Y học",
+        "school": "Học viện Quân y (giả định)"
+      }
+    ],
+    "room": "Tầng 3, nhà B",
+    "rating": 4.8,
+    "review_count": 40,
+    "rating_distribution": {
+      "5": 35,
+      "4": 4,
+      "3": 1,
+      "2": 0,
+      "1": 0
+    },
+    "photo_url": "/images/doctors/hoang-yen.webp",
+    "shifts": [
+      {
+        "weekday": 1,
+        "session": "morning"
+      },
+      {
+        "weekday": 2,
+        "session": "morning"
+      },
+      {
+        "weekday": 2,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 3,
+        "session": "morning"
+      },
+      {
+        "weekday": 3,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 4,
+        "session": "morning"
+      },
+      {
+        "weekday": 5,
+        "session": "morning"
+      },
+      {
+        "weekday": 6,
+        "session": "morning"
+      }
+    ]
+  },
+  {
+    "id": "do-tuan",
+    "name": "Đỗ Tuấn",
+    "title": "ThS.BS",
+    "display_name": "ThS.BS Đỗ Tuấn",
+    "gender": "male",
+    "department_id": "tim-mach",
+    "years_experience": 9,
+    "position": "Bác sĩ khoa Tim mạch",
+    "focus": [
+      "Tim mạch can thiệp",
+      "Đau thắt ngực"
+    ],
+    "fee": 350000,
+    "accepts_bhyt": true,
+    "bio": "ThS.BS Đỗ Tuấn có 9 năm khám và điều trị chuyên ngành tim mạch, chuyên sâu tim mạch can thiệp, đau thắt ngực.",
+    "career": [
+      {
+        "from": 2017,
+        "to": 2021,
+        "title": "Bác sĩ khoa Tim mạch, bệnh viện tuyến tỉnh (giả định)"
+      },
+      {
+        "from": 2021,
+        "to": null,
+        "title": "Bác sĩ khoa Tim mạch, Bệnh viện An Tâm"
+      }
+    ],
+    "education": [
+      {
+        "year": 2016,
+        "degree": "Bác sĩ Đa khoa",
+        "school": "Đại học Y (giả định)"
+      },
+      {
+        "year": 2020,
+        "degree": "Thạc sĩ Y học",
+        "school": "Đại học Y Dược (giả định)"
+      }
+    ],
+    "room": "Tầng 3, nhà B",
+    "rating": 4.4,
+    "review_count": 29,
+    "rating_distribution": {
+      "5": 16,
+      "4": 9,
+      "3": 3,
+      "2": 1,
+      "1": 0
+    },
+    "photo_url": "/images/doctors/do-tuan.webp",
+    "shifts": [
+      {
+        "weekday": 1,
+        "session": "morning"
+      },
+      {
+        "weekday": 1,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 2,
+        "session": "morning"
+      },
+      {
+        "weekday": 3,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 5,
+        "session": "afternoon"
+      }
+    ]
+  },
+  {
+    "id": "ngo-phuong",
+    "name": "Ngô Phương",
+    "title": "TS.BS",
+    "display_name": "TS.BS Ngô Phương",
+    "gender": "female",
+    "department_id": "tim-mach",
+    "years_experience": 15,
+    "position": "Bác sĩ khoa Tim mạch",
+    "focus": [
+      "Bệnh van tim",
+      "Tim bẩm sinh người lớn"
+    ],
+    "fee": 400000,
+    "accepts_bhyt": true,
+    "bio": "TS.BS Ngô Phương có 15 năm khám và điều trị chuyên ngành tim mạch, chuyên sâu bệnh van tim, tim bẩm sinh người lớn.",
+    "career": [
+      {
+        "from": 2011,
+        "to": 2018,
+        "title": "Bác sĩ khoa Tim mạch, bệnh viện tuyến tỉnh (giả định)"
+      },
+      {
+        "from": 2018,
+        "to": null,
+        "title": "Bác sĩ khoa Tim mạch, Bệnh viện An Tâm"
+      }
+    ],
+    "education": [
+      {
+        "year": 2010,
+        "degree": "Bác sĩ Đa khoa",
+        "school": "Đại học Y Dược (giả định)"
+      },
+      {
+        "year": 2014,
+        "degree": "Thạc sĩ Y học",
+        "school": "Đại học Y (giả định)"
+      },
+      {
+        "year": 2019,
+        "degree": "Tiến sĩ Y học",
+        "school": "Học viện Quân y (giả định)"
+      }
+    ],
+    "room": "Tầng 3, nhà B",
+    "rating": 4.6,
+    "review_count": 19,
+    "rating_distribution": {
+      "5": 13,
+      "4": 5,
+      "3": 1,
+      "2": 0,
+      "1": 0
+    },
+    "photo_url": "/images/doctors/ngo-phuong.webp",
+    "shifts": [
+      {
+        "weekday": 1,
+        "session": "morning"
+      },
+      {
+        "weekday": 2,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 3,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 4,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 5,
+        "session": "morning"
+      },
+      {
+        "weekday": 5,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 6,
+        "session": "morning"
+      }
+    ]
+  },
+  {
+    "id": "tran-ha",
+    "name": "Trần Hà",
+    "title": "BS.CKI",
+    "display_name": "BS.CKI Trần Hà",
+    "gender": "female",
+    "department_id": "tai-mui-hong",
+    "years_experience": 9,
+    "position": "Bác sĩ khoa Tai Mũi Họng",
+    "focus": [
+      "Viêm xoang",
+      "Nội soi tai mũi họng"
+    ],
+    "fee": 200000,
+    "accepts_bhyt": true,
+    "bio": "BS.CKI Trần Hà có 9 năm khám và điều trị chuyên ngành tai mũi họng, chuyên sâu viêm xoang, nội soi tai mũi họng.",
+    "career": [
+      {
+        "from": 2017,
+        "to": 2021,
+        "title": "Bác sĩ khoa Tai Mũi Họng, bệnh viện tuyến tỉnh (giả định)"
+      },
+      {
+        "from": 2021,
+        "to": null,
+        "title": "Bác sĩ khoa Tai Mũi Họng, Bệnh viện An Tâm"
+      }
+    ],
+    "education": [
+      {
+        "year": 2016,
+        "degree": "Bác sĩ Đa khoa",
+        "school": "Đại học Y (giả định)"
+      },
+      {
+        "year": 2020,
+        "degree": "Chuyên khoa I",
+        "school": "Đại học Y (giả định)"
+      }
+    ],
+    "room": "Tầng 2, nhà C",
+    "rating": 4.8,
+    "review_count": 86,
+    "rating_distribution": {
+      "5": 77,
+      "4": 6,
+      "3": 2,
+      "2": 1,
+      "1": 0
+    },
+    "photo_url": "/images/doctors/tran-ha.webp",
+    "shifts": [
+      {
+        "weekday": 2,
+        "session": "morning"
+      },
+      {
+        "weekday": 3,
+        "session": "morning"
+      },
+      {
+        "weekday": 4,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 5,
+        "session": "morning"
+      }
+    ]
+  },
+  {
+    "id": "pham-quang",
+    "name": "Phạm Quang",
+    "title": "TS.BS",
+    "display_name": "TS.BS Phạm Quang",
+    "gender": "male",
+    "department_id": "tieu-hoa",
+    "years_experience": 22,
+    "position": "Trưởng khoa Tiêu hóa",
+    "focus": [
+      "Nội soi dạ dày",
+      "Bệnh gan mật"
+    ],
+    "fee": 350000,
+    "accepts_bhyt": true,
+    "bio": "TS.BS Phạm Quang có 22 năm khám và điều trị chuyên ngành tiêu hóa, chuyên sâu nội soi dạ dày, bệnh gan mật.",
+    "career": [
+      {
+        "from": 2004,
+        "to": 2015,
+        "title": "Bác sĩ khoa Tiêu hóa, bệnh viện tuyến tỉnh (giả định)"
+      },
+      {
+        "from": 2015,
+        "to": null,
+        "title": "Trưởng khoa Tiêu hóa, Bệnh viện An Tâm"
+      }
+    ],
+    "education": [
+      {
+        "year": 2003,
+        "degree": "Bác sĩ Đa khoa",
+        "school": "Học viện Quân y (giả định)"
+      },
+      {
+        "year": 2007,
+        "degree": "Thạc sĩ Y học",
+        "school": "Đại học Y Dược (giả định)"
+      },
+      {
+        "year": 2012,
+        "degree": "Tiến sĩ Y học",
+        "school": "Đại học Y Dược (giả định)"
+      }
+    ],
+    "room": "Tầng 2, nhà A",
+    "rating": 4.9,
+    "review_count": 152,
+    "rating_distribution": {
+      "5": 144,
+      "4": 5,
+      "3": 2,
+      "2": 1,
+      "1": 0
+    },
+    "photo_url": "/images/doctors/pham-quang.webp",
+    "shifts": [
+      {
+        "weekday": 1,
+        "session": "morning"
+      },
+      {
+        "weekday": 1,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 3,
+        "session": "morning"
+      },
+      {
+        "weekday": 3,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 4,
+        "session": "morning"
+      },
+      {
+        "weekday": 4,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 5,
+        "session": "morning"
+      }
+    ]
+  },
+  {
+    "id": "nguyen-lan",
+    "name": "Nguyễn Lan",
+    "title": "BS",
+    "display_name": "BS Nguyễn Lan",
+    "gender": "female",
+    "department_id": "nhi",
+    "years_experience": 6,
+    "position": "Bác sĩ khoa Nhi",
+    "focus": [
+      "Bệnh hô hấp trẻ em",
+      "Dinh dưỡng trẻ em"
+    ],
+    "fee": 200000,
+    "accepts_bhyt": true,
+    "bio": "BS Nguyễn Lan có 6 năm khám và điều trị chuyên ngành nhi, chuyên sâu bệnh hô hấp trẻ em, dinh dưỡng trẻ em.",
+    "career": [
+      {
+        "from": 2020,
+        "to": 2023,
+        "title": "Bác sĩ khoa Nhi, bệnh viện tuyến tỉnh (giả định)"
+      },
+      {
+        "from": 2023,
+        "to": null,
+        "title": "Bác sĩ khoa Nhi, Bệnh viện An Tâm"
+      }
+    ],
+    "education": [
+      {
+        "year": 2019,
+        "degree": "Bác sĩ Đa khoa",
+        "school": "Đại học Y Dược (giả định)"
+      }
+    ],
+    "room": "Tầng 1, nhà D",
+    "rating": 4.9,
+    "review_count": 97,
+    "rating_distribution": {
+      "5": 93,
+      "4": 3,
+      "3": 1,
+      "2": 0,
+      "1": 0
+    },
+    "photo_url": "/images/doctors/nguyen-lan.webp",
+    "shifts": [
+      {
+        "weekday": 1,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 2,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 3,
+        "session": "morning"
+      },
+      {
+        "weekday": 5,
+        "session": "morning"
+      },
+      {
+        "weekday": 5,
+        "session": "afternoon"
+      }
+    ]
+  },
+  {
+    "id": "le-quan",
+    "name": "Lê Quân",
+    "full_name": "Lê Đức Quân",
+    "title": "TS.BS",
+    "display_name": "TS.BS Lê Quân",
+    "gender": "male",
+    "department_id": "noi-tong-quat",
+    "years_experience": 21,
+    "position": "Trưởng khoa Nội tổng quát",
+    "focus": [
+      "Bệnh lý người cao tuổi",
+      "Đái tháo đường type 2"
+    ],
+    "fee": 400000,
+    "accepts_bhyt": true,
+    "bio": "TS.BS Lê Quân có 21 năm khám và điều trị chuyên ngành nội tổng quát, chuyên sâu bệnh lý người cao tuổi, đái tháo đường type 2.",
+    "career": [
+      {
+        "from": 2005,
+        "to": 2015,
+        "title": "Bác sĩ khoa Nội tổng quát, bệnh viện tuyến tỉnh (giả định)"
+      },
+      {
+        "from": 2015,
+        "to": null,
+        "title": "Trưởng khoa Nội tổng quát, Bệnh viện An Tâm"
+      }
+    ],
+    "education": [
+      {
+        "year": 2004,
+        "degree": "Bác sĩ Đa khoa",
+        "school": "Học viện Quân y (giả định)"
+      },
+      {
+        "year": 2008,
+        "degree": "Thạc sĩ Y học",
+        "school": "Đại học Y Dược (giả định)"
+      },
+      {
+        "year": 2013,
+        "degree": "Tiến sĩ Y học",
+        "school": "Đại học Y (giả định)"
+      }
+    ],
+    "room": "Tầng 1, nhà A",
+    "rating": 4.6,
+    "review_count": 85,
+    "rating_distribution": {
+      "5": 60,
+      "4": 17,
+      "3": 5,
+      "2": 2,
+      "1": 1
+    },
+    "photo_url": null,
+    "shifts": [
+      {
+        "weekday": 1,
+        "session": "morning"
+      },
+      {
+        "weekday": 1,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 2,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 3,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 5,
+        "session": "morning"
+      }
+    ]
+  },
+  {
+    "id": "nguyen-oanh",
+    "name": "Nguyễn Oanh",
+    "full_name": "Nguyễn Thu Oanh",
+    "title": "BS",
+    "display_name": "BS Nguyễn Oanh",
+    "gender": "female",
+    "department_id": "noi-tong-quat",
+    "years_experience": 4,
+    "position": "Bác sĩ khoa Nội tổng quát",
+    "focus": [
+      "Bệnh lý người cao tuổi",
+      "Khám sức khỏe tổng quát"
+    ],
+    "fee": 150000,
+    "accepts_bhyt": true,
+    "bio": "BS Nguyễn Oanh có 4 năm khám và điều trị chuyên ngành nội tổng quát, chuyên sâu bệnh lý người cao tuổi, khám sức khỏe tổng quát.",
+    "career": [
+      {
+        "from": 2022,
+        "to": 2024,
+        "title": "Bác sĩ khoa Nội tổng quát, bệnh viện tuyến tỉnh (giả định)"
+      },
+      {
+        "from": 2024,
+        "to": null,
+        "title": "Bác sĩ khoa Nội tổng quát, Bệnh viện An Tâm"
+      }
+    ],
+    "education": [
+      {
+        "year": 2021,
+        "degree": "Bác sĩ Đa khoa",
+        "school": "Học viện Quân y (giả định)"
+      }
+    ],
+    "room": "Tầng 1, nhà A",
+    "rating": 4.9,
+    "review_count": 80,
+    "rating_distribution": {
+      "5": 76,
+      "4": 3,
+      "3": 1,
+      "2": 0,
+      "1": 0
+    },
+    "photo_url": null,
+    "shifts": [
+      {
+        "weekday": 1,
+        "session": "morning"
+      },
+      {
+        "weekday": 1,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 2,
+        "session": "morning"
+      },
+      {
+        "weekday": 2,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 3,
+        "session": "morning"
+      },
+      {
+        "weekday": 3,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 4,
+        "session": "morning"
+      },
+      {
+        "weekday": 4,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 5,
+        "session": "morning"
+      }
+    ]
+  },
+  {
+    "id": "nguyen-nhung",
+    "name": "Nguyễn Nhung",
+    "full_name": "Nguyễn Minh Nhung",
+    "title": "BS.CKI",
+    "display_name": "BS.CKI Nguyễn Nhung",
+    "gender": "female",
+    "department_id": "noi-tong-quat",
+    "years_experience": 11,
+    "position": "Bác sĩ khoa Nội tổng quát",
+    "focus": [
+      "Bệnh lý người cao tuổi",
+      "Đái tháo đường type 2"
+    ],
+    "fee": 200000,
+    "accepts_bhyt": true,
+    "bio": "BS.CKI Nguyễn Nhung có 11 năm khám và điều trị chuyên ngành nội tổng quát, chuyên sâu bệnh lý người cao tuổi, đái tháo đường type 2.",
+    "career": [
+      {
+        "from": 2015,
+        "to": 2020,
+        "title": "Bác sĩ khoa Nội tổng quát, bệnh viện tuyến tỉnh (giả định)"
+      },
+      {
+        "from": 2020,
+        "to": null,
+        "title": "Bác sĩ khoa Nội tổng quát, Bệnh viện An Tâm"
+      }
+    ],
+    "education": [
+      {
+        "year": 2014,
+        "degree": "Bác sĩ Đa khoa",
+        "school": "Đại học Y Dược (giả định)"
+      },
+      {
+        "year": 2018,
+        "degree": "Chuyên khoa I",
+        "school": "Đại học Y Dược (giả định)"
+      }
+    ],
+    "room": "Tầng 1, nhà A",
+    "rating": 4.9,
+    "review_count": 28,
+    "rating_distribution": {
+      "5": 26,
+      "4": 2,
+      "3": 0,
+      "2": 0,
+      "1": 0
+    },
+    "photo_url": null,
+    "shifts": [
+      {
+        "weekday": 1,
+        "session": "morning"
+      },
+      {
+        "weekday": 1,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 2,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 3,
+        "session": "morning"
+      },
+      {
+        "weekday": 4,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 5,
+        "session": "morning"
+      },
+      {
+        "weekday": 5,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 6,
+        "session": "morning"
+      }
+    ]
+  },
+  {
+    "id": "pham-khoa",
+    "name": "Phạm Khoa",
+    "full_name": "Phạm Thanh Khoa",
+    "title": "BS.CKI",
+    "display_name": "BS.CKI Phạm Khoa",
+    "gender": "male",
+    "department_id": "tieu-hoa",
+    "years_experience": 8,
+    "position": "Bác sĩ khoa Tiêu hóa",
+    "focus": [
+      "Gan nhiễm mỡ",
+      "Hội chứng ruột kích thích"
+    ],
+    "fee": 200000,
+    "accepts_bhyt": true,
+    "bio": "BS.CKI Phạm Khoa có 8 năm khám và điều trị chuyên ngành tiêu hóa, chuyên sâu gan nhiễm mỡ, hội chứng ruột kích thích.",
+    "career": [
+      {
+        "from": 2018,
+        "to": 2022,
+        "title": "Bác sĩ khoa Tiêu hóa, bệnh viện tuyến tỉnh (giả định)"
+      },
+      {
+        "from": 2022,
+        "to": null,
+        "title": "Bác sĩ khoa Tiêu hóa, Bệnh viện An Tâm"
+      }
+    ],
+    "education": [
+      {
+        "year": 2017,
+        "degree": "Bác sĩ Đa khoa",
+        "school": "Học viện Quân y (giả định)"
+      },
+      {
+        "year": 2021,
+        "degree": "Chuyên khoa I",
+        "school": "Học viện Quân y (giả định)"
+      }
+    ],
+    "room": "Tầng 2, nhà A",
+    "rating": 4.5,
+    "review_count": 67,
+    "rating_distribution": {
+      "5": 43,
+      "4": 17,
+      "3": 5,
+      "2": 2,
+      "1": 0
+    },
+    "photo_url": null,
+    "shifts": [
+      {
+        "weekday": 1,
+        "session": "morning"
+      },
+      {
+        "weekday": 2,
+        "session": "morning"
+      },
+      {
+        "weekday": 2,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 4,
+        "session": "morning"
+      },
+      {
+        "weekday": 5,
+        "session": "morning"
+      },
+      {
+        "weekday": 5,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 6,
+        "session": "morning"
+      }
+    ]
+  },
+  {
+    "id": "le-thu",
+    "name": "Lê Thư",
+    "full_name": "Lê Thu Thư",
+    "title": "BS.CKI",
+    "display_name": "BS.CKI Lê Thư",
+    "gender": "female",
+    "department_id": "tieu-hoa",
+    "years_experience": 15,
+    "position": "Bác sĩ khoa Tiêu hóa",
+    "focus": [
+      "Gan nhiễm mỡ",
+      "Hội chứng ruột kích thích"
+    ],
+    "fee": 200000,
+    "accepts_bhyt": false,
+    "bio": "BS.CKI Lê Thư có 15 năm khám và điều trị chuyên ngành tiêu hóa, chuyên sâu gan nhiễm mỡ, hội chứng ruột kích thích.",
+    "career": [
+      {
+        "from": 2011,
+        "to": 2018,
+        "title": "Bác sĩ khoa Tiêu hóa, bệnh viện tuyến tỉnh (giả định)"
+      },
+      {
+        "from": 2018,
+        "to": null,
+        "title": "Bác sĩ khoa Tiêu hóa, Bệnh viện An Tâm"
+      }
+    ],
+    "education": [
+      {
+        "year": 2010,
+        "degree": "Bác sĩ Đa khoa",
+        "school": "Đại học Y Dược (giả định)"
+      },
+      {
+        "year": 2014,
+        "degree": "Chuyên khoa I",
+        "school": "Đại học Y Dược (giả định)"
+      }
+    ],
+    "room": "Tầng 2, nhà A",
+    "rating": 4.8,
+    "review_count": 76,
+    "rating_distribution": {
+      "5": 67,
+      "4": 6,
+      "3": 2,
+      "2": 1,
+      "1": 0
+    },
+    "photo_url": null,
+    "shifts": [
+      {
+        "weekday": 2,
+        "session": "morning"
+      },
+      {
+        "weekday": 2,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 3,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 4,
+        "session": "morning"
+      },
+      {
+        "weekday": 6,
+        "session": "morning"
+      }
+    ]
+  },
+  {
+    "id": "do-loan",
+    "name": "Đỗ Loan",
+    "full_name": "Đỗ Khánh Loan",
+    "title": "BS.CKII",
+    "display_name": "BS.CKII Đỗ Loan",
+    "gender": "female",
+    "department_id": "ho-hap",
+    "years_experience": 15,
+    "position": "Trưởng khoa Hô hấp",
+    "focus": [
+      "COPD",
+      "Ho kéo dài"
+    ],
+    "fee": 350000,
+    "accepts_bhyt": true,
+    "bio": "BS.CKII Đỗ Loan có 15 năm khám và điều trị chuyên ngành hô hấp, chuyên sâu copd, ho kéo dài.",
+    "career": [
+      {
+        "from": 2011,
+        "to": 2018,
+        "title": "Bác sĩ khoa Hô hấp, bệnh viện tuyến tỉnh (giả định)"
+      },
+      {
+        "from": 2018,
+        "to": null,
+        "title": "Trưởng khoa Hô hấp, Bệnh viện An Tâm"
+      }
+    ],
+    "education": [
+      {
+        "year": 2010,
+        "degree": "Bác sĩ Đa khoa",
+        "school": "Học viện Quân y (giả định)"
+      },
+      {
+        "year": 2014,
+        "degree": "Chuyên khoa I",
+        "school": "Học viện Quân y (giả định)"
+      },
+      {
+        "year": 2019,
+        "degree": "Chuyên khoa II",
+        "school": "Đại học Y (giả định)"
+      }
+    ],
+    "room": "Tầng 2, nhà B",
+    "rating": 4.8,
+    "review_count": 83,
+    "rating_distribution": {
+      "5": 74,
+      "4": 6,
+      "3": 2,
+      "2": 1,
+      "1": 0
+    },
+    "photo_url": null,
+    "shifts": [
+      {
+        "weekday": 1,
+        "session": "morning"
+      },
+      {
+        "weekday": 2,
+        "session": "morning"
+      },
+      {
+        "weekday": 2,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 3,
+        "session": "morning"
+      },
+      {
+        "weekday": 3,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 4,
+        "session": "morning"
+      },
+      {
+        "weekday": 5,
+        "session": "morning"
+      },
+      {
+        "weekday": 5,
+        "session": "afternoon"
+      }
+    ]
+  },
+  {
+    "id": "pham-hanh",
+    "name": "Phạm Hạnh",
+    "full_name": "Phạm Ngọc Hạnh",
+    "title": "BS.CKII",
+    "display_name": "BS.CKII Phạm Hạnh",
+    "gender": "female",
+    "department_id": "ho-hap",
+    "years_experience": 20,
+    "position": "Bác sĩ khoa Hô hấp",
+    "focus": [
+      "Ho kéo dài",
+      "Hen phế quản"
+    ],
+    "fee": 350000,
+    "accepts_bhyt": true,
+    "bio": "BS.CKII Phạm Hạnh có 20 năm khám và điều trị chuyên ngành hô hấp, chuyên sâu ho kéo dài, hen phế quản.",
+    "career": [
+      {
+        "from": 2006,
+        "to": 2016,
+        "title": "Bác sĩ khoa Hô hấp, bệnh viện tuyến tỉnh (giả định)"
+      },
+      {
+        "from": 2016,
+        "to": null,
+        "title": "Bác sĩ khoa Hô hấp, Bệnh viện An Tâm"
+      }
+    ],
+    "education": [
+      {
+        "year": 2005,
+        "degree": "Bác sĩ Đa khoa",
+        "school": "Đại học Y Dược (giả định)"
+      },
+      {
+        "year": 2009,
+        "degree": "Chuyên khoa I",
+        "school": "Đại học Y (giả định)"
+      },
+      {
+        "year": 2014,
+        "degree": "Chuyên khoa II",
+        "school": "Học viện Quân y (giả định)"
+      }
+    ],
+    "room": "Tầng 2, nhà B",
+    "rating": 4.7,
+    "review_count": 31,
+    "rating_distribution": {
+      "5": 24,
+      "4": 6,
+      "3": 1,
+      "2": 0,
+      "1": 0
+    },
+    "photo_url": null,
+    "shifts": [
+      {
+        "weekday": 1,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 2,
+        "session": "morning"
+      },
+      {
+        "weekday": 3,
+        "session": "morning"
+      },
+      {
+        "weekday": 5,
+        "session": "morning"
+      },
+      {
+        "weekday": 5,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 6,
+        "session": "morning"
+      }
+    ]
+  },
+  {
+    "id": "nguyen-giang",
+    "name": "Nguyễn Giang",
+    "full_name": "Nguyễn Thanh Giang",
+    "title": "TS.BS",
+    "display_name": "TS.BS Nguyễn Giang",
+    "gender": "female",
+    "department_id": "than-kinh",
+    "years_experience": 13,
+    "position": "Trưởng khoa Thần kinh",
+    "focus": [
+      "Di chứng đột quỵ",
+      "Rối loạn giấc ngủ"
+    ],
+    "fee": 400000,
+    "accepts_bhyt": true,
+    "bio": "TS.BS Nguyễn Giang có 13 năm khám và điều trị chuyên ngành thần kinh, chuyên sâu di chứng đột quỵ, rối loạn giấc ngủ.",
+    "career": [
+      {
+        "from": 2013,
+        "to": 2019,
+        "title": "Bác sĩ khoa Thần kinh, bệnh viện tuyến tỉnh (giả định)"
+      },
+      {
+        "from": 2019,
+        "to": null,
+        "title": "Trưởng khoa Thần kinh, Bệnh viện An Tâm"
+      }
+    ],
+    "education": [
+      {
+        "year": 2012,
+        "degree": "Bác sĩ Đa khoa",
+        "school": "Học viện Quân y (giả định)"
+      },
+      {
+        "year": 2016,
+        "degree": "Thạc sĩ Y học",
+        "school": "Học viện Quân y (giả định)"
+      },
+      {
+        "year": 2021,
+        "degree": "Tiến sĩ Y học",
+        "school": "Đại học Y (giả định)"
+      }
+    ],
+    "room": "Tầng 4, nhà B",
+    "rating": 4.6,
+    "review_count": 53,
+    "rating_distribution": {
+      "5": 38,
+      "4": 10,
+      "3": 3,
+      "2": 1,
+      "1": 1
+    },
+    "photo_url": null,
+    "shifts": [
+      {
+        "weekday": 2,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 3,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 4,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 5,
+        "session": "afternoon"
+      }
+    ]
+  },
+  {
+    "id": "tran-huyen",
+    "name": "Trần Huyền",
+    "full_name": "Trần Minh Huyền",
+    "title": "ThS.BS",
+    "display_name": "ThS.BS Trần Huyền",
+    "gender": "female",
+    "department_id": "than-kinh",
+    "years_experience": 17,
+    "position": "Bác sĩ khoa Thần kinh",
+    "focus": [
+      "Di chứng đột quỵ",
+      "Rối loạn giấc ngủ"
+    ],
+    "fee": 300000,
+    "accepts_bhyt": true,
+    "bio": "ThS.BS Trần Huyền có 17 năm khám và điều trị chuyên ngành thần kinh, chuyên sâu di chứng đột quỵ, rối loạn giấc ngủ.",
+    "career": [
+      {
+        "from": 2009,
+        "to": 2017,
+        "title": "Bác sĩ khoa Thần kinh, bệnh viện tuyến tỉnh (giả định)"
+      },
+      {
+        "from": 2017,
+        "to": null,
+        "title": "Bác sĩ khoa Thần kinh, Bệnh viện An Tâm"
+      }
+    ],
+    "education": [
+      {
+        "year": 2008,
+        "degree": "Bác sĩ Đa khoa",
+        "school": "Đại học Y (giả định)"
+      },
+      {
+        "year": 2012,
+        "degree": "Thạc sĩ Y học",
+        "school": "Học viện Quân y (giả định)"
+      }
+    ],
+    "room": "Tầng 4, nhà B",
+    "rating": 4.7,
+    "review_count": 112,
+    "rating_distribution": {
+      "5": 90,
+      "4": 15,
+      "3": 4,
+      "2": 2,
+      "1": 1
+    },
+    "photo_url": null,
+    "shifts": [
+      {
+        "weekday": 1,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 2,
+        "session": "morning"
+      },
+      {
+        "weekday": 3,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 5,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 6,
+        "session": "morning"
+      }
+    ]
+  },
+  {
+    "id": "nguyen-dung",
+    "name": "Nguyễn Dung",
+    "full_name": "Nguyễn Minh Dung",
+    "title": "BS.CKII",
+    "display_name": "BS.CKII Nguyễn Dung",
+    "gender": "female",
+    "department_id": "noi-tiet",
+    "years_experience": 15,
+    "position": "Trưởng khoa Nội tiết – Đái tháo đường",
+    "focus": [
+      "Rối loạn mỡ máu",
+      "Bệnh tuyến giáp"
+    ],
+    "fee": 350000,
+    "accepts_bhyt": true,
+    "bio": "BS.CKII Nguyễn Dung có 15 năm khám và điều trị chuyên ngành nội tiết – đái tháo đường, chuyên sâu rối loạn mỡ máu, bệnh tuyến giáp.",
+    "career": [
+      {
+        "from": 2011,
+        "to": 2018,
+        "title": "Bác sĩ khoa Nội tiết – Đái tháo đường, bệnh viện tuyến tỉnh (giả định)"
+      },
+      {
+        "from": 2018,
+        "to": null,
+        "title": "Trưởng khoa Nội tiết – Đái tháo đường, Bệnh viện An Tâm"
+      }
+    ],
+    "education": [
+      {
+        "year": 2010,
+        "degree": "Bác sĩ Đa khoa",
+        "school": "Học viện Quân y (giả định)"
+      },
+      {
+        "year": 2014,
+        "degree": "Chuyên khoa I",
+        "school": "Học viện Quân y (giả định)"
+      },
+      {
+        "year": 2019,
+        "degree": "Chuyên khoa II",
+        "school": "Đại học Y Dược (giả định)"
+      }
+    ],
+    "room": "Tầng 3, nhà A",
+    "rating": 4.4,
+    "review_count": 106,
+    "rating_distribution": {
+      "5": 58,
+      "4": 34,
+      "3": 10,
+      "2": 4,
+      "1": 0
+    },
+    "photo_url": null,
+    "shifts": [
+      {
+        "weekday": 1,
+        "session": "morning"
+      },
+      {
+        "weekday": 1,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 2,
+        "session": "morning"
+      },
+      {
+        "weekday": 2,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 4,
+        "session": "morning"
+      },
+      {
+        "weekday": 4,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 5,
+        "session": "morning"
+      },
+      {
+        "weekday": 5,
+        "session": "afternoon"
+      }
+    ]
+  },
+  {
+    "id": "nguyen-huong",
+    "name": "Nguyễn Hương",
+    "full_name": "Nguyễn Khánh Hương",
+    "title": "ThS.BS",
+    "display_name": "ThS.BS Nguyễn Hương",
+    "gender": "female",
+    "department_id": "noi-tiet",
+    "years_experience": 14,
+    "position": "Bác sĩ khoa Nội tiết – Đái tháo đường",
+    "focus": [
+      "Bệnh tuyến giáp",
+      "Đái tháo đường"
+    ],
+    "fee": 300000,
+    "accepts_bhyt": true,
+    "bio": "ThS.BS Nguyễn Hương có 14 năm khám và điều trị chuyên ngành nội tiết – đái tháo đường, chuyên sâu bệnh tuyến giáp, đái tháo đường.",
+    "career": [
+      {
+        "from": 2012,
+        "to": 2019,
+        "title": "Bác sĩ khoa Nội tiết – Đái tháo đường, bệnh viện tuyến tỉnh (giả định)"
+      },
+      {
+        "from": 2019,
+        "to": null,
+        "title": "Bác sĩ khoa Nội tiết – Đái tháo đường, Bệnh viện An Tâm"
+      }
+    ],
+    "education": [
+      {
+        "year": 2011,
+        "degree": "Bác sĩ Đa khoa",
+        "school": "Học viện Quân y (giả định)"
+      },
+      {
+        "year": 2015,
+        "degree": "Thạc sĩ Y học",
+        "school": "Đại học Y Dược (giả định)"
+      }
+    ],
+    "room": "Tầng 3, nhà A",
+    "rating": 4.5,
+    "review_count": 59,
+    "rating_distribution": {
+      "5": 38,
+      "4": 15,
+      "3": 4,
+      "2": 2,
+      "1": 0
+    },
+    "photo_url": null,
+    "shifts": [
+      {
+        "weekday": 1,
+        "session": "morning"
+      },
+      {
+        "weekday": 1,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 2,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 3,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 5,
+        "session": "morning"
+      }
+    ]
+  },
+  {
+    "id": "le-vy",
+    "name": "Lê Vy",
+    "full_name": "Lê Minh Vy",
+    "title": "ThS.BS",
+    "display_name": "ThS.BS Lê Vy",
+    "gender": "female",
+    "department_id": "than-tiet-nieu",
+    "years_experience": 9,
+    "position": "Trưởng khoa Thận – Tiết niệu",
+    "focus": [
+      "Nhiễm trùng tiết niệu",
+      "Bệnh thận mạn"
+    ],
+    "fee": 300000,
+    "accepts_bhyt": false,
+    "bio": "ThS.BS Lê Vy có 9 năm khám và điều trị chuyên ngành thận – tiết niệu, chuyên sâu nhiễm trùng tiết niệu, bệnh thận mạn.",
+    "career": [
+      {
+        "from": 2017,
+        "to": 2021,
+        "title": "Bác sĩ khoa Thận – Tiết niệu, bệnh viện tuyến tỉnh (giả định)"
+      },
+      {
+        "from": 2021,
+        "to": null,
+        "title": "Trưởng khoa Thận – Tiết niệu, Bệnh viện An Tâm"
+      }
+    ],
+    "education": [
+      {
+        "year": 2016,
+        "degree": "Bác sĩ Đa khoa",
+        "school": "Đại học Y (giả định)"
+      },
+      {
+        "year": 2020,
+        "degree": "Thạc sĩ Y học",
+        "school": "Học viện Quân y (giả định)"
+      }
+    ],
+    "room": "Tầng 3, nhà A",
+    "rating": 4.5,
+    "review_count": 18,
+    "rating_distribution": {
+      "5": 10,
+      "4": 7,
+      "3": 1,
+      "2": 0,
+      "1": 0
+    },
+    "photo_url": null,
+    "shifts": [
+      {
+        "weekday": 3,
+        "session": "morning"
+      },
+      {
+        "weekday": 3,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 4,
+        "session": "morning"
+      },
+      {
+        "weekday": 5,
+        "session": "morning"
+      },
+      {
+        "weekday": 6,
+        "session": "morning"
+      }
+    ]
+  },
+  {
+    "id": "le-trang",
+    "name": "Lê Trang",
+    "full_name": "Lê Thị Trang",
+    "title": "BS",
+    "display_name": "BS Lê Trang",
+    "gender": "female",
+    "department_id": "than-tiet-nieu",
+    "years_experience": 10,
+    "position": "Bác sĩ khoa Thận – Tiết niệu",
+    "focus": [
+      "Bệnh thận mạn",
+      "Sỏi thận"
+    ],
+    "fee": 150000,
+    "accepts_bhyt": true,
+    "bio": "BS Lê Trang có 10 năm khám và điều trị chuyên ngành thận – tiết niệu, chuyên sâu bệnh thận mạn, sỏi thận.",
+    "career": [
+      {
+        "from": 2016,
+        "to": 2021,
+        "title": "Bác sĩ khoa Thận – Tiết niệu, bệnh viện tuyến tỉnh (giả định)"
+      },
+      {
+        "from": 2021,
+        "to": null,
+        "title": "Bác sĩ khoa Thận – Tiết niệu, Bệnh viện An Tâm"
+      }
+    ],
+    "education": [
+      {
+        "year": 2015,
+        "degree": "Bác sĩ Đa khoa",
+        "school": "Đại học Y Dược (giả định)"
+      }
+    ],
+    "room": "Tầng 3, nhà A",
+    "rating": 4.5,
+    "review_count": 56,
+    "rating_distribution": {
+      "5": 36,
+      "4": 14,
+      "3": 4,
+      "2": 2,
+      "1": 0
+    },
+    "photo_url": null,
+    "shifts": [
+      {
+        "weekday": 2,
+        "session": "morning"
+      },
+      {
+        "weekday": 3,
+        "session": "morning"
+      },
+      {
+        "weekday": 3,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 4,
+        "session": "morning"
+      }
+    ]
+  },
+  {
+    "id": "nguyen-hai",
+    "name": "Nguyễn Hải",
+    "full_name": "Nguyễn Văn Hải",
+    "title": "BS.CKII",
+    "display_name": "BS.CKII Nguyễn Hải",
+    "gender": "male",
+    "department_id": "co-xuong-khop",
+    "years_experience": 16,
+    "position": "Trưởng khoa Cơ xương khớp",
+    "focus": [
+      "Loãng xương",
+      "Bệnh gút"
+    ],
+    "fee": 350000,
+    "accepts_bhyt": true,
+    "bio": "BS.CKII Nguyễn Hải có 16 năm khám và điều trị chuyên ngành cơ xương khớp, chuyên sâu loãng xương, bệnh gút.",
+    "career": [
+      {
+        "from": 2010,
+        "to": 2018,
+        "title": "Bác sĩ khoa Cơ xương khớp, bệnh viện tuyến tỉnh (giả định)"
+      },
+      {
+        "from": 2018,
+        "to": null,
+        "title": "Trưởng khoa Cơ xương khớp, Bệnh viện An Tâm"
+      }
+    ],
+    "education": [
+      {
+        "year": 2009,
+        "degree": "Bác sĩ Đa khoa",
+        "school": "Đại học Y Dược (giả định)"
+      },
+      {
+        "year": 2013,
+        "degree": "Chuyên khoa I",
+        "school": "Học viện Quân y (giả định)"
+      },
+      {
+        "year": 2018,
+        "degree": "Chuyên khoa II",
+        "school": "Đại học Y Dược (giả định)"
+      }
+    ],
+    "room": "Tầng 1, nhà B",
+    "rating": 4.5,
+    "review_count": 98,
+    "rating_distribution": {
+      "5": 62,
+      "4": 25,
+      "3": 7,
+      "2": 3,
+      "1": 1
+    },
+    "photo_url": null,
+    "shifts": [
+      {
+        "weekday": 2,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 3,
+        "session": "morning"
+      },
+      {
+        "weekday": 3,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 5,
+        "session": "morning"
+      },
+      {
+        "weekday": 5,
+        "session": "afternoon"
+      }
+    ]
+  },
+  {
+    "id": "le-ngan",
+    "name": "Lê Ngân",
+    "full_name": "Lê Ngọc Ngân",
+    "title": "TS.BS",
+    "display_name": "TS.BS Lê Ngân",
+    "gender": "female",
+    "department_id": "co-xuong-khop",
+    "years_experience": 20,
+    "position": "Bác sĩ khoa Cơ xương khớp",
+    "focus": [
+      "Bệnh gút",
+      "Thoái hóa khớp gối"
+    ],
+    "fee": 400000,
+    "accepts_bhyt": true,
+    "bio": "TS.BS Lê Ngân có 20 năm khám và điều trị chuyên ngành cơ xương khớp, chuyên sâu bệnh gút, thoái hóa khớp gối.",
+    "career": [
+      {
+        "from": 2006,
+        "to": 2016,
+        "title": "Bác sĩ khoa Cơ xương khớp, bệnh viện tuyến tỉnh (giả định)"
+      },
+      {
+        "from": 2016,
+        "to": null,
+        "title": "Bác sĩ khoa Cơ xương khớp, Bệnh viện An Tâm"
+      }
+    ],
+    "education": [
+      {
+        "year": 2005,
+        "degree": "Bác sĩ Đa khoa",
+        "school": "Học viện Quân y (giả định)"
+      },
+      {
+        "year": 2009,
+        "degree": "Thạc sĩ Y học",
+        "school": "Học viện Quân y (giả định)"
+      },
+      {
+        "year": 2014,
+        "degree": "Tiến sĩ Y học",
+        "school": "Đại học Y (giả định)"
+      }
+    ],
+    "room": "Tầng 1, nhà B",
+    "rating": 4.4,
+    "review_count": 119,
+    "rating_distribution": {
+      "5": 65,
+      "4": 38,
+      "3": 11,
+      "2": 4,
+      "1": 1
+    },
+    "photo_url": null,
+    "shifts": [
+      {
+        "weekday": 2,
+        "session": "morning"
+      },
+      {
+        "weekday": 2,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 3,
+        "session": "morning"
+      },
+      {
+        "weekday": 3,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 5,
+        "session": "morning"
+      },
+      {
+        "weekday": 6,
+        "session": "morning"
+      }
+    ]
+  },
+  {
+    "id": "bui-binh",
+    "name": "Bùi Bình",
+    "full_name": "Bùi Thanh Bình",
+    "title": "ThS.BS",
+    "display_name": "ThS.BS Bùi Bình",
+    "gender": "male",
+    "department_id": "co-xuong-khop",
+    "years_experience": 13,
+    "position": "Bác sĩ khoa Cơ xương khớp",
+    "focus": [
+      "Thoái hóa khớp gối",
+      "Loãng xương"
+    ],
+    "fee": 300000,
+    "accepts_bhyt": true,
+    "bio": "ThS.BS Bùi Bình có 13 năm khám và điều trị chuyên ngành cơ xương khớp, chuyên sâu thoái hóa khớp gối, loãng xương.",
+    "career": [
+      {
+        "from": 2013,
+        "to": 2019,
+        "title": "Bác sĩ khoa Cơ xương khớp, bệnh viện tuyến tỉnh (giả định)"
+      },
+      {
+        "from": 2019,
+        "to": null,
+        "title": "Bác sĩ khoa Cơ xương khớp, Bệnh viện An Tâm"
+      }
+    ],
+    "education": [
+      {
+        "year": 2012,
+        "degree": "Bác sĩ Đa khoa",
+        "school": "Học viện Quân y (giả định)"
+      },
+      {
+        "year": 2016,
+        "degree": "Thạc sĩ Y học",
+        "school": "Đại học Y (giả định)"
+      }
+    ],
+    "room": "Tầng 1, nhà B",
+    "rating": 4.8,
+    "review_count": 99,
+    "rating_distribution": {
+      "5": 88,
+      "4": 8,
+      "3": 2,
+      "2": 1,
+      "1": 0
+    },
+    "photo_url": null,
+    "shifts": [
+      {
+        "weekday": 1,
+        "session": "morning"
+      },
+      {
+        "weekday": 1,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 2,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 3,
+        "session": "morning"
+      },
+      {
+        "weekday": 4,
+        "session": "afternoon"
+      }
+    ]
+  },
+  {
+    "id": "ngo-thang",
+    "name": "Ngô Thắng",
+    "full_name": "Ngô Văn Thắng",
+    "title": "TS.BS",
+    "display_name": "TS.BS Ngô Thắng",
+    "gender": "male",
+    "department_id": "tai-mui-hong",
+    "years_experience": 22,
+    "position": "Trưởng khoa Tai Mũi Họng",
+    "focus": [
+      "Viêm tai giữa",
+      "Viêm họng mạn"
+    ],
+    "fee": 400000,
+    "accepts_bhyt": true,
+    "bio": "TS.BS Ngô Thắng có 22 năm khám và điều trị chuyên ngành tai mũi họng, chuyên sâu viêm tai giữa, viêm họng mạn.",
+    "career": [
+      {
+        "from": 2004,
+        "to": 2015,
+        "title": "Bác sĩ khoa Tai Mũi Họng, bệnh viện tuyến tỉnh (giả định)"
+      },
+      {
+        "from": 2015,
+        "to": null,
+        "title": "Trưởng khoa Tai Mũi Họng, Bệnh viện An Tâm"
+      }
+    ],
+    "education": [
+      {
+        "year": 2003,
+        "degree": "Bác sĩ Đa khoa",
+        "school": "Đại học Y (giả định)"
+      },
+      {
+        "year": 2007,
+        "degree": "Thạc sĩ Y học",
+        "school": "Đại học Y (giả định)"
+      },
+      {
+        "year": 2012,
+        "degree": "Tiến sĩ Y học",
+        "school": "Học viện Quân y (giả định)"
+      }
+    ],
+    "room": "Tầng 2, nhà C",
+    "rating": 4.6,
+    "review_count": 19,
+    "rating_distribution": {
+      "5": 13,
+      "4": 5,
+      "3": 1,
+      "2": 0,
+      "1": 0
+    },
+    "photo_url": null,
+    "shifts": [
+      {
+        "weekday": 2,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 4,
+        "session": "morning"
+      },
+      {
+        "weekday": 4,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 5,
+        "session": "morning"
+      }
+    ]
+  },
+  {
+    "id": "le-quyen",
+    "name": "Lê Quyên",
+    "full_name": "Lê Thu Quyên",
+    "title": "ThS.BS",
+    "display_name": "ThS.BS Lê Quyên",
+    "gender": "female",
+    "department_id": "mat",
+    "years_experience": 14,
+    "position": "Trưởng khoa Mắt",
+    "focus": [
+      "Đục thủy tinh thể",
+      "Tật khúc xạ"
+    ],
+    "fee": 300000,
+    "accepts_bhyt": true,
+    "bio": "ThS.BS Lê Quyên có 14 năm khám và điều trị chuyên ngành mắt, chuyên sâu đục thủy tinh thể, tật khúc xạ.",
+    "career": [
+      {
+        "from": 2012,
+        "to": 2019,
+        "title": "Bác sĩ khoa Mắt, bệnh viện tuyến tỉnh (giả định)"
+      },
+      {
+        "from": 2019,
+        "to": null,
+        "title": "Trưởng khoa Mắt, Bệnh viện An Tâm"
+      }
+    ],
+    "education": [
+      {
+        "year": 2011,
+        "degree": "Bác sĩ Đa khoa",
+        "school": "Đại học Y Dược (giả định)"
+      },
+      {
+        "year": 2015,
+        "degree": "Thạc sĩ Y học",
+        "school": "Đại học Y (giả định)"
+      }
+    ],
+    "room": "Tầng 2, nhà C",
+    "rating": 4.6,
+    "review_count": 53,
+    "rating_distribution": {
+      "5": 38,
+      "4": 10,
+      "3": 3,
+      "2": 1,
+      "1": 1
+    },
+    "photo_url": null,
+    "shifts": [
+      {
+        "weekday": 1,
+        "session": "morning"
+      },
+      {
+        "weekday": 2,
+        "session": "morning"
+      },
+      {
+        "weekday": 2,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 3,
+        "session": "morning"
+      },
+      {
+        "weekday": 3,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 4,
+        "session": "morning"
+      },
+      {
+        "weekday": 5,
+        "session": "afternoon"
+      }
+    ]
+  },
+  {
+    "id": "hoang-vinh",
+    "name": "Hoàng Vinh",
+    "full_name": "Hoàng Gia Vinh",
+    "title": "ThS.BS",
+    "display_name": "ThS.BS Hoàng Vinh",
+    "gender": "male",
+    "department_id": "mat",
+    "years_experience": 17,
+    "position": "Bác sĩ khoa Mắt",
+    "focus": [
+      "Đục thủy tinh thể",
+      "Tật khúc xạ"
+    ],
+    "fee": 300000,
+    "accepts_bhyt": true,
+    "bio": "ThS.BS Hoàng Vinh có 17 năm khám và điều trị chuyên ngành mắt, chuyên sâu đục thủy tinh thể, tật khúc xạ.",
+    "career": [
+      {
+        "from": 2009,
+        "to": 2017,
+        "title": "Bác sĩ khoa Mắt, bệnh viện tuyến tỉnh (giả định)"
+      },
+      {
+        "from": 2017,
+        "to": null,
+        "title": "Bác sĩ khoa Mắt, Bệnh viện An Tâm"
+      }
+    ],
+    "education": [
+      {
+        "year": 2008,
+        "degree": "Bác sĩ Đa khoa",
+        "school": "Đại học Y (giả định)"
+      },
+      {
+        "year": 2012,
+        "degree": "Thạc sĩ Y học",
+        "school": "Đại học Y (giả định)"
+      }
+    ],
+    "room": "Tầng 2, nhà C",
+    "rating": 4.5,
+    "review_count": 92,
+    "rating_distribution": {
+      "5": 58,
+      "4": 24,
+      "3": 7,
+      "2": 3,
+      "1": 0
+    },
+    "photo_url": null,
+    "shifts": [
+      {
+        "weekday": 2,
+        "session": "morning"
+      },
+      {
+        "weekday": 3,
+        "session": "morning"
+      },
+      {
+        "weekday": 3,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 5,
+        "session": "morning"
+      }
+    ]
+  },
+  {
+    "id": "hoang-long",
+    "name": "Hoàng Long",
+    "full_name": "Hoàng Minh Long",
+    "title": "BS.CKII",
+    "display_name": "BS.CKII Hoàng Long",
+    "gender": "male",
+    "department_id": "rang-ham-mat",
+    "years_experience": 15,
+    "position": "Trưởng khoa Răng Hàm Mặt",
+    "focus": [
+      "Nha khoa tổng quát",
+      "Nhổ răng khôn"
+    ],
+    "fee": 350000,
+    "accepts_bhyt": false,
+    "bio": "BS.CKII Hoàng Long có 15 năm khám và điều trị chuyên ngành răng hàm mặt, chuyên sâu nha khoa tổng quát, nhổ răng khôn.",
+    "career": [
+      {
+        "from": 2011,
+        "to": 2018,
+        "title": "Bác sĩ khoa Răng Hàm Mặt, bệnh viện tuyến tỉnh (giả định)"
+      },
+      {
+        "from": 2018,
+        "to": null,
+        "title": "Trưởng khoa Răng Hàm Mặt, Bệnh viện An Tâm"
+      }
+    ],
+    "education": [
+      {
+        "year": 2010,
+        "degree": "Bác sĩ Đa khoa",
+        "school": "Đại học Y (giả định)"
+      },
+      {
+        "year": 2014,
+        "degree": "Chuyên khoa I",
+        "school": "Đại học Y Dược (giả định)"
+      },
+      {
+        "year": 2019,
+        "degree": "Chuyên khoa II",
+        "school": "Học viện Quân y (giả định)"
+      }
+    ],
+    "room": "Tầng 1, nhà C",
+    "rating": 4.5,
+    "review_count": 19,
+    "rating_distribution": {
+      "5": 12,
+      "4": 5,
+      "3": 1,
+      "2": 1,
+      "1": 0
+    },
+    "photo_url": null,
+    "shifts": [
+      {
+        "weekday": 1,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 2,
+        "session": "morning"
+      },
+      {
+        "weekday": 3,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 5,
+        "session": "morning"
+      }
+    ]
+  },
+  {
+    "id": "vo-dat",
+    "name": "Võ Đạt",
+    "full_name": "Võ Văn Đạt",
+    "title": "BS",
+    "display_name": "BS Võ Đạt",
+    "gender": "male",
+    "department_id": "rang-ham-mat",
+    "years_experience": 11,
+    "position": "Bác sĩ khoa Răng Hàm Mặt",
+    "focus": [
+      "Nha khoa tổng quát",
+      "Nha chu"
+    ],
+    "fee": 150000,
+    "accepts_bhyt": true,
+    "bio": "BS Võ Đạt có 11 năm khám và điều trị chuyên ngành răng hàm mặt, chuyên sâu nha khoa tổng quát, nha chu.",
+    "career": [
+      {
+        "from": 2015,
+        "to": 2020,
+        "title": "Bác sĩ khoa Răng Hàm Mặt, bệnh viện tuyến tỉnh (giả định)"
+      },
+      {
+        "from": 2020,
+        "to": null,
+        "title": "Bác sĩ khoa Răng Hàm Mặt, Bệnh viện An Tâm"
+      }
+    ],
+    "education": [
+      {
+        "year": 2014,
+        "degree": "Bác sĩ Đa khoa",
+        "school": "Học viện Quân y (giả định)"
+      }
+    ],
+    "room": "Tầng 1, nhà C",
+    "rating": 4.4,
+    "review_count": 105,
+    "rating_distribution": {
+      "5": 57,
+      "4": 34,
+      "3": 10,
+      "2": 4,
+      "1": 0
+    },
+    "photo_url": null,
+    "shifts": [
+      {
+        "weekday": 1,
+        "session": "morning"
+      },
+      {
+        "weekday": 1,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 2,
+        "session": "morning"
+      },
+      {
+        "weekday": 2,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 4,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 5,
+        "session": "morning"
+      },
+      {
+        "weekday": 5,
+        "session": "afternoon"
+      }
+    ]
+  },
+  {
+    "id": "le-phuc",
+    "name": "Lê Phúc",
+    "full_name": "Lê Công Phúc",
+    "title": "TS.BS",
+    "display_name": "TS.BS Lê Phúc",
+    "gender": "male",
+    "department_id": "da-lieu",
+    "years_experience": 18,
+    "position": "Trưởng khoa Da liễu",
+    "focus": [
+      "Viêm da cơ địa",
+      "Mụn trứng cá"
+    ],
+    "fee": 400000,
+    "accepts_bhyt": true,
+    "bio": "TS.BS Lê Phúc có 18 năm khám và điều trị chuyên ngành da liễu, chuyên sâu viêm da cơ địa, mụn trứng cá.",
+    "career": [
+      {
+        "from": 2008,
+        "to": 2017,
+        "title": "Bác sĩ khoa Da liễu, bệnh viện tuyến tỉnh (giả định)"
+      },
+      {
+        "from": 2017,
+        "to": null,
+        "title": "Trưởng khoa Da liễu, Bệnh viện An Tâm"
+      }
+    ],
+    "education": [
+      {
+        "year": 2007,
+        "degree": "Bác sĩ Đa khoa",
+        "school": "Học viện Quân y (giả định)"
+      },
+      {
+        "year": 2011,
+        "degree": "Thạc sĩ Y học",
+        "school": "Đại học Y Dược (giả định)"
+      },
+      {
+        "year": 2016,
+        "degree": "Tiến sĩ Y học",
+        "school": "Đại học Y (giả định)"
+      }
+    ],
+    "room": "Tầng 1, nhà C",
+    "rating": 4.7,
+    "review_count": 71,
+    "rating_distribution": {
+      "5": 56,
+      "4": 10,
+      "3": 3,
+      "2": 1,
+      "1": 1
+    },
+    "photo_url": null,
+    "shifts": [
+      {
+        "weekday": 1,
+        "session": "morning"
+      },
+      {
+        "weekday": 1,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 2,
+        "session": "morning"
+      },
+      {
+        "weekday": 2,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 4,
+        "session": "morning"
+      },
+      {
+        "weekday": 4,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 6,
+        "session": "morning"
+      }
+    ]
+  },
+  {
+    "id": "tran-linh",
+    "name": "Trần Linh",
+    "full_name": "Trần Khánh Linh",
+    "title": "BS.CKI",
+    "display_name": "BS.CKI Trần Linh",
+    "gender": "female",
+    "department_id": "da-lieu",
+    "years_experience": 14,
+    "position": "Bác sĩ khoa Da liễu",
+    "focus": [
+      "Nấm da",
+      "Viêm da cơ địa"
+    ],
+    "fee": 200000,
+    "accepts_bhyt": true,
+    "bio": "BS.CKI Trần Linh có 14 năm khám và điều trị chuyên ngành da liễu, chuyên sâu nấm da, viêm da cơ địa.",
+    "career": [
+      {
+        "from": 2012,
+        "to": 2019,
+        "title": "Bác sĩ khoa Da liễu, bệnh viện tuyến tỉnh (giả định)"
+      },
+      {
+        "from": 2019,
+        "to": null,
+        "title": "Bác sĩ khoa Da liễu, Bệnh viện An Tâm"
+      }
+    ],
+    "education": [
+      {
+        "year": 2011,
+        "degree": "Bác sĩ Đa khoa",
+        "school": "Đại học Y (giả định)"
+      },
+      {
+        "year": 2015,
+        "degree": "Chuyên khoa I",
+        "school": "Đại học Y (giả định)"
+      }
+    ],
+    "room": "Tầng 1, nhà C",
+    "rating": 4.7,
+    "review_count": 94,
+    "rating_distribution": {
+      "5": 74,
+      "4": 13,
+      "3": 4,
+      "2": 2,
+      "1": 1
+    },
+    "photo_url": null,
+    "shifts": [
+      {
+        "weekday": 1,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 2,
+        "session": "morning"
+      },
+      {
+        "weekday": 4,
+        "session": "morning"
+      },
+      {
+        "weekday": 4,
+        "session": "afternoon"
+      }
+    ]
+  },
+  {
+    "id": "trinh-hung",
+    "name": "Trịnh Hùng",
+    "full_name": "Trịnh Gia Hùng",
+    "title": "BS.CKII",
+    "display_name": "BS.CKII Trịnh Hùng",
+    "gender": "male",
+    "department_id": "nhi",
+    "years_experience": 18,
+    "position": "Trưởng khoa Nhi",
+    "focus": [
+      "Tư vấn tiêm chủng",
+      "Bệnh hô hấp trẻ em"
+    ],
+    "fee": 350000,
+    "accepts_bhyt": false,
+    "bio": "BS.CKII Trịnh Hùng có 18 năm khám và điều trị chuyên ngành nhi, chuyên sâu tư vấn tiêm chủng, bệnh hô hấp trẻ em.",
+    "career": [
+      {
+        "from": 2008,
+        "to": 2017,
+        "title": "Bác sĩ khoa Nhi, bệnh viện tuyến tỉnh (giả định)"
+      },
+      {
+        "from": 2017,
+        "to": null,
+        "title": "Trưởng khoa Nhi, Bệnh viện An Tâm"
+      }
+    ],
+    "education": [
+      {
+        "year": 2007,
+        "degree": "Bác sĩ Đa khoa",
+        "school": "Đại học Y (giả định)"
+      },
+      {
+        "year": 2011,
+        "degree": "Chuyên khoa I",
+        "school": "Học viện Quân y (giả định)"
+      },
+      {
+        "year": 2016,
+        "degree": "Chuyên khoa II",
+        "school": "Học viện Quân y (giả định)"
+      }
+    ],
+    "room": "Tầng 1, nhà D",
+    "rating": 4.8,
+    "review_count": 27,
+    "rating_distribution": {
+      "5": 23,
+      "4": 3,
+      "3": 1,
+      "2": 0,
+      "1": 0
+    },
+    "photo_url": null,
+    "shifts": [
+      {
+        "weekday": 1,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 2,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 3,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 5,
+        "session": "afternoon"
+      }
+    ]
+  },
+  {
+    "id": "pham-chau",
+    "name": "Phạm Châu",
+    "full_name": "Phạm Thanh Châu",
+    "title": "ThS.BS",
+    "display_name": "ThS.BS Phạm Châu",
+    "gender": "female",
+    "department_id": "nhi",
+    "years_experience": 16,
+    "position": "Bác sĩ khoa Nhi",
+    "focus": [
+      "Tiêu hóa trẻ em",
+      "Bệnh hô hấp trẻ em"
+    ],
+    "fee": 300000,
+    "accepts_bhyt": true,
+    "bio": "ThS.BS Phạm Châu có 16 năm khám và điều trị chuyên ngành nhi, chuyên sâu tiêu hóa trẻ em, bệnh hô hấp trẻ em.",
+    "career": [
+      {
+        "from": 2010,
+        "to": 2018,
+        "title": "Bác sĩ khoa Nhi, bệnh viện tuyến tỉnh (giả định)"
+      },
+      {
+        "from": 2018,
+        "to": null,
+        "title": "Bác sĩ khoa Nhi, Bệnh viện An Tâm"
+      }
+    ],
+    "education": [
+      {
+        "year": 2009,
+        "degree": "Bác sĩ Đa khoa",
+        "school": "Đại học Y (giả định)"
+      },
+      {
+        "year": 2013,
+        "degree": "Thạc sĩ Y học",
+        "school": "Đại học Y (giả định)"
+      }
+    ],
+    "room": "Tầng 1, nhà D",
+    "rating": 4.6,
+    "review_count": 35,
+    "rating_distribution": {
+      "5": 25,
+      "4": 7,
+      "3": 2,
+      "2": 1,
+      "1": 0
+    },
+    "photo_url": null,
+    "shifts": [
+      {
+        "weekday": 2,
+        "session": "morning"
+      },
+      {
+        "weekday": 2,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 4,
+        "session": "morning"
+      },
+      {
+        "weekday": 4,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 5,
+        "session": "morning"
+      },
+      {
+        "weekday": 5,
+        "session": "afternoon"
+      }
+    ]
+  },
+  {
+    "id": "dang-mai",
+    "name": "Đặng Mai",
+    "full_name": "Đặng Ngọc Mai",
+    "title": "ThS.BS",
+    "display_name": "ThS.BS Đặng Mai",
+    "gender": "female",
+    "department_id": "san-phu-khoa",
+    "years_experience": 8,
+    "position": "Trưởng khoa Sản phụ khoa",
+    "focus": [
+      "Kế hoạch hóa gia đình",
+      "Phụ khoa"
+    ],
+    "fee": 300000,
+    "accepts_bhyt": true,
+    "bio": "ThS.BS Đặng Mai có 8 năm khám và điều trị chuyên ngành sản phụ khoa, chuyên sâu kế hoạch hóa gia đình, phụ khoa.",
+    "career": [
+      {
+        "from": 2018,
+        "to": 2022,
+        "title": "Bác sĩ khoa Sản phụ khoa, bệnh viện tuyến tỉnh (giả định)"
+      },
+      {
+        "from": 2022,
+        "to": null,
+        "title": "Trưởng khoa Sản phụ khoa, Bệnh viện An Tâm"
+      }
+    ],
+    "education": [
+      {
+        "year": 2017,
+        "degree": "Bác sĩ Đa khoa",
+        "school": "Đại học Y (giả định)"
+      },
+      {
+        "year": 2021,
+        "degree": "Thạc sĩ Y học",
+        "school": "Học viện Quân y (giả định)"
+      }
+    ],
+    "room": "Tầng 2, nhà D",
+    "rating": 4.8,
+    "review_count": 105,
+    "rating_distribution": {
+      "5": 93,
+      "4": 9,
+      "3": 2,
+      "2": 1,
+      "1": 0
+    },
+    "photo_url": null,
+    "shifts": [
+      {
+        "weekday": 1,
+        "session": "morning"
+      },
+      {
+        "weekday": 1,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 2,
+        "session": "morning"
+      },
+      {
+        "weekday": 2,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 3,
+        "session": "morning"
+      },
+      {
+        "weekday": 3,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 4,
+        "session": "morning"
+      },
+      {
+        "weekday": 5,
+        "session": "afternoon"
+      }
+    ]
+  },
+  {
+    "id": "dinh-trung",
+    "name": "Đinh Trung",
+    "full_name": "Đinh Minh Trung",
+    "title": "BS.CKI",
+    "display_name": "BS.CKI Đinh Trung",
+    "gender": "male",
+    "department_id": "san-phu-khoa",
+    "years_experience": 7,
+    "position": "Bác sĩ khoa Sản phụ khoa",
+    "focus": [
+      "Khám thai",
+      "Phụ khoa"
+    ],
+    "fee": 200000,
+    "accepts_bhyt": false,
+    "bio": "BS.CKI Đinh Trung có 7 năm khám và điều trị chuyên ngành sản phụ khoa, chuyên sâu khám thai, phụ khoa.",
+    "career": [
+      {
+        "from": 2019,
+        "to": 2022,
+        "title": "Bác sĩ khoa Sản phụ khoa, bệnh viện tuyến tỉnh (giả định)"
+      },
+      {
+        "from": 2022,
+        "to": null,
+        "title": "Bác sĩ khoa Sản phụ khoa, Bệnh viện An Tâm"
+      }
+    ],
+    "education": [
+      {
+        "year": 2018,
+        "degree": "Bác sĩ Đa khoa",
+        "school": "Đại học Y Dược (giả định)"
+      },
+      {
+        "year": 2022,
+        "degree": "Chuyên khoa I",
+        "school": "Đại học Y (giả định)"
+      }
+    ],
+    "room": "Tầng 2, nhà D",
+    "rating": 4.9,
+    "review_count": 79,
+    "rating_distribution": {
+      "5": 75,
+      "4": 3,
+      "3": 1,
+      "2": 0,
+      "1": 0
+    },
+    "photo_url": null,
+    "shifts": [
+      {
+        "weekday": 1,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 4,
+        "session": "morning"
+      },
+      {
+        "weekday": 4,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 5,
+        "session": "morning"
+      }
+    ]
+  },
+  {
+    "id": "tran-hien",
+    "name": "Trần Hiền",
+    "full_name": "Trần Thanh Hiền",
+    "title": "ThS.BS",
+    "display_name": "ThS.BS Trần Hiền",
+    "gender": "female",
+    "department_id": "san-phu-khoa",
+    "years_experience": 13,
+    "position": "Bác sĩ khoa Sản phụ khoa",
+    "focus": [
+      "Kế hoạch hóa gia đình",
+      "Khám thai"
+    ],
+    "fee": 300000,
+    "accepts_bhyt": true,
+    "bio": "ThS.BS Trần Hiền có 13 năm khám và điều trị chuyên ngành sản phụ khoa, chuyên sâu kế hoạch hóa gia đình, khám thai.",
+    "career": [
+      {
+        "from": 2013,
+        "to": 2019,
+        "title": "Bác sĩ khoa Sản phụ khoa, bệnh viện tuyến tỉnh (giả định)"
+      },
+      {
+        "from": 2019,
+        "to": null,
+        "title": "Bác sĩ khoa Sản phụ khoa, Bệnh viện An Tâm"
+      }
+    ],
+    "education": [
+      {
+        "year": 2012,
+        "degree": "Bác sĩ Đa khoa",
+        "school": "Đại học Y Dược (giả định)"
+      },
+      {
+        "year": 2016,
+        "degree": "Thạc sĩ Y học",
+        "school": "Học viện Quân y (giả định)"
+      }
+    ],
+    "room": "Tầng 2, nhà D",
+    "rating": 4.7,
+    "review_count": 86,
+    "rating_distribution": {
+      "5": 69,
+      "4": 12,
+      "3": 3,
+      "2": 1,
+      "1": 1
+    },
+    "photo_url": null,
+    "shifts": [
+      {
+        "weekday": 1,
+        "session": "morning"
+      },
+      {
+        "weekday": 2,
+        "session": "morning"
+      },
+      {
+        "weekday": 3,
+        "session": "morning"
+      },
+      {
+        "weekday": 4,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 5,
+        "session": "morning"
+      }
+    ]
+  },
+  {
+    "id": "ho-thao",
+    "name": "Hồ Thảo",
+    "full_name": "Hồ Thị Thảo",
+    "title": "ThS.BS",
+    "display_name": "ThS.BS Hồ Thảo",
+    "gender": "female",
+    "department_id": "yhct-phcn",
+    "years_experience": 15,
+    "position": "Trưởng khoa Y học cổ truyền – Phục hồi chức năng",
+    "focus": [
+      "Phục hồi sau đột quỵ",
+      "Vật lý trị liệu"
+    ],
+    "fee": 300000,
+    "accepts_bhyt": true,
+    "bio": "ThS.BS Hồ Thảo có 15 năm khám và điều trị chuyên ngành y học cổ truyền – phục hồi chức năng, chuyên sâu phục hồi sau đột quỵ, vật lý trị liệu.",
+    "career": [
+      {
+        "from": 2011,
+        "to": 2018,
+        "title": "Bác sĩ khoa Y học cổ truyền – Phục hồi chức năng, bệnh viện tuyến tỉnh (giả định)"
+      },
+      {
+        "from": 2018,
+        "to": null,
+        "title": "Trưởng khoa Y học cổ truyền – Phục hồi chức năng, Bệnh viện An Tâm"
+      }
+    ],
+    "education": [
+      {
+        "year": 2010,
+        "degree": "Bác sĩ Đa khoa",
+        "school": "Đại học Y (giả định)"
+      },
+      {
+        "year": 2014,
+        "degree": "Thạc sĩ Y học",
+        "school": "Học viện Quân y (giả định)"
+      }
+    ],
+    "room": "Tầng 4, nhà A",
+    "rating": 4.7,
+    "review_count": 99,
+    "rating_distribution": {
+      "5": 79,
+      "4": 13,
+      "3": 4,
+      "2": 2,
+      "1": 1
+    },
+    "photo_url": null,
+    "shifts": [
+      {
+        "weekday": 1,
+        "session": "morning"
+      },
+      {
+        "weekday": 1,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 3,
+        "session": "morning"
+      },
+      {
+        "weekday": 4,
+        "session": "morning"
+      },
+      {
+        "weekday": 4,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 5,
+        "session": "afternoon"
+      }
+    ]
+  },
+  {
+    "id": "pham-quyen",
+    "name": "Phạm Quyên",
+    "full_name": "Phạm Phương Quyên",
+    "title": "BS",
+    "display_name": "BS Phạm Quyên",
+    "gender": "female",
+    "department_id": "yhct-phcn",
+    "years_experience": 9,
+    "position": "Bác sĩ khoa Y học cổ truyền – Phục hồi chức năng",
+    "focus": [
+      "Châm cứu",
+      "Vật lý trị liệu"
+    ],
+    "fee": 150000,
+    "accepts_bhyt": true,
+    "bio": "BS Phạm Quyên có 9 năm khám và điều trị chuyên ngành y học cổ truyền – phục hồi chức năng, chuyên sâu châm cứu, vật lý trị liệu.",
+    "career": [
+      {
+        "from": 2017,
+        "to": 2021,
+        "title": "Bác sĩ khoa Y học cổ truyền – Phục hồi chức năng, bệnh viện tuyến tỉnh (giả định)"
+      },
+      {
+        "from": 2021,
+        "to": null,
+        "title": "Bác sĩ khoa Y học cổ truyền – Phục hồi chức năng, Bệnh viện An Tâm"
+      }
+    ],
+    "education": [
+      {
+        "year": 2016,
+        "degree": "Bác sĩ Đa khoa",
+        "school": "Học viện Quân y (giả định)"
+      }
+    ],
+    "room": "Tầng 4, nhà A",
+    "rating": 4.7,
+    "review_count": 91,
+    "rating_distribution": {
+      "5": 73,
+      "4": 12,
+      "3": 4,
+      "2": 1,
+      "1": 1
+    },
+    "photo_url": null,
+    "shifts": [
+      {
+        "weekday": 1,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 3,
+        "session": "morning"
+      },
+      {
+        "weekday": 3,
+        "session": "afternoon"
+      },
+      {
+        "weekday": 4,
+        "session": "morning"
+      },
+      {
+        "weekday": 6,
+        "session": "morning"
+      }
+    ]
+  }
+]

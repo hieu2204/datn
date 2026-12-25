@@ -1,0 +1,3407 @@
+[
+  {
+    "id": "rv-le-minh-1",
+    "doctor_id": "le-minh",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 4,
+      "thai_do": 5,
+      "giai_thich": 4,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Đặt lịch qua trợ lý AI nhanh, đến nơi không phải chờ lâu.",
+    "author_label": "Chị T., 31 tuổi",
+    "visit_date": "2026-09-22",
+    "status": "approved"
+  },
+  {
+    "id": "rv-le-minh-2",
+    "doctor_id": "le-minh",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 4,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Bác sĩ giải thích rất dễ hiểu, không vội vàng.",
+    "author_label": "Chú T., 34 tuổi",
+    "visit_date": "2026-08-10",
+    "status": "approved"
+  },
+  {
+    "id": "rv-le-minh-3",
+    "doctor_id": "le-minh",
+    "rating": 4,
+    "criteria": {
+      "chuyen_mon": 4,
+      "thai_do": 3,
+      "giai_thich": 5,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Khám tốt, giá hợp lý. Bãi gửi xe hơi chật.",
+    "author_label": "Anh N., 47 tuổi",
+    "visit_date": "2026-09-22",
+    "status": "approved"
+  },
+  {
+    "id": "rv-le-minh-4",
+    "doctor_id": "le-minh",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 4,
+      "giai_thich": 4,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Đặt lịch qua trợ lý AI nhanh, đến nơi không phải chờ lâu.",
+    "author_label": "Chú A., 38 tuổi",
+    "visit_date": "2026-07-22",
+    "status": "approved"
+  },
+  {
+    "id": "rv-le-minh-5",
+    "doctor_id": "le-minh",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Bác sĩ giải thích rất dễ hiểu, không vội vàng.",
+    "author_label": "Chị Q., 31 tuổi",
+    "visit_date": "2026-10-28",
+    "status": "approved"
+  },
+  {
+    "id": "rv-le-minh-6",
+    "doctor_id": "le-minh",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 4,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Khám kỹ, hỏi bệnh cẩn thận. Đúng giờ hẹn.",
+    "author_label": "Chú A., 42 tuổi",
+    "visit_date": "2026-12-02",
+    "status": "approved"
+  },
+  {
+    "id": "rv-le-minh-7",
+    "doctor_id": "le-minh",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Đặt lịch qua trợ lý AI nhanh, đến nơi không phải chờ lâu.",
+    "author_label": "Cô B., 34 tuổi",
+    "visit_date": "2026-09-30",
+    "status": "approved"
+  },
+  {
+    "id": "rv-le-minh-8",
+    "doctor_id": "le-minh",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 4,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Tư vấn rõ ràng, không chỉ định xét nghiệm thừa.",
+    "author_label": "Chú L., 31 tuổi",
+    "visit_date": "2026-07-24",
+    "status": "approved"
+  },
+  {
+    "id": "rv-le-minh-9",
+    "doctor_id": "le-minh",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 4,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Khám kỹ, hỏi bệnh cẩn thận. Đúng giờ hẹn.",
+    "author_label": "Chị C., 38 tuổi",
+    "visit_date": "2026-09-04",
+    "status": "approved"
+  },
+  {
+    "id": "rv-le-minh-10",
+    "doctor_id": "le-minh",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 4,
+      "giai_thich": 5,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Khám kỹ, hỏi bệnh cẩn thận. Đúng giờ hẹn.",
+    "author_label": "Chị V., 60 tuổi",
+    "visit_date": "2026-09-30",
+    "status": "approved"
+  },
+  {
+    "id": "rv-le-minh-11",
+    "doctor_id": "le-minh",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 4,
+      "giai_thich": 5,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Đặt lịch qua trợ lý AI nhanh, đến nơi không phải chờ lâu.",
+    "author_label": "Anh Q., 60 tuổi",
+    "visit_date": "2026-09-18",
+    "status": "approved"
+  },
+  {
+    "id": "rv-hoang-yen-1",
+    "doctor_id": "hoang-yen",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Bác sĩ giải thích rất dễ hiểu, không vội vàng.",
+    "author_label": "Chú X., 38 tuổi",
+    "visit_date": "2026-09-11",
+    "status": "pending"
+  },
+  {
+    "id": "rv-hoang-yen-2",
+    "doctor_id": "hoang-yen",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Bác sĩ giải thích rất dễ hiểu, không vội vàng.",
+    "author_label": "Cô X., 34 tuổi",
+    "visit_date": "2026-07-17",
+    "status": "approved"
+  },
+  {
+    "id": "rv-hoang-yen-3",
+    "doctor_id": "hoang-yen",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 4,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Bác sĩ giải thích rất dễ hiểu, không vội vàng.",
+    "author_label": "Anh C., 25 tuổi",
+    "visit_date": "2026-10-10",
+    "status": "approved"
+  },
+  {
+    "id": "rv-hoang-yen-4",
+    "doctor_id": "hoang-yen",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 4,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Đặt lịch qua trợ lý AI nhanh, đến nơi không phải chờ lâu.",
+    "author_label": "Anh L., 31 tuổi",
+    "visit_date": "2026-08-29",
+    "status": "approved"
+  },
+  {
+    "id": "rv-hoang-yen-5",
+    "doctor_id": "hoang-yen",
+    "rating": 4,
+    "criteria": {
+      "chuyen_mon": 4,
+      "thai_do": 3,
+      "giai_thich": 4,
+      "thoi_gian_cho": 3
+    },
+    "comment": "Giải thích dễ hiểu, mong có thêm khung giờ buổi chiều.",
+    "author_label": "Cô L., 53 tuổi",
+    "visit_date": "2026-08-20",
+    "status": "approved"
+  },
+  {
+    "id": "rv-hoang-yen-6",
+    "doctor_id": "hoang-yen",
+    "rating": 4,
+    "criteria": {
+      "chuyen_mon": 4,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 3
+    },
+    "comment": "Giải thích dễ hiểu, mong có thêm khung giờ buổi chiều.",
+    "author_label": "Chú D., 47 tuổi",
+    "visit_date": "2026-10-29",
+    "status": "approved"
+  },
+  {
+    "id": "rv-hoang-yen-7",
+    "doctor_id": "hoang-yen",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Khám kỹ, hỏi bệnh cẩn thận. Đúng giờ hẹn.",
+    "author_label": "Cô X., 53 tuổi",
+    "visit_date": "2026-09-04",
+    "status": "approved"
+  },
+  {
+    "id": "rv-hoang-yen-8",
+    "doctor_id": "hoang-yen",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Khám kỹ, hỏi bệnh cẩn thận. Đúng giờ hẹn.",
+    "author_label": "Cô C., 53 tuổi",
+    "visit_date": "2026-08-18",
+    "status": "approved"
+  },
+  {
+    "id": "rv-hoang-yen-9",
+    "doctor_id": "hoang-yen",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 4,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Tư vấn rõ ràng, không chỉ định xét nghiệm thừa.",
+    "author_label": "Cô M., 42 tuổi",
+    "visit_date": "2026-09-05",
+    "status": "approved"
+  },
+  {
+    "id": "rv-hoang-yen-10",
+    "doctor_id": "hoang-yen",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Tư vấn rõ ràng, không chỉ định xét nghiệm thừa.",
+    "author_label": "Cô V., 47 tuổi",
+    "visit_date": "2026-06-18",
+    "status": "approved"
+  },
+  {
+    "id": "rv-hoang-yen-11",
+    "doctor_id": "hoang-yen",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 4,
+      "thai_do": 5,
+      "giai_thich": 4,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Khám kỹ, hỏi bệnh cẩn thận. Đúng giờ hẹn.",
+    "author_label": "Chú H., 25 tuổi",
+    "visit_date": "2026-12-08",
+    "status": "approved"
+  },
+  {
+    "id": "rv-hoang-yen-12",
+    "doctor_id": "hoang-yen",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 4,
+      "giai_thich": 4,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Đặt lịch qua trợ lý AI nhanh, đến nơi không phải chờ lâu.",
+    "author_label": "Chị H., 25 tuổi",
+    "visit_date": "2026-08-08",
+    "status": "approved"
+  },
+  {
+    "id": "rv-do-tuan-1",
+    "doctor_id": "do-tuan",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 4,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Bác sĩ giải thích rất dễ hiểu, không vội vàng.",
+    "author_label": "Chú D., 47 tuổi",
+    "visit_date": "2026-09-01",
+    "status": "approved"
+  },
+  {
+    "id": "rv-do-tuan-2",
+    "doctor_id": "do-tuan",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 4,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Bác sĩ giải thích rất dễ hiểu, không vội vàng.",
+    "author_label": "Chị V., 60 tuổi",
+    "visit_date": "2026-11-25",
+    "status": "approved"
+  },
+  {
+    "id": "rv-do-tuan-3",
+    "doctor_id": "do-tuan",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Tư vấn rõ ràng, không chỉ định xét nghiệm thừa.",
+    "author_label": "Chú T., 34 tuổi",
+    "visit_date": "2026-11-18",
+    "status": "approved"
+  },
+  {
+    "id": "rv-do-tuan-4",
+    "doctor_id": "do-tuan",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 4,
+      "giai_thich": 4,
+      "thoi_gian_cho": 3
+    },
+    "comment": "Rất tận tâm, dặn dò chi tiết cách dùng thuốc.",
+    "author_label": "Anh A., 53 tuổi",
+    "visit_date": "2026-08-25",
+    "status": "approved"
+  },
+  {
+    "id": "rv-do-tuan-5",
+    "doctor_id": "do-tuan",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Khám kỹ, hỏi bệnh cẩn thận. Đúng giờ hẹn.",
+    "author_label": "Anh V., 34 tuổi",
+    "visit_date": "2026-10-07",
+    "status": "approved"
+  },
+  {
+    "id": "rv-do-tuan-6",
+    "doctor_id": "do-tuan",
+    "rating": 4,
+    "criteria": {
+      "chuyen_mon": 3,
+      "thai_do": 4,
+      "giai_thich": 4,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Hài lòng, chỉ có khâu thanh toán hơi lâu.",
+    "author_label": "Anh N., 42 tuổi",
+    "visit_date": "2026-10-06",
+    "status": "approved"
+  },
+  {
+    "id": "rv-do-tuan-7",
+    "doctor_id": "do-tuan",
+    "rating": 4,
+    "criteria": {
+      "chuyen_mon": 4,
+      "thai_do": 4,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Hài lòng, chỉ có khâu thanh toán hơi lâu.",
+    "author_label": "Cô A., 42 tuổi",
+    "visit_date": "2026-07-15",
+    "status": "approved"
+  },
+  {
+    "id": "rv-do-tuan-8",
+    "doctor_id": "do-tuan",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Tư vấn rõ ràng, không chỉ định xét nghiệm thừa.",
+    "author_label": "Cô G., 42 tuổi",
+    "visit_date": "2026-06-05",
+    "status": "approved"
+  },
+  {
+    "id": "rv-ngo-phuong-1",
+    "doctor_id": "ngo-phuong",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Rất tận tâm, dặn dò chi tiết cách dùng thuốc.",
+    "author_label": "Chú P., 53 tuổi",
+    "visit_date": "2026-10-22",
+    "status": "approved"
+  },
+  {
+    "id": "rv-ngo-phuong-2",
+    "doctor_id": "ngo-phuong",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 4,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Tư vấn rõ ràng, không chỉ định xét nghiệm thừa.",
+    "author_label": "Cô N., 53 tuổi",
+    "visit_date": "2026-06-22",
+    "status": "approved"
+  },
+  {
+    "id": "rv-ngo-phuong-3",
+    "doctor_id": "ngo-phuong",
+    "rating": 4,
+    "criteria": {
+      "chuyen_mon": 4,
+      "thai_do": 4,
+      "giai_thich": 3,
+      "thoi_gian_cho": 2
+    },
+    "comment": "Hài lòng, chỉ có khâu thanh toán hơi lâu.",
+    "author_label": "Anh N., 25 tuổi",
+    "visit_date": "2026-09-04",
+    "status": "approved"
+  },
+  {
+    "id": "rv-ngo-phuong-4",
+    "doctor_id": "ngo-phuong",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Rất tận tâm, dặn dò chi tiết cách dùng thuốc.",
+    "author_label": "Cô A., 38 tuổi",
+    "visit_date": "2026-07-25",
+    "status": "approved"
+  },
+  {
+    "id": "rv-ngo-phuong-5",
+    "doctor_id": "ngo-phuong",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Tư vấn rõ ràng, không chỉ định xét nghiệm thừa.",
+    "author_label": "Anh G., 34 tuổi",
+    "visit_date": "2026-10-27",
+    "status": "approved"
+  },
+  {
+    "id": "rv-ngo-phuong-6",
+    "doctor_id": "ngo-phuong",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Bác sĩ giải thích rất dễ hiểu, không vội vàng.",
+    "author_label": "Chị L., 25 tuổi",
+    "visit_date": "2026-11-12",
+    "status": "approved"
+  },
+  {
+    "id": "rv-ngo-phuong-7",
+    "doctor_id": "ngo-phuong",
+    "rating": 4,
+    "criteria": {
+      "chuyen_mon": 4,
+      "thai_do": 5,
+      "giai_thich": 3,
+      "thoi_gian_cho": 3
+    },
+    "comment": "Hài lòng, chỉ có khâu thanh toán hơi lâu.",
+    "author_label": "Cô C., 42 tuổi",
+    "visit_date": "2026-08-29",
+    "status": "approved"
+  },
+  {
+    "id": "rv-ngo-phuong-8",
+    "doctor_id": "ngo-phuong",
+    "rating": 2,
+    "criteria": {
+      "chuyen_mon": 3,
+      "thai_do": 1,
+      "giai_thich": 2,
+      "thoi_gian_cho": 2
+    },
+    "comment": "Chờ quá lâu, chưa được giải thích kết quả kỹ.",
+    "author_label": "Chú V., 60 tuổi",
+    "visit_date": "2026-10-30",
+    "status": "approved"
+  },
+  {
+    "id": "rv-ngo-phuong-9",
+    "doctor_id": "ngo-phuong",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Đặt lịch qua trợ lý AI nhanh, đến nơi không phải chờ lâu.",
+    "author_label": "Chị D., 47 tuổi",
+    "visit_date": "2026-12-11",
+    "status": "approved"
+  },
+  {
+    "id": "rv-ngo-phuong-10",
+    "doctor_id": "ngo-phuong",
+    "rating": 4,
+    "criteria": {
+      "chuyen_mon": 4,
+      "thai_do": 4,
+      "giai_thich": 4,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Giải thích dễ hiểu, mong có thêm khung giờ buổi chiều.",
+    "author_label": "Chú B., 25 tuổi",
+    "visit_date": "2026-09-26",
+    "status": "approved"
+  },
+  {
+    "id": "rv-ngo-phuong-11",
+    "doctor_id": "ngo-phuong",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Rất tận tâm, dặn dò chi tiết cách dùng thuốc.",
+    "author_label": "Anh V., 31 tuổi",
+    "visit_date": "2026-10-02",
+    "status": "approved"
+  },
+  {
+    "id": "rv-ngo-phuong-12",
+    "doctor_id": "ngo-phuong",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Bác sĩ giải thích rất dễ hiểu, không vội vàng.",
+    "author_label": "Chú G., 60 tuổi",
+    "visit_date": "2026-09-12",
+    "status": "approved"
+  },
+  {
+    "id": "rv-tran-ha-1",
+    "doctor_id": "tran-ha",
+    "rating": 4,
+    "criteria": {
+      "chuyen_mon": 3,
+      "thai_do": 4,
+      "giai_thich": 5,
+      "thoi_gian_cho": 3
+    },
+    "comment": "Bác sĩ chuyên môn tốt, nhưng phải chờ khoảng 20 phút.",
+    "author_label": "Cô V., 38 tuổi",
+    "visit_date": "2026-09-10",
+    "status": "approved"
+  },
+  {
+    "id": "rv-tran-ha-2",
+    "doctor_id": "tran-ha",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Khám kỹ, hỏi bệnh cẩn thận. Đúng giờ hẹn.",
+    "author_label": "Cô B., 42 tuổi",
+    "visit_date": "2026-12-03",
+    "status": "pending"
+  },
+  {
+    "id": "rv-tran-ha-3",
+    "doctor_id": "tran-ha",
+    "rating": 4,
+    "criteria": {
+      "chuyen_mon": 3,
+      "thai_do": 4,
+      "giai_thich": 4,
+      "thoi_gian_cho": 3
+    },
+    "comment": "Bác sĩ chuyên môn tốt, nhưng phải chờ khoảng 20 phút.",
+    "author_label": "Cô T., 53 tuổi",
+    "visit_date": "2026-11-20",
+    "status": "approved"
+  },
+  {
+    "id": "rv-tran-ha-4",
+    "doctor_id": "tran-ha",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Bác sĩ giải thích rất dễ hiểu, không vội vàng.",
+    "author_label": "Cô B., 42 tuổi",
+    "visit_date": "2026-10-21",
+    "status": "approved"
+  },
+  {
+    "id": "rv-tran-ha-5",
+    "doctor_id": "tran-ha",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Tư vấn rõ ràng, không chỉ định xét nghiệm thừa.",
+    "author_label": "Chú X., 60 tuổi",
+    "visit_date": "2026-08-28",
+    "status": "approved"
+  },
+  {
+    "id": "rv-tran-ha-6",
+    "doctor_id": "tran-ha",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Tư vấn rõ ràng, không chỉ định xét nghiệm thừa.",
+    "author_label": "Cô T., 53 tuổi",
+    "visit_date": "2026-06-26",
+    "status": "approved"
+  },
+  {
+    "id": "rv-tran-ha-7",
+    "doctor_id": "tran-ha",
+    "rating": 4,
+    "criteria": {
+      "chuyen_mon": 4,
+      "thai_do": 3,
+      "giai_thich": 3,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Bác sĩ chuyên môn tốt, nhưng phải chờ khoảng 20 phút.",
+    "author_label": "Chú C., 60 tuổi",
+    "visit_date": "2026-07-02",
+    "status": "approved"
+  },
+  {
+    "id": "rv-tran-ha-8",
+    "doctor_id": "tran-ha",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 3
+    },
+    "comment": "Khám kỹ, hỏi bệnh cẩn thận. Đúng giờ hẹn.",
+    "author_label": "Chị G., 38 tuổi",
+    "visit_date": "2026-06-26",
+    "status": "approved"
+  },
+  {
+    "id": "rv-tran-ha-9",
+    "doctor_id": "tran-ha",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 4,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Khám kỹ, hỏi bệnh cẩn thận. Đúng giờ hẹn.",
+    "author_label": "Chị Q., 42 tuổi",
+    "visit_date": "2026-11-10",
+    "status": "approved"
+  },
+  {
+    "id": "rv-pham-quang-1",
+    "doctor_id": "pham-quang",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 4,
+      "giai_thich": 5,
+      "thoi_gian_cho": 3
+    },
+    "comment": "Rất tận tâm, dặn dò chi tiết cách dùng thuốc.",
+    "author_label": "Chị N., 60 tuổi",
+    "visit_date": "2026-08-21",
+    "status": "approved"
+  },
+  {
+    "id": "rv-pham-quang-2",
+    "doctor_id": "pham-quang",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Rất tận tâm, dặn dò chi tiết cách dùng thuốc.",
+    "author_label": "Chị B., 60 tuổi",
+    "visit_date": "2026-06-12",
+    "status": "approved"
+  },
+  {
+    "id": "rv-pham-quang-3",
+    "doctor_id": "pham-quang",
+    "rating": 4,
+    "criteria": {
+      "chuyen_mon": 4,
+      "thai_do": 5,
+      "giai_thich": 3,
+      "thoi_gian_cho": 3
+    },
+    "comment": "Bác sĩ chuyên môn tốt, nhưng phải chờ khoảng 20 phút.",
+    "author_label": "Cô V., 42 tuổi",
+    "visit_date": "2026-10-15",
+    "status": "approved"
+  },
+  {
+    "id": "rv-pham-quang-4",
+    "doctor_id": "pham-quang",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 4,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Tư vấn rõ ràng, không chỉ định xét nghiệm thừa.",
+    "author_label": "Chú Q., 47 tuổi",
+    "visit_date": "2026-10-02",
+    "status": "approved"
+  },
+  {
+    "id": "rv-pham-quang-5",
+    "doctor_id": "pham-quang",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Khám kỹ, hỏi bệnh cẩn thận. Đúng giờ hẹn.",
+    "author_label": "Cô T., 47 tuổi",
+    "visit_date": "2026-06-19",
+    "status": "pending"
+  },
+  {
+    "id": "rv-pham-quang-6",
+    "doctor_id": "pham-quang",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Rất tận tâm, dặn dò chi tiết cách dùng thuốc.",
+    "author_label": "Chú G., 60 tuổi",
+    "visit_date": "2026-06-22",
+    "status": "hidden"
+  },
+  {
+    "id": "rv-pham-quang-7",
+    "doctor_id": "pham-quang",
+    "rating": 4,
+    "criteria": {
+      "chuyen_mon": 4,
+      "thai_do": 5,
+      "giai_thich": 4,
+      "thoi_gian_cho": 3
+    },
+    "comment": "Hài lòng, chỉ có khâu thanh toán hơi lâu.",
+    "author_label": "Anh C., 53 tuổi",
+    "visit_date": "2026-06-05",
+    "status": "pending"
+  },
+  {
+    "id": "rv-pham-quang-8",
+    "doctor_id": "pham-quang",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Bác sĩ giải thích rất dễ hiểu, không vội vàng.",
+    "author_label": "Anh P., 47 tuổi",
+    "visit_date": "2026-08-28",
+    "status": "approved"
+  },
+  {
+    "id": "rv-pham-quang-9",
+    "doctor_id": "pham-quang",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Bác sĩ giải thích rất dễ hiểu, không vội vàng.",
+    "author_label": "Chị T., 34 tuổi",
+    "visit_date": "2026-08-07",
+    "status": "approved"
+  },
+  {
+    "id": "rv-pham-quang-10",
+    "doctor_id": "pham-quang",
+    "rating": 2,
+    "criteria": {
+      "chuyen_mon": 2,
+      "thai_do": 1,
+      "giai_thich": 2,
+      "thoi_gian_cho": 2
+    },
+    "comment": "Chờ quá lâu, chưa được giải thích kết quả kỹ.",
+    "author_label": "Cô M., 60 tuổi",
+    "visit_date": "2026-12-02",
+    "status": "approved"
+  },
+  {
+    "id": "rv-pham-quang-11",
+    "doctor_id": "pham-quang",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 4,
+      "giai_thich": 4,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Rất tận tâm, dặn dò chi tiết cách dùng thuốc.",
+    "author_label": "Chú D., 47 tuổi",
+    "visit_date": "2026-05-29",
+    "status": "approved"
+  },
+  {
+    "id": "rv-nguyen-lan-1",
+    "doctor_id": "nguyen-lan",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Bác sĩ giải thích rất dễ hiểu, không vội vàng.",
+    "author_label": "Chị A., 25 tuổi",
+    "visit_date": "2026-10-09",
+    "status": "approved"
+  },
+  {
+    "id": "rv-nguyen-lan-2",
+    "doctor_id": "nguyen-lan",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 4,
+      "thai_do": 5,
+      "giai_thich": 4,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Rất tận tâm, dặn dò chi tiết cách dùng thuốc.",
+    "author_label": "Chị V., phụ huynh bé 7 tuổi",
+    "visit_date": "2026-06-01",
+    "status": "approved"
+  },
+  {
+    "id": "rv-nguyen-lan-3",
+    "doctor_id": "nguyen-lan",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 4,
+      "thai_do": 4,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Khám kỹ, hỏi bệnh cẩn thận. Đúng giờ hẹn.",
+    "author_label": "Chú L., 25 tuổi",
+    "visit_date": "2026-11-06",
+    "status": "approved"
+  },
+  {
+    "id": "rv-nguyen-lan-4",
+    "doctor_id": "nguyen-lan",
+    "rating": 4,
+    "criteria": {
+      "chuyen_mon": 4,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Bác sĩ chuyên môn tốt, nhưng phải chờ khoảng 20 phút.",
+    "author_label": "Chị D., 60 tuổi",
+    "visit_date": "2026-07-10",
+    "status": "approved"
+  },
+  {
+    "id": "rv-nguyen-lan-5",
+    "doctor_id": "nguyen-lan",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 4,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Bác sĩ giải thích rất dễ hiểu, không vội vàng.",
+    "author_label": "Chị V., phụ huynh bé 7 tuổi",
+    "visit_date": "2026-08-07",
+    "status": "approved"
+  },
+  {
+    "id": "rv-nguyen-lan-6",
+    "doctor_id": "nguyen-lan",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 4,
+      "giai_thich": 5,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Rất tận tâm, dặn dò chi tiết cách dùng thuốc.",
+    "author_label": "Cô G., phụ huynh bé 4 tuổi",
+    "visit_date": "2026-11-13",
+    "status": "pending"
+  },
+  {
+    "id": "rv-nguyen-lan-7",
+    "doctor_id": "nguyen-lan",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Bác sĩ nhẹ nhàng, bé nhà mình không sợ.",
+    "author_label": "Chị X., 47 tuổi",
+    "visit_date": "2026-09-01",
+    "status": "approved"
+  },
+  {
+    "id": "rv-nguyen-lan-8",
+    "doctor_id": "nguyen-lan",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Đặt lịch qua trợ lý AI nhanh, đến nơi không phải chờ lâu.",
+    "author_label": "Cô D., 53 tuổi",
+    "visit_date": "2026-07-24",
+    "status": "approved"
+  },
+  {
+    "id": "rv-le-quan-1",
+    "doctor_id": "le-quan",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Bác sĩ giải thích rất dễ hiểu, không vội vàng.",
+    "author_label": "Chị Q., 42 tuổi",
+    "visit_date": "2026-10-28",
+    "status": "approved"
+  },
+  {
+    "id": "rv-le-quan-2",
+    "doctor_id": "le-quan",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 4,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Đặt lịch qua trợ lý AI nhanh, đến nơi không phải chờ lâu.",
+    "author_label": "Anh T., 47 tuổi",
+    "visit_date": "2026-06-03",
+    "status": "approved"
+  },
+  {
+    "id": "rv-le-quan-3",
+    "doctor_id": "le-quan",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Đặt lịch qua trợ lý AI nhanh, đến nơi không phải chờ lâu.",
+    "author_label": "Anh G., 31 tuổi",
+    "visit_date": "2026-06-29",
+    "status": "approved"
+  },
+  {
+    "id": "rv-le-quan-4",
+    "doctor_id": "le-quan",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Rất tận tâm, dặn dò chi tiết cách dùng thuốc.",
+    "author_label": "Chị K., 47 tuổi",
+    "visit_date": "2026-07-27",
+    "status": "approved"
+  },
+  {
+    "id": "rv-le-quan-5",
+    "doctor_id": "le-quan",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 4,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Bác sĩ giải thích rất dễ hiểu, không vội vàng.",
+    "author_label": "Chị B., 53 tuổi",
+    "visit_date": "2026-10-23",
+    "status": "approved"
+  },
+  {
+    "id": "rv-nguyen-oanh-1",
+    "doctor_id": "nguyen-oanh",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 4,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Khám kỹ, hỏi bệnh cẩn thận. Đúng giờ hẹn.",
+    "author_label": "Chị D., 53 tuổi",
+    "visit_date": "2026-07-29",
+    "status": "hidden"
+  },
+  {
+    "id": "rv-nguyen-oanh-2",
+    "doctor_id": "nguyen-oanh",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Đặt lịch qua trợ lý AI nhanh, đến nơi không phải chờ lâu.",
+    "author_label": "Cô T., 53 tuổi",
+    "visit_date": "2026-09-02",
+    "status": "approved"
+  },
+  {
+    "id": "rv-nguyen-oanh-3",
+    "doctor_id": "nguyen-oanh",
+    "rating": 4,
+    "criteria": {
+      "chuyen_mon": 4,
+      "thai_do": 4,
+      "giai_thich": 4,
+      "thoi_gian_cho": 3
+    },
+    "comment": "Hài lòng, chỉ có khâu thanh toán hơi lâu.",
+    "author_label": "Chị X., 60 tuổi",
+    "visit_date": "2026-12-03",
+    "status": "pending"
+  },
+  {
+    "id": "rv-nguyen-oanh-4",
+    "doctor_id": "nguyen-oanh",
+    "rating": 4,
+    "criteria": {
+      "chuyen_mon": 3,
+      "thai_do": 4,
+      "giai_thich": 4,
+      "thoi_gian_cho": 3
+    },
+    "comment": "Khám tốt, giá hợp lý. Bãi gửi xe hơi chật.",
+    "author_label": "Chị P., 47 tuổi",
+    "visit_date": "2026-05-29",
+    "status": "approved"
+  },
+  {
+    "id": "rv-nguyen-oanh-5",
+    "doctor_id": "nguyen-oanh",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Bác sĩ giải thích rất dễ hiểu, không vội vàng.",
+    "author_label": "Anh H., 42 tuổi",
+    "visit_date": "2026-09-09",
+    "status": "approved"
+  },
+  {
+    "id": "rv-nguyen-nhung-1",
+    "doctor_id": "nguyen-nhung",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Bác sĩ giải thích rất dễ hiểu, không vội vàng.",
+    "author_label": "Cô V., 34 tuổi",
+    "visit_date": "2026-10-23",
+    "status": "approved"
+  },
+  {
+    "id": "rv-nguyen-nhung-2",
+    "doctor_id": "nguyen-nhung",
+    "rating": 2,
+    "criteria": {
+      "chuyen_mon": 2,
+      "thai_do": 2,
+      "giai_thich": 3,
+      "thoi_gian_cho": 2
+    },
+    "comment": "Chờ quá lâu, chưa được giải thích kết quả kỹ.",
+    "author_label": "Anh T., 38 tuổi",
+    "visit_date": "2026-11-11",
+    "status": "approved"
+  },
+  {
+    "id": "rv-nguyen-nhung-3",
+    "doctor_id": "nguyen-nhung",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Khám kỹ, hỏi bệnh cẩn thận. Đúng giờ hẹn.",
+    "author_label": "Cô T., 34 tuổi",
+    "visit_date": "2026-07-29",
+    "status": "approved"
+  },
+  {
+    "id": "rv-nguyen-nhung-4",
+    "doctor_id": "nguyen-nhung",
+    "rating": 4,
+    "criteria": {
+      "chuyen_mon": 4,
+      "thai_do": 4,
+      "giai_thich": 4,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Hài lòng, chỉ có khâu thanh toán hơi lâu.",
+    "author_label": "Chị L., 60 tuổi",
+    "visit_date": "2026-11-07",
+    "status": "approved"
+  },
+  {
+    "id": "rv-nguyen-nhung-5",
+    "doctor_id": "nguyen-nhung",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Đặt lịch qua trợ lý AI nhanh, đến nơi không phải chờ lâu.",
+    "author_label": "Cô G., 34 tuổi",
+    "visit_date": "2026-06-12",
+    "status": "approved"
+  },
+  {
+    "id": "rv-nguyen-nhung-6",
+    "doctor_id": "nguyen-nhung",
+    "rating": 4,
+    "criteria": {
+      "chuyen_mon": 4,
+      "thai_do": 4,
+      "giai_thich": 4,
+      "thoi_gian_cho": 3
+    },
+    "comment": "Giải thích dễ hiểu, mong có thêm khung giờ buổi chiều.",
+    "author_label": "Cô Q., 60 tuổi",
+    "visit_date": "2026-08-22",
+    "status": "approved"
+  },
+  {
+    "id": "rv-nguyen-nhung-7",
+    "doctor_id": "nguyen-nhung",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 4,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Bác sĩ giải thích rất dễ hiểu, không vội vàng.",
+    "author_label": "Cô H., 25 tuổi",
+    "visit_date": "2026-06-03",
+    "status": "approved"
+  },
+  {
+    "id": "rv-pham-khoa-1",
+    "doctor_id": "pham-khoa",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 4,
+      "thoi_gian_cho": 3
+    },
+    "comment": "Rất tận tâm, dặn dò chi tiết cách dùng thuốc.",
+    "author_label": "Chị D., 38 tuổi",
+    "visit_date": "2026-08-17",
+    "status": "approved"
+  },
+  {
+    "id": "rv-pham-khoa-2",
+    "doctor_id": "pham-khoa",
+    "rating": 3,
+    "criteria": {
+      "chuyen_mon": 4,
+      "thai_do": 3,
+      "giai_thich": 2,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Chờ lâu hơn giờ hẹn gần 40 phút.",
+    "author_label": "Chú B., 25 tuổi",
+    "visit_date": "2026-06-22",
+    "status": "approved"
+  },
+  {
+    "id": "rv-pham-khoa-3",
+    "doctor_id": "pham-khoa",
+    "rating": 3,
+    "criteria": {
+      "chuyen_mon": 3,
+      "thai_do": 3,
+      "giai_thich": 3,
+      "thoi_gian_cho": 2
+    },
+    "comment": "Chờ lâu hơn giờ hẹn gần 40 phút.",
+    "author_label": "Anh X., 38 tuổi",
+    "visit_date": "2026-08-31",
+    "status": "approved"
+  },
+  {
+    "id": "rv-pham-khoa-4",
+    "doctor_id": "pham-khoa",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Bác sĩ giải thích rất dễ hiểu, không vội vàng.",
+    "author_label": "Chú H., 53 tuổi",
+    "visit_date": "2026-08-27",
+    "status": "approved"
+  },
+  {
+    "id": "rv-pham-khoa-5",
+    "doctor_id": "pham-khoa",
+    "rating": 3,
+    "criteria": {
+      "chuyen_mon": 3,
+      "thai_do": 2,
+      "giai_thich": 3,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Chuyên môn ổn nhưng thời gian khám hơi ngắn.",
+    "author_label": "Chú M., 34 tuổi",
+    "visit_date": "2026-09-12",
+    "status": "approved"
+  },
+  {
+    "id": "rv-pham-khoa-6",
+    "doctor_id": "pham-khoa",
+    "rating": 3,
+    "criteria": {
+      "chuyen_mon": 4,
+      "thai_do": 2,
+      "giai_thich": 3,
+      "thoi_gian_cho": 3
+    },
+    "comment": "Chuyên môn ổn nhưng thời gian khám hơi ngắn.",
+    "author_label": "Chú K., 47 tuổi",
+    "visit_date": "2026-10-09",
+    "status": "approved"
+  },
+  {
+    "id": "rv-pham-khoa-7",
+    "doctor_id": "pham-khoa",
+    "rating": 4,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 3,
+      "giai_thich": 4,
+      "thoi_gian_cho": 3
+    },
+    "comment": "Hài lòng, chỉ có khâu thanh toán hơi lâu.",
+    "author_label": "Chú P., 25 tuổi",
+    "visit_date": "2026-06-11",
+    "status": "approved"
+  },
+  {
+    "id": "rv-le-thu-1",
+    "doctor_id": "le-thu",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 4,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Tư vấn rõ ràng, không chỉ định xét nghiệm thừa.",
+    "author_label": "Chị N., 42 tuổi",
+    "visit_date": "2026-12-08",
+    "status": "approved"
+  },
+  {
+    "id": "rv-le-thu-2",
+    "doctor_id": "le-thu",
+    "rating": 2,
+    "criteria": {
+      "chuyen_mon": 2,
+      "thai_do": 2,
+      "giai_thich": 1,
+      "thoi_gian_cho": 2
+    },
+    "comment": "Chờ quá lâu, chưa được giải thích kết quả kỹ.",
+    "author_label": "Cô D., 31 tuổi",
+    "visit_date": "2026-08-01",
+    "status": "approved"
+  },
+  {
+    "id": "rv-le-thu-3",
+    "doctor_id": "le-thu",
+    "rating": 4,
+    "criteria": {
+      "chuyen_mon": 3,
+      "thai_do": 3,
+      "giai_thich": 4,
+      "thoi_gian_cho": 3
+    },
+    "comment": "Bác sĩ chuyên môn tốt, nhưng phải chờ khoảng 20 phút.",
+    "author_label": "Chú Q., 60 tuổi",
+    "visit_date": "2026-10-03",
+    "status": "pending"
+  },
+  {
+    "id": "rv-le-thu-4",
+    "doctor_id": "le-thu",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Rất tận tâm, dặn dò chi tiết cách dùng thuốc.",
+    "author_label": "Cô L., 53 tuổi",
+    "visit_date": "2026-10-31",
+    "status": "approved"
+  },
+  {
+    "id": "rv-le-thu-5",
+    "doctor_id": "le-thu",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Khám kỹ, hỏi bệnh cẩn thận. Đúng giờ hẹn.",
+    "author_label": "Chị B., 34 tuổi",
+    "visit_date": "2026-10-28",
+    "status": "approved"
+  },
+  {
+    "id": "rv-do-loan-1",
+    "doctor_id": "do-loan",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 4,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Tư vấn rõ ràng, không chỉ định xét nghiệm thừa.",
+    "author_label": "Chị T., 31 tuổi",
+    "visit_date": "2026-07-13",
+    "status": "approved"
+  },
+  {
+    "id": "rv-do-loan-2",
+    "doctor_id": "do-loan",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 4,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Tư vấn rõ ràng, không chỉ định xét nghiệm thừa.",
+    "author_label": "Cô C., 34 tuổi",
+    "visit_date": "2026-06-04",
+    "status": "approved"
+  },
+  {
+    "id": "rv-do-loan-3",
+    "doctor_id": "do-loan",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 4,
+      "thai_do": 5,
+      "giai_thich": 4,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Đặt lịch qua trợ lý AI nhanh, đến nơi không phải chờ lâu.",
+    "author_label": "Anh L., 53 tuổi",
+    "visit_date": "2026-09-16",
+    "status": "approved"
+  },
+  {
+    "id": "rv-do-loan-4",
+    "doctor_id": "do-loan",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 4,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Bác sĩ giải thích rất dễ hiểu, không vội vàng.",
+    "author_label": "Cô H., 42 tuổi",
+    "visit_date": "2026-08-21",
+    "status": "approved"
+  },
+  {
+    "id": "rv-do-loan-5",
+    "doctor_id": "do-loan",
+    "rating": 4,
+    "criteria": {
+      "chuyen_mon": 3,
+      "thai_do": 4,
+      "giai_thich": 5,
+      "thoi_gian_cho": 3
+    },
+    "comment": "Bác sĩ chuyên môn tốt, nhưng phải chờ khoảng 20 phút.",
+    "author_label": "Chú P., 42 tuổi",
+    "visit_date": "2026-07-17",
+    "status": "approved"
+  },
+  {
+    "id": "rv-do-loan-6",
+    "doctor_id": "do-loan",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Bác sĩ giải thích rất dễ hiểu, không vội vàng.",
+    "author_label": "Cô K., 25 tuổi",
+    "visit_date": "2026-09-30",
+    "status": "approved"
+  },
+  {
+    "id": "rv-do-loan-7",
+    "doctor_id": "do-loan",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 4,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Tư vấn rõ ràng, không chỉ định xét nghiệm thừa.",
+    "author_label": "Cô V., 53 tuổi",
+    "visit_date": "2026-07-23",
+    "status": "approved"
+  },
+  {
+    "id": "rv-pham-hanh-1",
+    "doctor_id": "pham-hanh",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Đặt lịch qua trợ lý AI nhanh, đến nơi không phải chờ lâu.",
+    "author_label": "Anh H., 31 tuổi",
+    "visit_date": "2026-11-11",
+    "status": "hidden"
+  },
+  {
+    "id": "rv-pham-hanh-2",
+    "doctor_id": "pham-hanh",
+    "rating": 3,
+    "criteria": {
+      "chuyen_mon": 3,
+      "thai_do": 4,
+      "giai_thich": 3,
+      "thoi_gian_cho": 3
+    },
+    "comment": "Chuyên môn ổn nhưng thời gian khám hơi ngắn.",
+    "author_label": "Chị H., 42 tuổi",
+    "visit_date": "2026-09-12",
+    "status": "approved"
+  },
+  {
+    "id": "rv-pham-hanh-3",
+    "doctor_id": "pham-hanh",
+    "rating": 4,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 4,
+      "giai_thich": 4,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Bác sĩ chuyên môn tốt, nhưng phải chờ khoảng 20 phút.",
+    "author_label": "Cô N., 47 tuổi",
+    "visit_date": "2026-07-04",
+    "status": "approved"
+  },
+  {
+    "id": "rv-pham-hanh-4",
+    "doctor_id": "pham-hanh",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 4,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Đặt lịch qua trợ lý AI nhanh, đến nơi không phải chờ lâu.",
+    "author_label": "Chú N., 47 tuổi",
+    "visit_date": "2026-09-26",
+    "status": "approved"
+  },
+  {
+    "id": "rv-nguyen-giang-1",
+    "doctor_id": "nguyen-giang",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Tư vấn rõ ràng, không chỉ định xét nghiệm thừa.",
+    "author_label": "Anh H., 42 tuổi",
+    "visit_date": "2026-09-18",
+    "status": "hidden"
+  },
+  {
+    "id": "rv-nguyen-giang-2",
+    "doctor_id": "nguyen-giang",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 4,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Đặt lịch qua trợ lý AI nhanh, đến nơi không phải chờ lâu.",
+    "author_label": "Chị T., 47 tuổi",
+    "visit_date": "2026-06-05",
+    "status": "approved"
+  },
+  {
+    "id": "rv-nguyen-giang-3",
+    "doctor_id": "nguyen-giang",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 4,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Khám kỹ, hỏi bệnh cẩn thận. Đúng giờ hẹn.",
+    "author_label": "Cô A., 47 tuổi",
+    "visit_date": "2026-05-28",
+    "status": "approved"
+  },
+  {
+    "id": "rv-nguyen-giang-4",
+    "doctor_id": "nguyen-giang",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 4,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Khám kỹ, hỏi bệnh cẩn thận. Đúng giờ hẹn.",
+    "author_label": "Chú P., 53 tuổi",
+    "visit_date": "2026-08-07",
+    "status": "approved"
+  },
+  {
+    "id": "rv-tran-huyen-1",
+    "doctor_id": "tran-huyen",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Rất tận tâm, dặn dò chi tiết cách dùng thuốc.",
+    "author_label": "Chị Q., 25 tuổi",
+    "visit_date": "2026-06-26",
+    "status": "approved"
+  },
+  {
+    "id": "rv-tran-huyen-2",
+    "doctor_id": "tran-huyen",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 4,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Tư vấn rõ ràng, không chỉ định xét nghiệm thừa.",
+    "author_label": "Anh M., 25 tuổi",
+    "visit_date": "2026-08-19",
+    "status": "approved"
+  },
+  {
+    "id": "rv-tran-huyen-3",
+    "doctor_id": "tran-huyen",
+    "rating": 4,
+    "criteria": {
+      "chuyen_mon": 4,
+      "thai_do": 4,
+      "giai_thich": 5,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Khám tốt, giá hợp lý. Bãi gửi xe hơi chật.",
+    "author_label": "Cô A., 53 tuổi",
+    "visit_date": "2026-06-16",
+    "status": "approved"
+  },
+  {
+    "id": "rv-tran-huyen-4",
+    "doctor_id": "tran-huyen",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Rất tận tâm, dặn dò chi tiết cách dùng thuốc.",
+    "author_label": "Chú T., 31 tuổi",
+    "visit_date": "2026-10-14",
+    "status": "approved"
+  },
+  {
+    "id": "rv-nguyen-dung-1",
+    "doctor_id": "nguyen-dung",
+    "rating": 3,
+    "criteria": {
+      "chuyen_mon": 2,
+      "thai_do": 2,
+      "giai_thich": 4,
+      "thoi_gian_cho": 3
+    },
+    "comment": "Chờ lâu hơn giờ hẹn gần 40 phút.",
+    "author_label": "Chị Q., 42 tuổi",
+    "visit_date": "2026-09-11",
+    "status": "approved"
+  },
+  {
+    "id": "rv-nguyen-dung-2",
+    "doctor_id": "nguyen-dung",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Tư vấn rõ ràng, không chỉ định xét nghiệm thừa.",
+    "author_label": "Cô C., 47 tuổi",
+    "visit_date": "2026-11-20",
+    "status": "approved"
+  },
+  {
+    "id": "rv-nguyen-dung-3",
+    "doctor_id": "nguyen-dung",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 4,
+      "giai_thich": 5,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Tư vấn rõ ràng, không chỉ định xét nghiệm thừa.",
+    "author_label": "Anh V., 60 tuổi",
+    "visit_date": "2026-10-30",
+    "status": "approved"
+  },
+  {
+    "id": "rv-nguyen-dung-4",
+    "doctor_id": "nguyen-dung",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Bác sĩ giải thích rất dễ hiểu, không vội vàng.",
+    "author_label": "Chú N., 60 tuổi",
+    "visit_date": "2026-08-03",
+    "status": "approved"
+  },
+  {
+    "id": "rv-nguyen-dung-5",
+    "doctor_id": "nguyen-dung",
+    "rating": 4,
+    "criteria": {
+      "chuyen_mon": 4,
+      "thai_do": 3,
+      "giai_thich": 4,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Giải thích dễ hiểu, mong có thêm khung giờ buổi chiều.",
+    "author_label": "Cô T., 42 tuổi",
+    "visit_date": "2026-09-14",
+    "status": "approved"
+  },
+  {
+    "id": "rv-nguyen-dung-6",
+    "doctor_id": "nguyen-dung",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 4,
+      "thai_do": 4,
+      "giai_thich": 5,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Tư vấn rõ ràng, không chỉ định xét nghiệm thừa.",
+    "author_label": "Cô D., 31 tuổi",
+    "visit_date": "2026-06-09",
+    "status": "approved"
+  },
+  {
+    "id": "rv-nguyen-dung-7",
+    "doctor_id": "nguyen-dung",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 4,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Tư vấn rõ ràng, không chỉ định xét nghiệm thừa.",
+    "author_label": "Chị K., 42 tuổi",
+    "visit_date": "2026-09-25",
+    "status": "approved"
+  },
+  {
+    "id": "rv-nguyen-huong-1",
+    "doctor_id": "nguyen-huong",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 4,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Tư vấn rõ ràng, không chỉ định xét nghiệm thừa.",
+    "author_label": "Anh D., 47 tuổi",
+    "visit_date": "2026-11-23",
+    "status": "approved"
+  },
+  {
+    "id": "rv-nguyen-huong-2",
+    "doctor_id": "nguyen-huong",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 4,
+      "giai_thich": 4,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Rất tận tâm, dặn dò chi tiết cách dùng thuốc.",
+    "author_label": "Cô L., 31 tuổi",
+    "visit_date": "2026-07-29",
+    "status": "approved"
+  },
+  {
+    "id": "rv-nguyen-huong-3",
+    "doctor_id": "nguyen-huong",
+    "rating": 2,
+    "criteria": {
+      "chuyen_mon": 3,
+      "thai_do": 3,
+      "giai_thich": 2,
+      "thoi_gian_cho": 3
+    },
+    "comment": "Chờ quá lâu, chưa được giải thích kết quả kỹ.",
+    "author_label": "Chị C., 60 tuổi",
+    "visit_date": "2026-09-04",
+    "status": "approved"
+  },
+  {
+    "id": "rv-nguyen-huong-4",
+    "doctor_id": "nguyen-huong",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Bác sĩ giải thích rất dễ hiểu, không vội vàng.",
+    "author_label": "Cô N., 38 tuổi",
+    "visit_date": "2026-09-30",
+    "status": "approved"
+  },
+  {
+    "id": "rv-nguyen-huong-5",
+    "doctor_id": "nguyen-huong",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 4,
+      "thai_do": 4,
+      "giai_thich": 4,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Đặt lịch qua trợ lý AI nhanh, đến nơi không phải chờ lâu.",
+    "author_label": "Anh G., 60 tuổi",
+    "visit_date": "2026-10-23",
+    "status": "approved"
+  },
+  {
+    "id": "rv-le-vy-1",
+    "doctor_id": "le-vy",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Đặt lịch qua trợ lý AI nhanh, đến nơi không phải chờ lâu.",
+    "author_label": "Chú B., 38 tuổi",
+    "visit_date": "2026-05-30",
+    "status": "approved"
+  },
+  {
+    "id": "rv-le-vy-2",
+    "doctor_id": "le-vy",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Đặt lịch qua trợ lý AI nhanh, đến nơi không phải chờ lâu.",
+    "author_label": "Cô C., 34 tuổi",
+    "visit_date": "2026-10-08",
+    "status": "approved"
+  },
+  {
+    "id": "rv-le-vy-3",
+    "doctor_id": "le-vy",
+    "rating": 3,
+    "criteria": {
+      "chuyen_mon": 3,
+      "thai_do": 3,
+      "giai_thich": 3,
+      "thoi_gian_cho": 3
+    },
+    "comment": "Chờ lâu hơn giờ hẹn gần 40 phút.",
+    "author_label": "Anh X., 38 tuổi",
+    "visit_date": "2026-10-17",
+    "status": "pending"
+  },
+  {
+    "id": "rv-le-vy-4",
+    "doctor_id": "le-vy",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 4,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Bác sĩ giải thích rất dễ hiểu, không vội vàng.",
+    "author_label": "Cô M., 53 tuổi",
+    "visit_date": "2026-09-26",
+    "status": "approved"
+  },
+  {
+    "id": "rv-le-vy-5",
+    "doctor_id": "le-vy",
+    "rating": 4,
+    "criteria": {
+      "chuyen_mon": 4,
+      "thai_do": 4,
+      "giai_thich": 4,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Bác sĩ chuyên môn tốt, nhưng phải chờ khoảng 20 phút.",
+    "author_label": "Cô P., 34 tuổi",
+    "visit_date": "2026-08-13",
+    "status": "approved"
+  },
+  {
+    "id": "rv-le-trang-1",
+    "doctor_id": "le-trang",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 4,
+      "thai_do": 5,
+      "giai_thich": 4,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Rất tận tâm, dặn dò chi tiết cách dùng thuốc.",
+    "author_label": "Chị H., 25 tuổi",
+    "visit_date": "2026-06-18",
+    "status": "approved"
+  },
+  {
+    "id": "rv-le-trang-2",
+    "doctor_id": "le-trang",
+    "rating": 4,
+    "criteria": {
+      "chuyen_mon": 4,
+      "thai_do": 4,
+      "giai_thich": 5,
+      "thoi_gian_cho": 3
+    },
+    "comment": "Giải thích dễ hiểu, mong có thêm khung giờ buổi chiều.",
+    "author_label": "Cô K., 25 tuổi",
+    "visit_date": "2026-11-26",
+    "status": "approved"
+  },
+  {
+    "id": "rv-le-trang-3",
+    "doctor_id": "le-trang",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Đặt lịch qua trợ lý AI nhanh, đến nơi không phải chờ lâu.",
+    "author_label": "Anh G., 53 tuổi",
+    "visit_date": "2026-07-02",
+    "status": "approved"
+  },
+  {
+    "id": "rv-le-trang-4",
+    "doctor_id": "le-trang",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 4,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Tư vấn rõ ràng, không chỉ định xét nghiệm thừa.",
+    "author_label": "Chị A., 34 tuổi",
+    "visit_date": "2026-09-17",
+    "status": "approved"
+  },
+  {
+    "id": "rv-nguyen-hai-1",
+    "doctor_id": "nguyen-hai",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Tư vấn rõ ràng, không chỉ định xét nghiệm thừa.",
+    "author_label": "Cô D., 25 tuổi",
+    "visit_date": "2026-12-02",
+    "status": "approved"
+  },
+  {
+    "id": "rv-nguyen-hai-2",
+    "doctor_id": "nguyen-hai",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 4,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Khám kỹ, hỏi bệnh cẩn thận. Đúng giờ hẹn.",
+    "author_label": "Chú H., 47 tuổi",
+    "visit_date": "2026-07-10",
+    "status": "approved"
+  },
+  {
+    "id": "rv-nguyen-hai-3",
+    "doctor_id": "nguyen-hai",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Rất tận tâm, dặn dò chi tiết cách dùng thuốc.",
+    "author_label": "Anh N., 47 tuổi",
+    "visit_date": "2026-07-21",
+    "status": "pending"
+  },
+  {
+    "id": "rv-nguyen-hai-4",
+    "doctor_id": "nguyen-hai",
+    "rating": 4,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 4,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Bác sĩ chuyên môn tốt, nhưng phải chờ khoảng 20 phút.",
+    "author_label": "Chú A., 38 tuổi",
+    "visit_date": "2026-09-09",
+    "status": "approved"
+  },
+  {
+    "id": "rv-nguyen-hai-5",
+    "doctor_id": "nguyen-hai",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 4,
+      "giai_thich": 5,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Đặt lịch qua trợ lý AI nhanh, đến nơi không phải chờ lâu.",
+    "author_label": "Cô C., 53 tuổi",
+    "visit_date": "2026-10-23",
+    "status": "approved"
+  },
+  {
+    "id": "rv-nguyen-hai-6",
+    "doctor_id": "nguyen-hai",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 4,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Tư vấn rõ ràng, không chỉ định xét nghiệm thừa.",
+    "author_label": "Chị T., 60 tuổi",
+    "visit_date": "2026-07-31",
+    "status": "approved"
+  },
+  {
+    "id": "rv-le-ngan-1",
+    "doctor_id": "le-ngan",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Đặt lịch qua trợ lý AI nhanh, đến nơi không phải chờ lâu.",
+    "author_label": "Anh Q., 60 tuổi",
+    "visit_date": "2026-07-15",
+    "status": "approved"
+  },
+  {
+    "id": "rv-le-ngan-2",
+    "doctor_id": "le-ngan",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 4,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Đặt lịch qua trợ lý AI nhanh, đến nơi không phải chờ lâu.",
+    "author_label": "Chị C., 53 tuổi",
+    "visit_date": "2026-07-18",
+    "status": "approved"
+  },
+  {
+    "id": "rv-le-ngan-3",
+    "doctor_id": "le-ngan",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 4,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Bác sĩ giải thích rất dễ hiểu, không vội vàng.",
+    "author_label": "Cô D., 31 tuổi",
+    "visit_date": "2026-10-31",
+    "status": "approved"
+  },
+  {
+    "id": "rv-le-ngan-4",
+    "doctor_id": "le-ngan",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 4,
+      "thai_do": 5,
+      "giai_thich": 4,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Khám kỹ, hỏi bệnh cẩn thận. Đúng giờ hẹn.",
+    "author_label": "Cô B., 47 tuổi",
+    "visit_date": "2026-11-14",
+    "status": "approved"
+  },
+  {
+    "id": "rv-le-ngan-5",
+    "doctor_id": "le-ngan",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 4,
+      "giai_thich": 4,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Khám kỹ, hỏi bệnh cẩn thận. Đúng giờ hẹn.",
+    "author_label": "Chú A., 47 tuổi",
+    "visit_date": "2026-06-27",
+    "status": "approved"
+  },
+  {
+    "id": "rv-bui-binh-1",
+    "doctor_id": "bui-binh",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Khám kỹ, hỏi bệnh cẩn thận. Đúng giờ hẹn.",
+    "author_label": "Chị N., 25 tuổi",
+    "visit_date": "2026-08-03",
+    "status": "hidden"
+  },
+  {
+    "id": "rv-bui-binh-2",
+    "doctor_id": "bui-binh",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Rất tận tâm, dặn dò chi tiết cách dùng thuốc.",
+    "author_label": "Chú A., 53 tuổi",
+    "visit_date": "2026-12-02",
+    "status": "approved"
+  },
+  {
+    "id": "rv-bui-binh-3",
+    "doctor_id": "bui-binh",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 4,
+      "thai_do": 4,
+      "giai_thich": 5,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Tư vấn rõ ràng, không chỉ định xét nghiệm thừa.",
+    "author_label": "Chú M., 38 tuổi",
+    "visit_date": "2026-09-03",
+    "status": "approved"
+  },
+  {
+    "id": "rv-bui-binh-4",
+    "doctor_id": "bui-binh",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 4,
+      "giai_thich": 4,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Khám kỹ, hỏi bệnh cẩn thận. Đúng giờ hẹn.",
+    "author_label": "Cô X., 34 tuổi",
+    "visit_date": "2026-06-24",
+    "status": "approved"
+  },
+  {
+    "id": "rv-ngo-thang-1",
+    "doctor_id": "ngo-thang",
+    "rating": 2,
+    "criteria": {
+      "chuyen_mon": 1,
+      "thai_do": 1,
+      "giai_thich": 2,
+      "thoi_gian_cho": 2
+    },
+    "comment": "Chờ quá lâu, chưa được giải thích kết quả kỹ.",
+    "author_label": "Chị X., 60 tuổi",
+    "visit_date": "2026-07-17",
+    "status": "approved"
+  },
+  {
+    "id": "rv-ngo-thang-2",
+    "doctor_id": "ngo-thang",
+    "rating": 4,
+    "criteria": {
+      "chuyen_mon": 4,
+      "thai_do": 4,
+      "giai_thich": 4,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Khám tốt, giá hợp lý. Bãi gửi xe hơi chật.",
+    "author_label": "Chị L., 42 tuổi",
+    "visit_date": "2026-10-01",
+    "status": "approved"
+  },
+  {
+    "id": "rv-ngo-thang-3",
+    "doctor_id": "ngo-thang",
+    "rating": 4,
+    "criteria": {
+      "chuyen_mon": 3,
+      "thai_do": 4,
+      "giai_thich": 4,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Giải thích dễ hiểu, mong có thêm khung giờ buổi chiều.",
+    "author_label": "Chú B., 31 tuổi",
+    "visit_date": "2026-08-25",
+    "status": "approved"
+  },
+  {
+    "id": "rv-ngo-thang-4",
+    "doctor_id": "ngo-thang",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 4,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Rất tận tâm, dặn dò chi tiết cách dùng thuốc.",
+    "author_label": "Cô A., 42 tuổi",
+    "visit_date": "2026-10-09",
+    "status": "approved"
+  },
+  {
+    "id": "rv-ngo-thang-5",
+    "doctor_id": "ngo-thang",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 4,
+      "giai_thich": 5,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Tư vấn rõ ràng, không chỉ định xét nghiệm thừa.",
+    "author_label": "Cô G., 38 tuổi",
+    "visit_date": "2026-10-23",
+    "status": "hidden"
+  },
+  {
+    "id": "rv-ngo-thang-6",
+    "doctor_id": "ngo-thang",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 4,
+      "thai_do": 5,
+      "giai_thich": 4,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Bác sĩ giải thích rất dễ hiểu, không vội vàng.",
+    "author_label": "Chị X., 60 tuổi",
+    "visit_date": "2026-11-20",
+    "status": "approved"
+  },
+  {
+    "id": "rv-le-quyen-1",
+    "doctor_id": "le-quyen",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 4,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Khám kỹ, hỏi bệnh cẩn thận. Đúng giờ hẹn.",
+    "author_label": "Chú V., 25 tuổi",
+    "visit_date": "2026-09-18",
+    "status": "approved"
+  },
+  {
+    "id": "rv-le-quyen-2",
+    "doctor_id": "le-quyen",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 4,
+      "giai_thich": 4,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Tư vấn rõ ràng, không chỉ định xét nghiệm thừa.",
+    "author_label": "Chú D., 53 tuổi",
+    "visit_date": "2026-11-26",
+    "status": "approved"
+  },
+  {
+    "id": "rv-le-quyen-3",
+    "doctor_id": "le-quyen",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 4,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Đặt lịch qua trợ lý AI nhanh, đến nơi không phải chờ lâu.",
+    "author_label": "Chị B., 53 tuổi",
+    "visit_date": "2026-08-24",
+    "status": "approved"
+  },
+  {
+    "id": "rv-le-quyen-4",
+    "doctor_id": "le-quyen",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Tư vấn rõ ràng, không chỉ định xét nghiệm thừa.",
+    "author_label": "Chị T., 60 tuổi",
+    "visit_date": "2026-11-16",
+    "status": "approved"
+  },
+  {
+    "id": "rv-le-quyen-5",
+    "doctor_id": "le-quyen",
+    "rating": 3,
+    "criteria": {
+      "chuyen_mon": 3,
+      "thai_do": 4,
+      "giai_thich": 2,
+      "thoi_gian_cho": 3
+    },
+    "comment": "Chuyên môn ổn nhưng thời gian khám hơi ngắn.",
+    "author_label": "Cô H., 25 tuổi",
+    "visit_date": "2026-08-14",
+    "status": "approved"
+  },
+  {
+    "id": "rv-le-quyen-6",
+    "doctor_id": "le-quyen",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Khám kỹ, hỏi bệnh cẩn thận. Đúng giờ hẹn.",
+    "author_label": "Chú T., 47 tuổi",
+    "visit_date": "2026-07-23",
+    "status": "pending"
+  },
+  {
+    "id": "rv-hoang-vinh-1",
+    "doctor_id": "hoang-vinh",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 4,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Rất tận tâm, dặn dò chi tiết cách dùng thuốc.",
+    "author_label": "Chị B., 53 tuổi",
+    "visit_date": "2026-07-10",
+    "status": "approved"
+  },
+  {
+    "id": "rv-hoang-vinh-2",
+    "doctor_id": "hoang-vinh",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 4,
+      "giai_thich": 5,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Tư vấn rõ ràng, không chỉ định xét nghiệm thừa.",
+    "author_label": "Anh G., 60 tuổi",
+    "visit_date": "2026-10-09",
+    "status": "approved"
+  },
+  {
+    "id": "rv-hoang-vinh-3",
+    "doctor_id": "hoang-vinh",
+    "rating": 4,
+    "criteria": {
+      "chuyen_mon": 3,
+      "thai_do": 4,
+      "giai_thich": 4,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Giải thích dễ hiểu, mong có thêm khung giờ buổi chiều.",
+    "author_label": "Chú Q., 31 tuổi",
+    "visit_date": "2026-08-18",
+    "status": "approved"
+  },
+  {
+    "id": "rv-hoang-vinh-4",
+    "doctor_id": "hoang-vinh",
+    "rating": 3,
+    "criteria": {
+      "chuyen_mon": 2,
+      "thai_do": 3,
+      "giai_thich": 3,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Chuyên môn ổn nhưng thời gian khám hơi ngắn.",
+    "author_label": "Anh P., 60 tuổi",
+    "visit_date": "2026-11-06",
+    "status": "approved"
+  },
+  {
+    "id": "rv-hoang-long-1",
+    "doctor_id": "hoang-long",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 4,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Khám kỹ, hỏi bệnh cẩn thận. Đúng giờ hẹn.",
+    "author_label": "Cô Q., 47 tuổi",
+    "visit_date": "2026-08-04",
+    "status": "approved"
+  },
+  {
+    "id": "rv-hoang-long-2",
+    "doctor_id": "hoang-long",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Bác sĩ giải thích rất dễ hiểu, không vội vàng.",
+    "author_label": "Chú K., 25 tuổi",
+    "visit_date": "2026-06-29",
+    "status": "approved"
+  },
+  {
+    "id": "rv-hoang-long-3",
+    "doctor_id": "hoang-long",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 4,
+      "giai_thich": 5,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Tư vấn rõ ràng, không chỉ định xét nghiệm thừa.",
+    "author_label": "Chị N., 47 tuổi",
+    "visit_date": "2026-07-22",
+    "status": "approved"
+  },
+  {
+    "id": "rv-hoang-long-4",
+    "doctor_id": "hoang-long",
+    "rating": 3,
+    "criteria": {
+      "chuyen_mon": 2,
+      "thai_do": 3,
+      "giai_thich": 3,
+      "thoi_gian_cho": 3
+    },
+    "comment": "Chờ lâu hơn giờ hẹn gần 40 phút.",
+    "author_label": "Anh A., 38 tuổi",
+    "visit_date": "2026-11-16",
+    "status": "pending"
+  },
+  {
+    "id": "rv-vo-dat-1",
+    "doctor_id": "vo-dat",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 4,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Bác sĩ giải thích rất dễ hiểu, không vội vàng.",
+    "author_label": "Chị V., 60 tuổi",
+    "visit_date": "2026-07-31",
+    "status": "approved"
+  },
+  {
+    "id": "rv-vo-dat-2",
+    "doctor_id": "vo-dat",
+    "rating": 2,
+    "criteria": {
+      "chuyen_mon": 1,
+      "thai_do": 2,
+      "giai_thich": 1,
+      "thoi_gian_cho": 2
+    },
+    "comment": "Chờ quá lâu, chưa được giải thích kết quả kỹ.",
+    "author_label": "Anh A., 31 tuổi",
+    "visit_date": "2026-06-05",
+    "status": "approved"
+  },
+  {
+    "id": "rv-vo-dat-3",
+    "doctor_id": "vo-dat",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Bác sĩ giải thích rất dễ hiểu, không vội vàng.",
+    "author_label": "Chú H., 42 tuổi",
+    "visit_date": "2026-11-06",
+    "status": "hidden"
+  },
+  {
+    "id": "rv-vo-dat-4",
+    "doctor_id": "vo-dat",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Khám kỹ, hỏi bệnh cẩn thận. Đúng giờ hẹn.",
+    "author_label": "Chú V., 34 tuổi",
+    "visit_date": "2026-08-06",
+    "status": "approved"
+  },
+  {
+    "id": "rv-vo-dat-5",
+    "doctor_id": "vo-dat",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 4,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Bác sĩ giải thích rất dễ hiểu, không vội vàng.",
+    "author_label": "Cô T., 42 tuổi",
+    "visit_date": "2026-10-09",
+    "status": "approved"
+  },
+  {
+    "id": "rv-le-phuc-1",
+    "doctor_id": "le-phuc",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Đặt lịch qua trợ lý AI nhanh, đến nơi không phải chờ lâu.",
+    "author_label": "Chú X., 53 tuổi",
+    "visit_date": "2026-12-07",
+    "status": "approved"
+  },
+  {
+    "id": "rv-le-phuc-2",
+    "doctor_id": "le-phuc",
+    "rating": 4,
+    "criteria": {
+      "chuyen_mon": 4,
+      "thai_do": 4,
+      "giai_thich": 5,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Khám tốt, giá hợp lý. Bãi gửi xe hơi chật.",
+    "author_label": "Chị H., 25 tuổi",
+    "visit_date": "2026-06-29",
+    "status": "approved"
+  },
+  {
+    "id": "rv-le-phuc-3",
+    "doctor_id": "le-phuc",
+    "rating": 4,
+    "criteria": {
+      "chuyen_mon": 4,
+      "thai_do": 4,
+      "giai_thich": 3,
+      "thoi_gian_cho": 3
+    },
+    "comment": "Bác sĩ chuyên môn tốt, nhưng phải chờ khoảng 20 phút.",
+    "author_label": "Chị X., 53 tuổi",
+    "visit_date": "2026-11-28",
+    "status": "approved"
+  },
+  {
+    "id": "rv-le-phuc-4",
+    "doctor_id": "le-phuc",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Đặt lịch qua trợ lý AI nhanh, đến nơi không phải chờ lâu.",
+    "author_label": "Chị A., 38 tuổi",
+    "visit_date": "2026-07-18",
+    "status": "approved"
+  },
+  {
+    "id": "rv-le-phuc-5",
+    "doctor_id": "le-phuc",
+    "rating": 4,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 4,
+      "thoi_gian_cho": 3
+    },
+    "comment": "Bác sĩ chuyên môn tốt, nhưng phải chờ khoảng 20 phút.",
+    "author_label": "Chú T., 38 tuổi",
+    "visit_date": "2026-05-28",
+    "status": "approved"
+  },
+  {
+    "id": "rv-tran-linh-1",
+    "doctor_id": "tran-linh",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Khám kỹ, hỏi bệnh cẩn thận. Đúng giờ hẹn.",
+    "author_label": "Cô G., 34 tuổi",
+    "visit_date": "2026-11-12",
+    "status": "hidden"
+  },
+  {
+    "id": "rv-tran-linh-2",
+    "doctor_id": "tran-linh",
+    "rating": 4,
+    "criteria": {
+      "chuyen_mon": 4,
+      "thai_do": 4,
+      "giai_thich": 4,
+      "thoi_gian_cho": 3
+    },
+    "comment": "Khám tốt, giá hợp lý. Bãi gửi xe hơi chật.",
+    "author_label": "Anh A., 38 tuổi",
+    "visit_date": "2026-10-08",
+    "status": "approved"
+  },
+  {
+    "id": "rv-tran-linh-3",
+    "doctor_id": "tran-linh",
+    "rating": 4,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 3
+    },
+    "comment": "Bác sĩ chuyên môn tốt, nhưng phải chờ khoảng 20 phút.",
+    "author_label": "Cô D., 25 tuổi",
+    "visit_date": "2026-08-18",
+    "status": "approved"
+  },
+  {
+    "id": "rv-tran-linh-4",
+    "doctor_id": "tran-linh",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Tư vấn rõ ràng, không chỉ định xét nghiệm thừa.",
+    "author_label": "Chú Q., 34 tuổi",
+    "visit_date": "2026-11-05",
+    "status": "approved"
+  },
+  {
+    "id": "rv-tran-linh-5",
+    "doctor_id": "tran-linh",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 4,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Đặt lịch qua trợ lý AI nhanh, đến nơi không phải chờ lâu.",
+    "author_label": "Anh B., 34 tuổi",
+    "visit_date": "2026-12-03",
+    "status": "approved"
+  },
+  {
+    "id": "rv-trinh-hung-1",
+    "doctor_id": "trinh-hung",
+    "rating": 4,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 4,
+      "giai_thich": 4,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Giải thích dễ hiểu, mong có thêm khung giờ buổi chiều.",
+    "author_label": "Anh N., 47 tuổi",
+    "visit_date": "2026-09-02",
+    "status": "approved"
+  },
+  {
+    "id": "rv-trinh-hung-2",
+    "doctor_id": "trinh-hung",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Rất tận tâm, dặn dò chi tiết cách dùng thuốc.",
+    "author_label": "Chị P., phụ huynh bé 7 tuổi",
+    "visit_date": "2026-10-23",
+    "status": "approved"
+  },
+  {
+    "id": "rv-trinh-hung-3",
+    "doctor_id": "trinh-hung",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Rất tận tâm, dặn dò chi tiết cách dùng thuốc.",
+    "author_label": "Chú M., 42 tuổi",
+    "visit_date": "2026-07-03",
+    "status": "approved"
+  },
+  {
+    "id": "rv-trinh-hung-4",
+    "doctor_id": "trinh-hung",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Tư vấn rõ ràng, không chỉ định xét nghiệm thừa.",
+    "author_label": "Anh M., 25 tuổi",
+    "visit_date": "2026-11-09",
+    "status": "approved"
+  },
+  {
+    "id": "rv-pham-chau-1",
+    "doctor_id": "pham-chau",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Đặt lịch qua trợ lý AI nhanh, đến nơi không phải chờ lâu.",
+    "author_label": "Cô C., 25 tuổi",
+    "visit_date": "2026-06-02",
+    "status": "approved"
+  },
+  {
+    "id": "rv-pham-chau-2",
+    "doctor_id": "pham-chau",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Rất tận tâm, dặn dò chi tiết cách dùng thuốc.",
+    "author_label": "Anh T., 60 tuổi",
+    "visit_date": "2026-08-28",
+    "status": "approved"
+  },
+  {
+    "id": "rv-pham-chau-3",
+    "doctor_id": "pham-chau",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 4,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Rất tận tâm, dặn dò chi tiết cách dùng thuốc.",
+    "author_label": "Chị D., 53 tuổi",
+    "visit_date": "2026-11-06",
+    "status": "approved"
+  },
+  {
+    "id": "rv-pham-chau-4",
+    "doctor_id": "pham-chau",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Bác sĩ nhẹ nhàng, bé nhà mình không sợ.",
+    "author_label": "Chú H., 38 tuổi",
+    "visit_date": "2026-06-19",
+    "status": "approved"
+  },
+  {
+    "id": "rv-pham-chau-5",
+    "doctor_id": "pham-chau",
+    "rating": 3,
+    "criteria": {
+      "chuyen_mon": 3,
+      "thai_do": 3,
+      "giai_thich": 3,
+      "thoi_gian_cho": 3
+    },
+    "comment": "Chờ lâu hơn giờ hẹn gần 40 phút.",
+    "author_label": "Anh A., 31 tuổi",
+    "visit_date": "2026-05-29",
+    "status": "approved"
+  },
+  {
+    "id": "rv-dang-mai-1",
+    "doctor_id": "dang-mai",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Tư vấn rõ ràng, không chỉ định xét nghiệm thừa.",
+    "author_label": "Cô N., 25 tuổi",
+    "visit_date": "2026-08-14",
+    "status": "approved"
+  },
+  {
+    "id": "rv-dang-mai-2",
+    "doctor_id": "dang-mai",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Bác sĩ giải thích rất dễ hiểu, không vội vàng.",
+    "author_label": "Anh Q., 34 tuổi",
+    "visit_date": "2026-06-12",
+    "status": "approved"
+  },
+  {
+    "id": "rv-dang-mai-3",
+    "doctor_id": "dang-mai",
+    "rating": 4,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 4,
+      "giai_thich": 5,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Khám tốt, giá hợp lý. Bãi gửi xe hơi chật.",
+    "author_label": "Chú A., 53 tuổi",
+    "visit_date": "2026-12-02",
+    "status": "approved"
+  },
+  {
+    "id": "rv-dang-mai-4",
+    "doctor_id": "dang-mai",
+    "rating": 4,
+    "criteria": {
+      "chuyen_mon": 4,
+      "thai_do": 4,
+      "giai_thich": 4,
+      "thoi_gian_cho": 3
+    },
+    "comment": "Giải thích dễ hiểu, mong có thêm khung giờ buổi chiều.",
+    "author_label": "Chú P., 60 tuổi",
+    "visit_date": "2026-11-11",
+    "status": "approved"
+  },
+  {
+    "id": "rv-dang-mai-5",
+    "doctor_id": "dang-mai",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 4,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Khám kỹ, hỏi bệnh cẩn thận. Đúng giờ hẹn.",
+    "author_label": "Anh Q., 25 tuổi",
+    "visit_date": "2026-11-16",
+    "status": "approved"
+  },
+  {
+    "id": "rv-dang-mai-6",
+    "doctor_id": "dang-mai",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 4,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Tư vấn rõ ràng, không chỉ định xét nghiệm thừa.",
+    "author_label": "Anh A., 38 tuổi",
+    "visit_date": "2026-11-09",
+    "status": "approved"
+  },
+  {
+    "id": "rv-dang-mai-7",
+    "doctor_id": "dang-mai",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Đặt lịch qua trợ lý AI nhanh, đến nơi không phải chờ lâu.",
+    "author_label": "Cô A., 60 tuổi",
+    "visit_date": "2026-09-08",
+    "status": "approved"
+  },
+  {
+    "id": "rv-dinh-trung-1",
+    "doctor_id": "dinh-trung",
+    "rating": 3,
+    "criteria": {
+      "chuyen_mon": 3,
+      "thai_do": 3,
+      "giai_thich": 3,
+      "thoi_gian_cho": 3
+    },
+    "comment": "Chờ lâu hơn giờ hẹn gần 40 phút.",
+    "author_label": "Chị M., 31 tuổi",
+    "visit_date": "2026-10-02",
+    "status": "approved"
+  },
+  {
+    "id": "rv-dinh-trung-2",
+    "doctor_id": "dinh-trung",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Đặt lịch qua trợ lý AI nhanh, đến nơi không phải chờ lâu.",
+    "author_label": "Cô B., 34 tuổi",
+    "visit_date": "2026-06-15",
+    "status": "approved"
+  },
+  {
+    "id": "rv-dinh-trung-3",
+    "doctor_id": "dinh-trung",
+    "rating": 4,
+    "criteria": {
+      "chuyen_mon": 4,
+      "thai_do": 5,
+      "giai_thich": 4,
+      "thoi_gian_cho": 3
+    },
+    "comment": "Bác sĩ chuyên môn tốt, nhưng phải chờ khoảng 20 phút.",
+    "author_label": "Chị V., 53 tuổi",
+    "visit_date": "2026-06-29",
+    "status": "approved"
+  },
+  {
+    "id": "rv-dinh-trung-4",
+    "doctor_id": "dinh-trung",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 4,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Rất tận tâm, dặn dò chi tiết cách dùng thuốc.",
+    "author_label": "Chú C., 31 tuổi",
+    "visit_date": "2026-09-07",
+    "status": "approved"
+  },
+  {
+    "id": "rv-dinh-trung-5",
+    "doctor_id": "dinh-trung",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 4,
+      "giai_thich": 4,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Bác sĩ giải thích rất dễ hiểu, không vội vàng.",
+    "author_label": "Cô Q., 34 tuổi",
+    "visit_date": "2026-08-24",
+    "status": "approved"
+  },
+  {
+    "id": "rv-tran-hien-1",
+    "doctor_id": "tran-hien",
+    "rating": 4,
+    "criteria": {
+      "chuyen_mon": 4,
+      "thai_do": 4,
+      "giai_thich": 3,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Hài lòng, chỉ có khâu thanh toán hơi lâu.",
+    "author_label": "Cô D., 53 tuổi",
+    "visit_date": "2026-11-27",
+    "status": "approved"
+  },
+  {
+    "id": "rv-tran-hien-2",
+    "doctor_id": "tran-hien",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 4,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Rất tận tâm, dặn dò chi tiết cách dùng thuốc.",
+    "author_label": "Chị V., 60 tuổi",
+    "visit_date": "2026-08-12",
+    "status": "approved"
+  },
+  {
+    "id": "rv-tran-hien-3",
+    "doctor_id": "tran-hien",
+    "rating": 4,
+    "criteria": {
+      "chuyen_mon": 4,
+      "thai_do": 4,
+      "giai_thich": 4,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Khám tốt, giá hợp lý. Bãi gửi xe hơi chật.",
+    "author_label": "Chị L., 34 tuổi",
+    "visit_date": "2026-09-02",
+    "status": "approved"
+  },
+  {
+    "id": "rv-tran-hien-4",
+    "doctor_id": "tran-hien",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Đặt lịch qua trợ lý AI nhanh, đến nơi không phải chờ lâu.",
+    "author_label": "Anh X., 25 tuổi",
+    "visit_date": "2026-09-04",
+    "status": "approved"
+  },
+  {
+    "id": "rv-ho-thao-1",
+    "doctor_id": "ho-thao",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Rất tận tâm, dặn dò chi tiết cách dùng thuốc.",
+    "author_label": "Chị T., 34 tuổi",
+    "visit_date": "2026-11-11",
+    "status": "approved"
+  },
+  {
+    "id": "rv-ho-thao-2",
+    "doctor_id": "ho-thao",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Khám kỹ, hỏi bệnh cẩn thận. Đúng giờ hẹn.",
+    "author_label": "Chị C., 53 tuổi",
+    "visit_date": "2026-10-23",
+    "status": "approved"
+  },
+  {
+    "id": "rv-ho-thao-3",
+    "doctor_id": "ho-thao",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Tư vấn rõ ràng, không chỉ định xét nghiệm thừa.",
+    "author_label": "Anh Q., 34 tuổi",
+    "visit_date": "2026-11-27",
+    "status": "approved"
+  },
+  {
+    "id": "rv-ho-thao-4",
+    "doctor_id": "ho-thao",
+    "rating": 4,
+    "criteria": {
+      "chuyen_mon": 4,
+      "thai_do": 3,
+      "giai_thich": 4,
+      "thoi_gian_cho": 3
+    },
+    "comment": "Hài lòng, chỉ có khâu thanh toán hơi lâu.",
+    "author_label": "Anh D., 42 tuổi",
+    "visit_date": "2026-11-05",
+    "status": "approved"
+  },
+  {
+    "id": "rv-ho-thao-5",
+    "doctor_id": "ho-thao",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Rất tận tâm, dặn dò chi tiết cách dùng thuốc.",
+    "author_label": "Chú H., 42 tuổi",
+    "visit_date": "2026-06-15",
+    "status": "approved"
+  },
+  {
+    "id": "rv-pham-quyen-1",
+    "doctor_id": "pham-quyen",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Tư vấn rõ ràng, không chỉ định xét nghiệm thừa.",
+    "author_label": "Chú G., 34 tuổi",
+    "visit_date": "2026-12-03",
+    "status": "approved"
+  },
+  {
+    "id": "rv-pham-quyen-2",
+    "doctor_id": "pham-quyen",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 4,
+      "thai_do": 5,
+      "giai_thich": 4,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Rất tận tâm, dặn dò chi tiết cách dùng thuốc.",
+    "author_label": "Chú Q., 53 tuổi",
+    "visit_date": "2026-07-22",
+    "status": "pending"
+  },
+  {
+    "id": "rv-pham-quyen-3",
+    "doctor_id": "pham-quyen",
+    "rating": 4,
+    "criteria": {
+      "chuyen_mon": 4,
+      "thai_do": 4,
+      "giai_thich": 3,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Khám tốt, giá hợp lý. Bãi gửi xe hơi chật.",
+    "author_label": "Cô D., 42 tuổi",
+    "visit_date": "2026-06-11",
+    "status": "approved"
+  },
+  {
+    "id": "rv-pham-quyen-4",
+    "doctor_id": "pham-quyen",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 4,
+      "thai_do": 5,
+      "giai_thich": 4,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Tư vấn rõ ràng, không chỉ định xét nghiệm thừa.",
+    "author_label": "Anh A., 53 tuổi",
+    "visit_date": "2026-07-25",
+    "status": "approved"
+  },
+  {
+    "id": "rv-pham-quyen-5",
+    "doctor_id": "pham-quyen",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 4,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Khám kỹ, hỏi bệnh cẩn thận. Đúng giờ hẹn.",
+    "author_label": "Chú V., 31 tuổi",
+    "visit_date": "2026-06-29",
+    "status": "approved"
+  },
+  {
+    "id": "rv-pham-quyen-6",
+    "doctor_id": "pham-quyen",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 4,
+      "thoi_gian_cho": 5
+    },
+    "comment": "Tư vấn rõ ràng, không chỉ định xét nghiệm thừa.",
+    "author_label": "Chú B., 31 tuổi",
+    "visit_date": "2026-11-19",
+    "status": "approved"
+  },
+  {
+    "id": "rv-pham-quyen-7",
+    "doctor_id": "pham-quyen",
+    "rating": 5,
+    "criteria": {
+      "chuyen_mon": 5,
+      "thai_do": 5,
+      "giai_thich": 5,
+      "thoi_gian_cho": 4
+    },
+    "comment": "Bác sĩ giải thích rất dễ hiểu, không vội vàng.",
+    "author_label": "Cô Q., 34 tuổi",
+    "visit_date": "2026-11-04",
+    "status": "approved"
+  }
+]

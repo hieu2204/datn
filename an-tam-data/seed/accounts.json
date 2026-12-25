@@ -1,0 +1,70 @@
+{
+  "note": "Tài khoản mẫu chỉ dùng cho bản demo trên máy cá nhân. APP_ENV=production từ chối khởi động khi CSDL còn các tài khoản này.",
+  "password": "AnTam2026",
+  "accounts": [
+    {
+      "id": "acc-an",
+      "email": "an.nguyen@example.com",
+      "full_name": "Nguyễn Văn An",
+      "phone": "0900000123",
+      "role": "patient",
+      "doctor_id": null
+    },
+    {
+      "id": "acc-binh",
+      "email": "binh.tran@antam.example",
+      "full_name": "Trần Quốc Bình",
+      "phone": "0900000234",
+      "role": "patient",
+      "doctor_id": null
+    },
+    {
+      "id": "acc-khoa",
+      "email": "khoa.le@antam.example",
+      "full_name": "Lê Đăng Khoa",
+      "phone": "0900000345",
+      "role": "patient",
+      "doctor_id": null
+    },
+    {
+      "id": "acc-du",
+      "email": "du.pham@antam.example",
+      "full_name": "Phạm Thùy Du",
+      "phone": "0900000456",
+      "role": "patient",
+      "doctor_id": null
+    },
+    {
+      "id": "acc-letan",
+      "email": "letan@antam.example",
+      "full_name": "Thu Trà",
+      "phone": null,
+      "role": "receptionist",
+      "doctor_id": null
+    },
+    {
+      "id": "acc-bs-minh",
+      "email": "bs.minh@antam.example",
+      "full_name": "Lê Minh",
+      "phone": null,
+      "role": "doctor",
+      "doctor_id": "le-minh"
+    },
+    {
+      "id": "acc-bs-lan",
+      "email": "bs.lan@antam.example",
+      "full_name": "Nguyễn Lan",
+      "phone": null,
+      "role": "doctor",
+      "doctor_id": "nguyen-lan"
+    },
+    {
+      "id": "acc-admin",
+      "email": "admin@antam.example",
+      "full_name": "Quản trị viên",
+      "phone": null,
+      "role": "admin",
+      "doctor_id": null
+    }
+  ]
+}

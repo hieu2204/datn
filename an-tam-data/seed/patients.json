@@ -1,0 +1,192 @@
+[
+  {
+    "id": "p-an",
+    "account_id": "acc-an",
+    "full_name": "Nguyễn Văn An",
+    "relation": "self",
+    "dob": "1992-03-12",
+    "gender": "male",
+    "phone": "0900000123",
+    "bhyt_masked": "DN40xxxxxxxxx21"
+  },
+  {
+    "id": "p-hoa",
+    "account_id": "acc-an",
+    "full_name": "Trần Thị Hoa",
+    "relation": "mother",
+    "dob": "1965-08-05",
+    "gender": "female",
+    "phone": "0910000456",
+    "bhyt_masked": "HT30xxxxxxxxx08"
+  },
+  {
+    "id": "p-khang",
+    "account_id": "acc-an",
+    "full_name": "Nguyễn Minh Khang",
+    "relation": "child",
+    "dob": "2020-01-20",
+    "gender": "male",
+    "phone": null,
+    "bhyt_masked": "TE10xxxxxxxxx35"
+  },
+  {
+    "id": "p-binh",
+    "account_id": "acc-binh",
+    "full_name": "Trần Quốc Bình",
+    "relation": "self",
+    "dob": "1988-11-02",
+    "gender": "male",
+    "phone": "0900000234",
+    "bhyt_masked": null
+  },
+  {
+    "id": "p-khoa",
+    "account_id": "acc-khoa",
+    "full_name": "Lê Đăng Khoa",
+    "relation": "self",
+    "dob": "1995-06-17",
+    "gender": "male",
+    "phone": "0900000345",
+    "bhyt_masked": null
+  },
+  {
+    "id": "p-du",
+    "account_id": "acc-du",
+    "full_name": "Phạm Thùy Du",
+    "relation": "self",
+    "dob": "1990-09-25",
+    "gender": "female",
+    "phone": "0900000456",
+    "bhyt_masked": "DN40xxxxxxxxx67"
+  },
+  {
+    "id": "p-du-con",
+    "account_id": "acc-du",
+    "full_name": "Phạm Gia Hân",
+    "relation": "child",
+    "dob": "2019-04-08",
+    "gender": "female",
+    "phone": null,
+    "bhyt_masked": "TE10xxxxxxxxx52"
+  },
+  {
+    "id": "p-q01",
+    "account_id": null,
+    "full_name": "Vũ Đình Lâm",
+    "relation": "self",
+    "dob": "1958-02-14",
+    "gender": "male",
+    "phone": "0900000501",
+    "bhyt_masked": "HT30xxxxxxxxx11"
+  },
+  {
+    "id": "p-q02",
+    "account_id": null,
+    "full_name": "Đặng Thị Nga",
+    "relation": "self",
+    "dob": "1963-07-30",
+    "gender": "female",
+    "phone": "0900000502",
+    "bhyt_masked": "HT30xxxxxxxxx24"
+  },
+  {
+    "id": "p-q03",
+    "account_id": null,
+    "full_name": "Bùi Văn Thành",
+    "relation": "self",
+    "dob": "1971-12-05",
+    "gender": "male",
+    "phone": "0900000503",
+    "bhyt_masked": "DN40xxxxxxxxx38"
+  },
+  {
+    "id": "p-q04",
+    "account_id": null,
+    "full_name": "Hoàng Thị Lệ",
+    "relation": "self",
+    "dob": "1980-05-19",
+    "gender": "female",
+    "phone": "0900000504",
+    "bhyt_masked": null
+  },
+  {
+    "id": "p-q05",
+    "account_id": null,
+    "full_name": "Ngô Quang Huy",
+    "relation": "self",
+    "dob": "1985-10-23",
+    "gender": "male",
+    "phone": "0900000505",
+    "bhyt_masked": "DN40xxxxxxxxx46"
+  },
+  {
+    "id": "p-q06",
+    "account_id": null,
+    "full_name": "Dương Thị Bích",
+    "relation": "self",
+    "dob": "1968-01-09",
+    "gender": "female",
+    "phone": "0900000506",
+    "bhyt_masked": "HT30xxxxxxxxx59"
+  },
+  {
+    "id": "p-q07",
+    "account_id": null,
+    "full_name": "Lý Văn Sáng",
+    "relation": "self",
+    "dob": "1976-08-27",
+    "gender": "male",
+    "phone": "0900000507",
+    "bhyt_masked": null
+  },
+  {
+    "id": "p-q08",
+    "account_id": null,
+    "full_name": "Đinh Thu Hà",
+    "relation": "self",
+    "dob": "1993-03-31",
+    "gender": "female",
+    "phone": "0900000508",
+    "bhyt_masked": "DN40xxxxxxxxx60"
+  },
+  {
+    "id": "p-q09",
+    "account_id": null,
+    "full_name": "Trịnh Văn Kiên",
+    "relation": "self",
+    "dob": "1949-11-11",
+    "gender": "male",
+    "phone": "0900000509",
+    "bhyt_masked": "HT30xxxxxxxxx73"
+  },
+  {
+    "id": "p-q10",
+    "account_id": null,
+    "full_name": "Mai Thị Xuân",
+    "relation": "self",
+    "dob": "1987-06-02",
+    "gender": "female",
+    "phone": "0900000510",
+    "bhyt_masked": null
+  },
+  {
+    "id": "p-q11",
+    "account_id": null,
+    "full_name": "Tạ Đức Anh",
+    "relation": "self",
+    "dob": "1999-09-14",
+    "gender": "male",
+    "phone": "0900000511",
+    "bhyt_masked": "DN40xxxxxxxxx85"
+  },
+  {
+    "id": "p-q12",
+    "account_id": null,
+    "full_name": "Hồ Thị Thắm",
+    "relation": "self",
+    "dob": "1974-04-26",
+    "gender": "female",
+    "phone": "0900000512",
+    "bhyt_masked": "DN40xxxxxxxxx97"
+  }
+]

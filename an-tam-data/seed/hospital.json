@@ -1,0 +1,33 @@
+{
+  "name": "Bệnh viện An Tâm",
+  "type": "Bệnh viện đa khoa (giả định cho đồ án)",
+  "address": "Số 1 Đường Minh Họa, Quận Mẫu, TP. Đô Án",
+  "hotline": "1900 0000",
+  "emergency": "115",
+  "email": "hotro@antam.example",
+  "hours": {
+    "weekday": "Thứ Hai – Thứ Sáu: 7:00 – 17:00 (nghỉ trưa 11:30 – 13:00)",
+    "saturday": "Thứ Bảy: 7:00 – 11:30",
+    "sunday": "Chủ nhật: nghỉ khám ngoại trú",
+    "emergency": "Cấp cứu: 24/7"
+  },
+  "slot_minutes": 15,
+  "note": "Dữ liệu minh họa cho đồ án tốt nghiệp. Không phải cơ sở y tế có thật.",
+  "policies": {
+    "hold_minutes": 10,
+    "book_ahead_days": 30,
+    "max_reschedules": 2,
+    "change_cancel_min_hours": 4,
+    "no_show_after_minutes": 30,
+    "no_show_lock": {
+      "count": 3,
+      "window_days": 90,
+      "lock_days": 30
+    },
+    "max_upcoming_per_account": 3,
+    "max_patient_profiles": 5,
+    "review_requires_completed_visit": true,
+    "review_window_days": 30,
+    "payment": "Thanh toán tại quầy sau khi khám. Đặt lịch online không mất phí."
+  }
+}
