@@ -1,0 +1,28 @@
+name: antam
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: antam-db
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:15432:5432"
+    environment:
+      POSTGRES_USER: antam
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Chua co .env, chay scripts/start.ps1}
+      POSTGRES_DB: antam
+      # Cùng một thứ tự sắp xếp trên mọi máy; tìm kiếm tiếng Việt dùng cột đã bỏ dấu.
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C.UTF-8"
+    command: ["postgres", "-c", "shared_buffers=128MB", "-c", "max_connections=50"]
+    volumes:
+      - antam_pgdata:/var/lib/postgresql/data
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U antam -d antam"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  antam_pgdata:
+    name: antam_pgdata

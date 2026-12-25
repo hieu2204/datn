@@ -1,0 +1,34 @@
+# Bí mật
+.env
+.env.*
+!.env.example
+
+# Trạng thái chạy
+.heavy.lock
+.heavy.info
+.run/
+logs/
+*.log
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Web
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+playwright-report/
+test-results/
+
+# Hệ điều hành, trình soạn thảo
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.claude/
