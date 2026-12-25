@@ -1,0 +1,16 @@
+# Thư viện dùng trực tiếp. Đổi ở đây rồi cài và sinh lại requirements.txt.
+fastapi
+uvicorn
+sqlalchemy
+psycopg[binary]
+alembic
+pydantic-settings
+email-validator
+argon2-cffi
+anthropic
+jinja2
+pyyaml
+tzdata
+httpx
+pytest
+ruff
