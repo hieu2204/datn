@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import motion from "../motion.module.css";
 import { loadHospital } from "../data";
+import { Reveal } from "../reveal";
 
 function Step({ index, icon: Icon, title, text, children }: { index: number; icon: LucideIcon; title: string; text: string; children: ReactNode }) {
   return (
@@ -30,7 +31,7 @@ export async function BookingSteps() {
   const { data } = await loadHospital();
   const hold = data ? `${data.policies.hold_minutes} phút` : "ít phút";
   return (
-    <ol className="grid grid-cols-1 gap-8 md:grid-cols-3 lg:gap-10">
+    <Reveal as="ol" stagger className="grid grid-cols-1 gap-8 md:grid-cols-3 lg:gap-10">
       <Step index={1} icon={Search} title="Chọn khoa hoặc hỏi trợ lý" text="Tìm theo chuyên khoa, tên bác sĩ, hoặc mô tả triệu chứng để trợ lý AI gợi ý khoa phù hợp.">
         <p className="rounded-full bg-surface px-4 py-2 text-ink-muted shadow-xs">Hay đau ngực khi leo cầu thang…</p>
         <p className="mt-2.5 flex gap-2">
@@ -57,7 +58,7 @@ export async function BookingSteps() {
           </span>
         </p>
       </Step>
-    </ol>
+    </Reveal>
   );
 }
 
@@ -74,7 +75,7 @@ export async function BeforeVisit() {
         <div className="relative aspect-16/10 overflow-hidden rounded-lg rounded-tr-[6rem] shadow-md lg:rounded-tr-[10rem]">
           <Image src="/images/facility/lobby.webp" alt="Sảnh tiếp đón của bệnh viện, ảnh minh họa" fill sizes="(min-width: 1024px) 45vw, 100vw" className={cn("object-cover dark:brightness-85", motion.drift)} />
         </div>
-        <div className={motion.rise}>
+        <Reveal>
           <h2 id="truoc-khi-kham" className="text-2xl font-bold lg:text-4xl">
             Trước khi đến khám
           </h2>
@@ -88,7 +89,7 @@ export async function BeforeVisit() {
               </li>
             ))}
           </ol>
-        </div>
+        </Reveal>
       </div>
     </section>
   );
@@ -104,16 +105,16 @@ export async function Commitments() {
     { icon: MessageCircle, title: "AI có nguồn, có giới hạn", text: "Trợ lý chỉ đề xuất và trích nguồn. Không chẩn đoán, không tự đặt thay bạn." },
   ];
   return (
-    <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+    <Reveal as="ul" stagger className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
       {items.map(({ icon: Icon, title, text }) => (
-        <li key={title} className="group rounded-lg border border-line bg-surface p-6 shadow-xs transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-1 hover:border-primary-200 hover:shadow-md">
-          <span aria-hidden className="flex size-12 items-center justify-center rounded-16 bg-primary-50 text-primary-600 transition-colors duration-200 group-hover:bg-primary-600 group-hover:text-on-primary">
+        <li key={title} className="group rounded-lg border border-line bg-surface p-6 shadow-xs transition-[border-color,box-shadow,transform] duration-(--duration-card) ease-out hover:-translate-y-1 hover:border-primary-200 hover:shadow-md">
+          <span aria-hidden className="flex size-12 items-center justify-center rounded-16 bg-primary-50 text-primary-600 transition-colors duration-(--duration-card) ease-out group-hover:bg-primary-600 group-hover:text-on-primary">
             <Icon className="size-6" strokeWidth={1.75} />
           </span>
           <h3 className="mt-5 text-lg font-semibold">{title}</h3>
           <p className="mt-2 text-sm text-ink-muted">{text}</p>
         </li>
       ))}
-    </ul>
+    </Reveal>
   );
 }

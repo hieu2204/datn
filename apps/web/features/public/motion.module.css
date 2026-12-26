@@ -1,15 +1,8 @@
 /*
-  Khối trượt nhẹ lên khi cuộn tới. Không dùng JavaScript và không đổi độ mờ, nên chữ luôn đủ tương phản;
-  trình duyệt chưa hỗ trợ hoặc người dùng giảm chuyển động thì khối đứng yên.
+  Chuyển động nhỏ chạy bằng CSS; hiệu ứng khi cuộn nằm ở reveal.tsx (GSAP). Người dùng giảm chuyển động thì đứng yên.
 */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    .rise {
-      animation: rise linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 70%;
-    }
-
     .drift {
       animation: drift linear both;
       animation-timeline: view();
@@ -19,10 +12,6 @@
   .enter {
     animation: enter 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
-}
-
-@keyframes rise {
-  from { transform: translateY(2rem); }
 }
 
 @keyframes drift {

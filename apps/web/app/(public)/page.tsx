@@ -7,9 +7,11 @@ import { AskAiForm } from "@/features/public/home/ask-ai-form";
 import { DepartmentsList } from "@/features/public/home/departments-section";
 import { DoctorsThisWeek } from "@/features/public/home/doctors-section";
 import { BeforeVisit, BookingSteps, Commitments } from "@/features/public/home/guide-sections";
-import { Hero, HeroSearch } from "@/features/public/home/hero";
+import { HeroSearch } from "@/features/public/home/hero";
+import { HeroSlider } from "@/features/public/home/hero-slider";
 import { HomeFaq, PrepareForVisit } from "@/features/public/home/reading-sections";
 import { Shortcuts } from "@/features/public/home/shortcuts";
+import { Reveal } from "@/features/public/reveal";
 import { Section } from "@/features/public/section";
 
 export const dynamic = "force-dynamic";
@@ -25,7 +27,7 @@ export default function HomePage() {
   return (
     <>
       <UpcomingBand className="md:hidden" />
-      <Hero />
+      <HeroSlider />
       <div className="bg-surface">
         <div className="container-page relative z-10 -mt-12 pb-8 md:-mt-28 lg:-mt-32 lg:pb-10">
           <Suspense fallback={block("h-52 rounded-lg shadow-lg")}>
@@ -37,7 +39,7 @@ export default function HomePage() {
       <Shortcuts />
 
       <section aria-labelledby="trieu-chung-title" className="bg-page">
-        <div className="container-page grid grid-cols-1 gap-7 py-12 lg:grid-cols-[1fr_1.7fr] lg:gap-14 lg:py-20">
+        <Reveal stagger className="container-page grid grid-cols-1 gap-7 py-12 lg:grid-cols-[1fr_1.7fr] lg:gap-14 lg:py-20">
           <div>
             <p className="eyebrow text-primary-700">Chưa biết khám khoa nào?</p>
             <h2 id="trieu-chung-title" className="mt-3 text-2xl font-bold">
@@ -46,7 +48,7 @@ export default function HomePage() {
             <p className="mt-2 max-w-md text-ink-muted">Mô tả bằng lời của bạn. An Tâm AI gợi ý khoa phù hợp và tìm giờ khám giúp bạn, không cần biết tên khoa.</p>
           </div>
           <AskAiForm />
-        </div>
+        </Reveal>
       </section>
 
       <Section id="khoa" title="Bạn muốn khám khoa nào?" tone="surface" link={{ href: "/chuyen-khoa", label: "Xem tất cả chuyên khoa" }}>
@@ -70,7 +72,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <Section id="cac-buoc" eyebrow="Chỉ 3 bước" title="Đặt lịch khám như thế nào?" description="Không cần gọi điện hay xếp hàng lấy số.">
+      <Section id="cac-buoc" plain eyebrow="Chỉ 3 bước" title="Đặt lịch khám như thế nào?" description="Không cần gọi điện hay xếp hàng lấy số.">
         <Suspense fallback={block("h-72 rounded-lg")}>
           <BookingSteps />
         </Suspense>
@@ -80,7 +82,7 @@ export default function HomePage() {
         <BeforeVisit />
       </Suspense>
 
-      <Section id="cam-ket" eyebrow="Cam kết" title="Vì sao chọn An Tâm" description="Thông tin rõ ràng, quy trình minh bạch, dữ liệu của bạn được bảo vệ.">
+      <Section id="cam-ket" plain eyebrow="Cam kết" title="Vì sao chọn An Tâm" description="Thông tin rõ ràng, quy trình minh bạch, dữ liệu của bạn được bảo vệ.">
         <Suspense fallback={block("h-52 rounded-lg")}>
           <Commitments />
         </Suspense>

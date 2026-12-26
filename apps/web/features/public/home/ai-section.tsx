@@ -1,13 +1,12 @@
 import { ArrowRight, MessageCircle } from "lucide-react";
 import Link from "next/link";
-import { cn } from "@/lib/cn";
 import { formatDateLong, formatMoney, formatWeekday } from "@/lib/format";
 import { bookingPath, DoctorAvatar } from "@/components/domain/doctor-card";
 import { SlotChips } from "@/components/domain/slot-grid";
 import { AiMark } from "@/components/layout/logo";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import motion from "../motion.module.css";
+import { Reveal } from "../reveal";
 import { loadFeaturedDoctors } from "./doctors-section";
 
 /** Đoạn hội thoại mẫu, nhưng bác sĩ và giờ trống là dữ liệu đang có nên bấm vào đặt được. */
@@ -17,7 +16,7 @@ export async function SampleChat() {
   const firstSlot = doctor?.next_slots[0];
   if (!doctor || !firstSlot) return null;
   return (
-    <div className={cn("rounded-2xl bg-page p-5 text-ink shadow-lg lg:p-7", motion.rise)}>
+    <Reveal className="rounded-2xl bg-page p-5 text-ink shadow-lg lg:p-7">
       <div className="flex items-center justify-between border-b border-line pb-4">
         <p className="flex items-center gap-2.5 text-lg font-semibold">
           <AiMark />
@@ -41,7 +40,7 @@ export async function SampleChat() {
         </div>
         <SlotChips slots={doctor.next_slots.slice(0, 3)} hrefFor={(slot) => bookingPath(doctor.id, slot.starts_at)} className="mt-4 *:flex-1 [&_a]:w-full" />
       </div>
-    </div>
+    </Reveal>
   );
 }
 
