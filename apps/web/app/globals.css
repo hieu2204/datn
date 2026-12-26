@@ -144,6 +144,18 @@
 
   button:not(:disabled), [role="button"]:not([aria-disabled="true"]), summary { cursor: pointer; }
 
+  /* Thanh cuộn mảnh, màu chủ đạo. Chrome, Edge, Safari vẽ được bề rộng tùy ý; khai thêm
+     scrollbar-width/color ở đó sẽ đè mất, nên hai thuộc tính này chỉ dành cho Firefox. */
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+  /* Viền trong suốt ăn vào thanh: phần thấy được còn 4px, cách mép khung 2px. */
+  ::-webkit-scrollbar-thumb { border: 2px solid transparent; border-radius: 999px; background-clip: content-box; background-color: var(--primary-600); }
+  ::-webkit-scrollbar-thumb:hover { background-color: var(--primary-700); }
+
+  @supports not selector(::-webkit-scrollbar) {
+    * { scrollbar-width: thin; scrollbar-color: var(--primary-600) transparent; }
+  }
+
   :focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;

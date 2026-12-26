@@ -126,16 +126,19 @@ export function DoctorSearch() {
 
   return (
     <div className="container-page grid grid-cols-1 items-start gap-6 py-8 lg:grid-cols-[18.5rem_minmax(0,1fr)] lg:py-10">
-      <aside aria-label="Bộ lọc" className="hidden rounded-lg border border-line bg-surface p-5 shadow-sm lg:sticky lg:top-24 lg:block lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto">
-        <div className="mb-5 flex items-center justify-between">
-          <h2 className="text-lg font-semibold">Bộ lọc</h2>
-          {active.length > 0 && (
-            <Button variant="link" size="sm" className="touch-target" onClick={clearAll}>
-              Xóa lọc
-            </Button>
-          )}
+      <aside aria-label="Bộ lọc" className="hidden overflow-hidden rounded-lg border border-line bg-surface py-3 shadow-sm lg:sticky lg:top-24 lg:flex lg:max-h-[calc(100dvh-7rem)] lg:flex-col">
+        {/* Vùng cuộn nằm trong thẻ và lùi khỏi hai góc bo, nên thanh cuộn không lấn ra viền. */}
+        <div className="min-h-0 overflow-y-auto px-5 py-2">
+          <div className="mb-5 flex items-center justify-between">
+            <h2 className="text-lg font-semibold">Bộ lọc</h2>
+            {active.length > 0 && (
+              <Button variant="link" size="sm" className="touch-target" onClick={clearAll}>
+                Xóa lọc
+              </Button>
+            )}
+          </div>
+          {panel}
         </div>
-        {panel}
       </aside>
 
       <div ref={results} className="min-w-0 scroll-mt-24">
