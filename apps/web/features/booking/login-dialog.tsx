@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 import { api } from "@/lib/api/client";
@@ -24,8 +24,13 @@ const schema = z.object({
 });
 type Values = z.infer<typeof schema>;
 
+const neverChanges = () => () => undefined;
+/** Trang đang mở kèm bước và giờ đã chọn, để đăng ký xong quay lại đúng chỗ. */
+const currentPath = () => window.location.pathname + window.location.search;
+
 export function LoginForm({ onSuccess, submitLabel = "Đăng nhập" }: { onSuccess: (me: Me) => void; submitLabel?: string }) {
   const setMe = useSetMe();
+  const here = useSyncExternalStore(neverChanges, currentPath, () => null);
   const [formError, setFormError] = useState<string | null>(null);
   const { register, control, handleSubmit, setError, resetField, formState } = useForm<Values>({
     resolver: zodResolver(schema),
@@ -63,7 +68,7 @@ export function LoginForm({ onSuccess, submitLabel = "Đăng nhập" }: { onSucc
         label="Mật khẩu"
         error={errors.password?.message}
         action={
-          <Link href="/quen-mat-khau" className="touch-target rounded-sm text-13 font-medium text-primary-700 hover:underline">
+          <Link href="/quen-mat-khau" target="_blank" title="Mở ở tab mới, trang này giữ nguyên" className="touch-target rounded-sm text-13 font-medium text-primary-700 hover:underline">
             Quên mật khẩu?
           </Link>
         }
@@ -81,7 +86,7 @@ export function LoginForm({ onSuccess, submitLabel = "Đăng nhập" }: { onSucc
       <GoogleButton />
       <p className="text-center text-sm text-ink-muted">
         Chưa có tài khoản?{" "}
-        <Link href="/dang-ky" className="touch-target rounded-sm font-semibold text-primary-700 hover:underline">
+        <Link href={here ? `/dang-ky?next=${encodeURIComponent(here)}` : "/dang-ky"} className="touch-target rounded-sm font-semibold text-primary-700 hover:underline">
           Đăng ký
         </Link>
       </p>

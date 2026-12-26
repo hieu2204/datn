@@ -104,6 +104,19 @@ function CodeForm({ request, next }: { request: OtpRequest; next: string | null 
           Dùng email khác
         </Link>
       </div>
+      <p className="text-sm text-ink-muted">
+        Chưa thấy mã? Hãy xem cả mục Thư rác.
+        {purpose === "register" && (
+          <>
+            {" "}
+            Email đã có tài khoản thì không nhận mã mới, hãy{" "}
+            <Link href="/dang-nhap" onClick={clearOtpRequest} className="font-semibold text-primary-700 underline-offset-4 hover:underline">
+              đăng nhập
+            </Link>
+            .
+          </>
+        )}
+      </p>
       <Alert tone="neutral">
         Bản demo không gửi email thật.{" "}
         <a href="/hop-thu-demo" target="_blank" rel="noopener" className="font-semibold text-primary-700 underline-offset-4 hover:underline">
