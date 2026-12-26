@@ -31,6 +31,7 @@ const messages = {
   SESSION_EXPIRED: "Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.",
   INVALID_CREDENTIALS: "Email hoặc mật khẩu không đúng.",
   FORBIDDEN: "Tài khoản của bạn không có quyền dùng chức năng này.",
+  PASSWORD_CHANGE_REQUIRED: "Hãy đổi mật khẩu tạm trước khi tiếp tục.",
   CSRF_FAILED: "Yêu cầu bị từ chối vì lý do bảo mật. Hãy tải lại trang rồi thử lại.",
   ACCOUNT_LOCKED: (d) =>
     typeof d.locked_until === "string"

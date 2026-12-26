@@ -96,7 +96,8 @@ export function useHospital() {
   });
 }
 
-export type StaffAction = StaffAppointment["allowed_actions"][number];
+/** Hủy hộ cần lý do nên đi riêng ở `CancelVisit`. */
+export type StaffAction = Exclude<StaffAppointment["allowed_actions"][number], "cancel">;
 
 /** Check-in, bắt đầu khám, lưu ghi chú, hoàn thành. Xong thao tác nào cũng làm mới số liệu của cả trang. */
 export function useStaffAction() {

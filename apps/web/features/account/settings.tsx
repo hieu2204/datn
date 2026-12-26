@@ -5,22 +5,22 @@ import { useMutation } from "@tanstack/react-query";
 import { Bot, Download, KeyRound, Settings, Trash2, User, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { api, isApiError } from "@/lib/api/client";
+import { api } from "@/lib/api/client";
 import type { Me } from "@/lib/api/types";
 import { applyFormError } from "@/lib/errors";
 import { toDateStr } from "@/lib/format";
 import { useMe, useSetMe } from "@/lib/session";
 import { SUPPORT_EMAIL } from "@/lib/site";
-import { fullNameField, newPasswordField, normalizePhone, phoneField } from "@/features/auth/fields";
-import { PasswordRules } from "@/features/auth/password-rules";
+import { ChangePasswordForm } from "@/features/auth/change-password-form";
+import { fullNameField, normalizePhone, phoneField } from "@/features/auth/fields";
 import { PageHeader } from "@/components/layout/page-header";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/choice";
 import { Field } from "@/components/ui/field";
-import { Input, PasswordInput } from "@/components/ui/input";
+import { Input } from "@/components/ui/input";
 import { toast, toastError } from "@/components/ui/toast";
 
 function SettingsCard({ icon: Icon, title, description, children }: { icon: LucideIcon; title: string; description: ReactNode; children: ReactNode }) {
@@ -82,32 +82,9 @@ function ProfileForm({ me }: { me: Me }) {
   );
 }
 
-const passwordSchema = z
-  .object({ current_password: z.string().min(1, "Hãy nhập mật khẩu hiện tại"), new_password: newPasswordField, confirm: z.string() })
-  .refine((values) => values.new_password === values.confirm, { path: ["confirm"], message: "Hai mật khẩu chưa giống nhau" });
-const emptyPasswords = { current_password: "", new_password: "", confirm: "" };
-
 function PasswordForm({ me }: { me: Me }) {
-  const [formError, setFormError] = useState<string | null>(null);
-  const { register, control, handleSubmit, setError, reset, formState } = useForm({ resolver: zodResolver(passwordSchema), defaultValues: emptyPasswords });
-  const { errors, isSubmitting } = formState;
-  const password = useWatch({ control, name: "new_password" });
-
-  async function submit({ current_password, new_password }: z.infer<typeof passwordSchema>) {
-    setFormError(null);
-    try {
-      await api.post("/me/change-password", { body: { current_password, new_password } });
-      reset(emptyPasswords);
-      toast.success("Đã đổi mật khẩu", { description: "Các thiết bị khác đã bị đăng xuất." });
-    } catch (error) {
-      if (isApiError(error, "INVALID_CREDENTIALS")) setError("current_password", { message: "Mật khẩu hiện tại không đúng" }, { shouldFocus: true });
-      else setFormError(applyFormError(error, setError, ["current_password", "new_password"]));
-    }
-  }
-
   return (
-    <form noValidate onSubmit={handleSubmit(submit)} className="flex flex-col gap-4">
-      {formError && <Alert tone="danger">{formError}</Alert>}
+    <div className="flex flex-col gap-4">
       {me.google_linked && (
         <Alert tone="neutral">
           Bạn đăng nhập được bằng Google. Nếu tài khoản chưa từng có mật khẩu,{" "}
@@ -117,22 +94,8 @@ function PasswordForm({ me }: { me: Me }) {
           .
         </Alert>
       )}
-      <Field label="Mật khẩu hiện tại" error={errors.current_password?.message}>
-        <PasswordInput {...register("current_password")} />
-      </Field>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <Field label="Mật khẩu mới" error={errors.new_password?.message}>
-          <PasswordInput autoComplete="new-password" {...register("new_password")} />
-        </Field>
-        <Field label="Nhập lại mật khẩu mới" error={errors.confirm?.message}>
-          <PasswordInput autoComplete="new-password" {...register("confirm")} />
-        </Field>
-      </div>
-      <PasswordRules value={password} />
-      <Button type="submit" variant="secondary" loading={isSubmitting} className="w-fit">
-        Đổi mật khẩu
-      </Button>
-    </form>
+      <ChangePasswordForm />
+    </div>
   );
 }
 

@@ -26,10 +26,12 @@ interface AuthShellProps {
   /** Dòng số liệu trong khung trắng bên trái, lấy từ GET /hospital. */
   highlight?: ReactNode;
   audience?: keyof typeof intros;
+  /** Tắt khi người dùng đã đăng nhập khu nhân viên: trang công khai không dành cho họ. */
+  homeLink?: boolean;
 }
 
 /** Khung đăng nhập, đăng ký, OTP, quên mật khẩu: ảnh bên trái từ 1024px, thẻ biểu mẫu bên phải. */
-export function AuthShell({ title, description, children, highlight, audience = "patient" }: AuthShellProps) {
+export function AuthShell({ title, description, children, highlight, audience = "patient", homeLink = true }: AuthShellProps) {
   const { icon: Icon, headline, points } = intros[audience];
   return (
     <div className="grid min-h-dvh lg:grid-cols-[39%_1fr]">
@@ -37,7 +39,7 @@ export function AuthShell({ title, description, children, highlight, audience = 
       <aside className="relative isolate hidden flex-col justify-between overflow-hidden rounded-br-[7rem] p-14 text-on-dark lg:flex">
         <Image src="/images/facility/lobby.webp" alt="" fill sizes="39vw" preload className="-z-20 object-cover" />
         <div aria-hidden className="absolute inset-0 -z-10 bg-primary-900/85" />
-        <Logo className="w-fit" />
+        <Logo href={homeLink ? "/" : "/nhan-vien/dang-nhap"} className="w-fit" />
         <div>
           <div className="flex items-start gap-3.5">
             <span aria-hidden className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-8 bg-primary-50 text-primary-600">
@@ -59,10 +61,14 @@ export function AuthShell({ title, description, children, highlight, audience = 
       </aside>
       <div className="flex min-w-0 flex-col px-4 py-6 sm:px-10">
         <header className="flex items-center justify-between gap-4">
-          <Link href="/" className="touch-target inline-flex items-center gap-2 rounded-sm text-sm font-medium text-ink-muted hover:text-primary-700">
-            <ArrowLeft aria-hidden className="size-4" />
-            Về trang chủ
-          </Link>
+          {homeLink ? (
+            <Link href="/" className="touch-target inline-flex items-center gap-2 rounded-sm text-sm font-medium text-ink-muted hover:text-primary-700">
+              <ArrowLeft aria-hidden className="size-4" />
+              Về trang chủ
+            </Link>
+          ) : (
+            <span />
+          )}
           <ThemeToggle />
         </header>
         <main id={MAIN_ID} tabIndex={-1} className="flex flex-1 items-center justify-center py-8 outline-none">

@@ -52,7 +52,7 @@ export function StaffLoginForm({ next }: { next: string | null }) {
       <Button type="submit" size="lg" fullWidth loading={isSubmitting || leaving}>
         Đăng nhập
       </Button>
-      <p className="rounded-md bg-muted p-4 text-13 text-ink-muted">Phiên làm việc tự kết thúc sau 30 phút không thao tác. Quên mật khẩu, hãy liên hệ bộ phận kỹ thuật của bệnh viện.</p>
+      <p className="rounded-md bg-muted p-4 text-13 text-ink-muted">Phiên làm việc tự kết thúc sau 30 phút không thao tác. Quên mật khẩu, hãy nhờ quản trị viên cấp mật khẩu tạm.</p>
     </form>
   );
 }

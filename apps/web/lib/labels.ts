@@ -12,6 +12,7 @@ import type {
   Relation,
   ReviewStatus,
   Role,
+  Schema,
   Session,
   LeaveSession,
   SlotStatus,
@@ -25,6 +26,12 @@ export const roleLabels: Record<Role, string> = {
   receptionist: "Lễ tân",
   doctor: "Bác sĩ",
   admin: "Quản trị viên",
+};
+
+export const accountStatusLabels: Record<Schema<"AccountStatus">, string> = {
+  active: "Đang hoạt động",
+  pending: "Chờ xác thực",
+  disabled: "Đã khóa",
 };
 
 export const appointmentStatusLabels: Record<AppointmentStatus, string> = {

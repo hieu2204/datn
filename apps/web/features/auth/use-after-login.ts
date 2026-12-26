@@ -3,10 +3,11 @@
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import type { Me } from "@/lib/api/types";
-import { safeNextPath, useMe } from "@/lib/session";
+import { safeNextPath, STAFF_PASSWORD, useMe } from "@/lib/session";
 
 /** Về trang đang dở; nhân viên chỉ trong khu làm việc của vai trò mình. */
 function landingPath(me: Me, next: string | null): string {
+  if (me.must_change_password) return STAFF_PASSWORD;
   const path = safeNextPath(next, me.home_path);
   return me.role === "patient" || path.startsWith(`${me.home_path}/`) ? path : me.home_path;
 }

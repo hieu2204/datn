@@ -198,6 +198,7 @@ export function sampleMe(role: Role): Me {
     booking_locked_until: null,
     ai_consent: false,
     google_linked: false,
+    must_change_password: false,
     unread_notifications: role === "patient" ? 4 : 0,
     home_path: homes[role],
   };

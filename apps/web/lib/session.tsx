@@ -60,6 +60,7 @@ export function safeNextPath(next: string | null | undefined, fallback: string):
 }
 
 const STAFF_LOGIN = "/nhan-vien/dang-nhap";
+export const STAFF_PASSWORD = "/nhan-vien/doi-mat-khau";
 
 /** Bệnh nhân và nhân viên đăng nhập ở hai trang riêng. */
 export function loginPath(next: string, staff = false): string {

@@ -175,6 +175,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/services": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Admin Services */
+        get: operations["list_admin_services_api_v1_admin_services_get"];
+        put?: never;
+        /** Create Service */
+        post: operations["create_service_api_v1_admin_services_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/services/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Service */
+        delete: operations["delete_service_api_v1_admin_services__code__delete"];
+        options?: never;
+        head?: never;
+        /** Update Service */
+        patch: operations["update_service_api_v1_admin_services__code__patch"];
+        trace?: never;
+    };
     "/api/v1/admin/holidays": {
         parameters: {
             query?: never;
@@ -219,6 +255,126 @@ export interface paths {
         };
         /** List Outbox */
         get: operations["list_outbox_api_v1_admin_outbox_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Accounts */
+        get: operations["list_accounts_api_v1_admin_accounts_get"];
+        put?: never;
+        /** Create Account */
+        post: operations["create_account_api_v1_admin_accounts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/accounts/{account_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Account */
+        patch: operations["update_account_api_v1_admin_accounts__account_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/admin/accounts/{account_id}/disable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Disable Account */
+        post: operations["disable_account_api_v1_admin_accounts__account_id__disable_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/accounts/{account_id}/enable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Enable Account */
+        post: operations["enable_account_api_v1_admin_accounts__account_id__enable_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/accounts/{account_id}/reset-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reset Account Password */
+        post: operations["reset_account_password_api_v1_admin_accounts__account_id__reset_password_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/accounts/{account_id}/unlock-booking": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Unlock Booking */
+        post: operations["unlock_booking_api_v1_admin_accounts__account_id__unlock_booking_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/audit-logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Audit Logs */
+        get: operations["list_audit_logs_api_v1_admin_audit_logs_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1188,6 +1344,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/staff/appointments/{code}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel Visit */
+        post: operations["cancel_visit_api_v1_staff_appointments__code__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/staff/appointments/{code}/start": {
         parameters: {
             query?: never;
@@ -1328,6 +1501,62 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * AccountStatus
+         * @enum {string}
+         */
+        AccountStatus: "pending" | "active" | "disabled";
+        /** AccountUpdate */
+        AccountUpdate: {
+            /** Full Name */
+            full_name?: string | null;
+            /** Phone */
+            phone?: string | null;
+        };
+        /** AdminAccount */
+        AdminAccount: {
+            /** Id */
+            id: string;
+            /** Email */
+            email: string;
+            /** Full Name */
+            full_name: string;
+            /** Phone Masked */
+            phone_masked: string | null;
+            role: components["schemas"]["Role"];
+            /** Doctor Id */
+            doctor_id: string | null;
+            /** Doctor Name */
+            doctor_name: string | null;
+            status: components["schemas"]["AccountStatus"];
+            /** Must Change Password */
+            must_change_password: boolean;
+            /** Booking Locked Until */
+            booking_locked_until: string | null;
+            /** Upcoming Count */
+            upcoming_count: number;
+            /** Last Login At */
+            last_login_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             * @example 2026-12-23T09:00:00+07:00
+             */
+            created_at: string;
+            /** Is Self */
+            is_self: boolean;
+        };
+        /** AdminAccountPage */
+        AdminAccountPage: {
+            /** Items */
+            items: components["schemas"]["AdminAccount"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+        };
         /** AdminDoctor */
         AdminDoctor: {
             /** Id */
@@ -1398,6 +1627,27 @@ export interface components {
             page: number;
             /** Page Size */
             page_size: number;
+        };
+        /** AdminService */
+        AdminService: {
+            /** Code */
+            code: string;
+            /** Group Name */
+            group_name: string;
+            /** Name */
+            name: string;
+            /** Price */
+            price: number;
+            /** Price From */
+            price_from: boolean;
+            /** Note */
+            note: string | null;
+            bhyt: components["schemas"]["BhytCoverage"];
+        };
+        /** AdminServiceList */
+        AdminServiceList: {
+            /** Items */
+            items: components["schemas"]["AdminService"][];
         };
         /** AffectedAppointment */
         AffectedAppointment: {
@@ -1841,6 +2091,41 @@ export interface components {
             /** Page Size */
             page_size: number;
         };
+        /** AuditItem */
+        AuditItem: {
+            /** Id */
+            id: string;
+            /**
+             * At
+             * Format: date-time
+             * @example 2026-12-23T09:00:00+07:00
+             */
+            at: string;
+            /** Actor Id */
+            actor_id: string;
+            /** Actor Name */
+            actor_name: string | null;
+            actor_role: components["schemas"]["Role"];
+            /** Action */
+            action: string;
+            /** Entity */
+            entity: string;
+            /** Entity Id */
+            entity_id: string;
+            /** Target Name */
+            target_name: string | null;
+        };
+        /** AuditPage */
+        AuditPage: {
+            /** Items */
+            items: components["schemas"]["AuditItem"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+        };
         /**
          * BhytCoverage
          * @enum {string}
@@ -1915,6 +2200,11 @@ export interface components {
         CancelIn: {
             /** Reason */
             reason?: string | null;
+        };
+        /** CancelVisitIn */
+        CancelVisitIn: {
+            /** Reason */
+            reason: string;
         };
         /** CardEvent */
         CardEvent: {
@@ -2416,6 +2706,11 @@ export interface components {
             active?: boolean | null;
             /** Bio */
             bio?: string | null;
+            /**
+             * Force
+             * @default false
+             */
+            force?: boolean;
         };
         /** DoctorsCard */
         DoctorsCard: {
@@ -2512,7 +2807,7 @@ export interface components {
          * ErrorCode
          * @enum {string}
          */
-        ErrorCode: "VALIDATION_ERROR" | "OTP_INVALID" | "OTP_EXPIRED" | "OTP_LOCKED" | "RESET_TOKEN_INVALID" | "GOOGLE_EXPIRED" | "UNAUTHENTICATED" | "SESSION_EXPIRED" | "INVALID_CREDENTIALS" | "FORBIDDEN" | "CSRF_FAILED" | "ACCOUNT_LOCKED" | "NOT_FOUND" | "SLOT_TAKEN" | "SLOT_UNAVAILABLE" | "HOLD_EXISTS" | "HOLD_EXPIRED" | "LIMIT_UPCOMING" | "LIMIT_PROFILES" | "PATIENT_BUSY" | "PATIENT_IN_USE" | "TOO_LATE" | "MAX_RESCHEDULES" | "INVALID_STATE" | "DOCTOR_BUSY" | "CHECKIN_WRONG_DAY" | "CHECKIN_TOO_LATE" | "REVIEW_NOT_ALLOWED" | "LEAVE_CONFLICT" | "CONVERSATION_LOCKED" | "CHAT_GUEST_DISABLED" | "RATE_LIMITED" | "INTERNAL" | "NOT_IMPLEMENTED";
+        ErrorCode: "VALIDATION_ERROR" | "OTP_INVALID" | "OTP_EXPIRED" | "OTP_LOCKED" | "RESET_TOKEN_INVALID" | "GOOGLE_EXPIRED" | "UNAUTHENTICATED" | "SESSION_EXPIRED" | "INVALID_CREDENTIALS" | "FORBIDDEN" | "PASSWORD_CHANGE_REQUIRED" | "CSRF_FAILED" | "ACCOUNT_LOCKED" | "NOT_FOUND" | "SLOT_TAKEN" | "SLOT_UNAVAILABLE" | "HOLD_EXISTS" | "HOLD_EXPIRED" | "LIMIT_UPCOMING" | "LIMIT_PROFILES" | "PATIENT_BUSY" | "PATIENT_IN_USE" | "TOO_LATE" | "MAX_RESCHEDULES" | "INVALID_STATE" | "DOCTOR_BUSY" | "CHECKIN_WRONG_DAY" | "CHECKIN_TOO_LATE" | "REVIEW_NOT_ALLOWED" | "LEAVE_CONFLICT" | "CONVERSATION_LOCKED" | "CHAT_GUEST_DISABLED" | "RATE_LIMITED" | "INTERNAL" | "NOT_IMPLEMENTED";
         /** ErrorData */
         ErrorData: {
             /** Code */
@@ -3078,6 +3373,8 @@ export interface components {
             unread_notifications: number;
             /** Google Linked */
             google_linked: boolean;
+            /** Must Change Password */
+            must_change_password: boolean;
             /** Home Path */
             home_path: string;
         };
@@ -3562,6 +3859,25 @@ export interface components {
             email: string;
             purpose: components["schemas"]["OtpPurpose"];
         };
+        /** ServiceCreate */
+        ServiceCreate: {
+            /** Code */
+            code: string;
+            /** Group Name */
+            group_name: string;
+            /** Name */
+            name: string;
+            /** Price */
+            price: number;
+            /**
+             * Price From
+             * @default false
+             */
+            price_from?: boolean;
+            /** Note */
+            note?: string | null;
+            bhyt: components["schemas"]["BhytCoverage"];
+        };
         /** ServiceGroup */
         ServiceGroup: {
             /** Name */
@@ -3587,6 +3903,18 @@ export interface components {
             /** Note */
             note: string | null;
             bhyt: components["schemas"]["BhytCoverage"];
+        };
+        /** ServiceUpdate */
+        ServiceUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Price */
+            price?: number | null;
+            /** Price From */
+            price_from?: boolean | null;
+            /** Note */
+            note?: string | null;
+            bhyt?: components["schemas"]["BhytCoverage"] | null;
         };
         /**
          * Session
@@ -3707,6 +4035,25 @@ export interface components {
             event: "sources";
             data: components["schemas"]["SourcesData"];
         };
+        /** StaffAccountCreate */
+        StaffAccountCreate: {
+            /**
+             * Email
+             * Format: email
+             */
+            email: string;
+            /** Full Name */
+            full_name: string;
+            /** Phone */
+            phone?: string | null;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "receptionist" | "doctor" | "admin";
+            /** Doctor Id */
+            doctor_id?: string | null;
+        };
         /** StaffAppointment */
         StaffAppointment: {
             /** Code */
@@ -3740,7 +4087,7 @@ export interface components {
             /** Completed At */
             completed_at: string | null;
             /** Allowed Actions */
-            allowed_actions: ("check_in" | "start" | "note" | "complete")[];
+            allowed_actions: ("check_in" | "cancel" | "start" | "note" | "complete")[];
         };
         /** StaffAppointmentList */
         StaffAppointmentList: {
@@ -3867,6 +4214,15 @@ export interface components {
              */
             event: "status";
             data: components["schemas"]["StatusData"];
+        };
+        /**
+         * TemporaryPassword
+         * @description Mật khẩu tạm chỉ có trong phản hồi này, máy chủ chỉ giữ bản băm.
+         */
+        TemporaryPassword: {
+            account: components["schemas"]["AdminAccount"];
+            /** Temporary Password */
+            temporary_password: string;
         };
         /** TimelineItem */
         TimelineItem: {
@@ -4363,6 +4719,132 @@ export interface operations {
             };
         };
     };
+    list_admin_services_api_v1_admin_services_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminServiceList"];
+                };
+            };
+            /** @description Lỗi, xem ErrorOut */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    create_service_api_v1_admin_services_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ServiceCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminService"];
+                };
+            };
+            /** @description Lỗi, xem ErrorOut */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    delete_service_api_v1_admin_services__code__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Lỗi, xem ErrorOut */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    update_service_api_v1_admin_services__code__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ServiceUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminService"];
+                };
+            };
+            /** @description Lỗi, xem ErrorOut */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
     list_holidays_api_v1_admin_holidays_get: {
         parameters: {
             query?: never;
@@ -4473,6 +4955,268 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OutboxPage"];
+                };
+            };
+            /** @description Lỗi, xem ErrorOut */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    list_accounts_api_v1_admin_accounts_get: {
+        parameters: {
+            query?: {
+                q?: string | null;
+                role?: components["schemas"]["Role"] | null;
+                status?: components["schemas"]["AccountStatus"] | null;
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminAccountPage"];
+                };
+            };
+            /** @description Lỗi, xem ErrorOut */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    create_account_api_v1_admin_accounts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffAccountCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemporaryPassword"];
+                };
+            };
+            /** @description Lỗi, xem ErrorOut */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    update_account_api_v1_admin_accounts__account_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminAccount"];
+                };
+            };
+            /** @description Lỗi, xem ErrorOut */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    disable_account_api_v1_admin_accounts__account_id__disable_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminAccount"];
+                };
+            };
+            /** @description Lỗi, xem ErrorOut */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    enable_account_api_v1_admin_accounts__account_id__enable_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminAccount"];
+                };
+            };
+            /** @description Lỗi, xem ErrorOut */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    reset_account_password_api_v1_admin_accounts__account_id__reset_password_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemporaryPassword"];
+                };
+            };
+            /** @description Lỗi, xem ErrorOut */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    unlock_booking_api_v1_admin_accounts__account_id__unlock_booking_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminAccount"];
+                };
+            };
+            /** @description Lỗi, xem ErrorOut */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    list_audit_logs_api_v1_admin_audit_logs_get: {
+        parameters: {
+            query?: {
+                entity?: string | null;
+                actor_id?: string | null;
+                days?: number;
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditPage"];
                 };
             };
             /** @description Lỗi, xem ErrorOut */
@@ -6550,6 +7294,41 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["CheckInIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffAppointment"];
+                };
+            };
+            /** @description Lỗi, xem ErrorOut */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    cancel_visit_api_v1_staff_appointments__code__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelVisitIn"];
             };
         };
         responses: {

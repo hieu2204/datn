@@ -17,6 +17,7 @@ import type { ApiResponse } from "@/lib/api/client";
 import { cn } from "@/lib/cn";
 import { formatDateLong, formatDayMonth, formatTime, toDateStr } from "@/lib/format";
 import { appointmentStatusLabels } from "@/lib/labels";
+import { CancelVisit } from "./cancel-visit";
 import { QuickActions } from "./actions";
 import { ChannelLabel, DoctorCell, LiveStatus, PatientCell } from "./cells";
 import { useAppointmentSearch, useDayAppointments, useToday } from "./queries";
@@ -244,7 +245,14 @@ export function AppointmentTable({ rows, loading, caption, empty, showDate = fal
     { key: "doctor", header: "Bác sĩ · Khoa", cell: (row) => <DoctorCell doctor={row.doctor} /> },
     ...(hidePatient ? [] : [{ key: "channel", header: "Kênh", className: "max-[90rem]:hidden", cell: (row: StaffAppointment) => <ChannelLabel channel={row.channel} /> }]),
     { key: "status", header: "Trạng thái", cell: (row) => <LiveStatus appointment={row} /> },
-    { key: "actions", header: "Thao tác", nowrap: true, cell: (row) => (row.allowed_actions.length > 0 ? <QuickActions appointment={row} /> : <span aria-label="Không có thao tác">–</span>) },
+    { key: "actions", header: "Thao tác", nowrap: true, cell: (row) => (row.allowed_actions.length > 0 ? (
+          <span className="flex flex-wrap items-center gap-2">
+            <QuickActions appointment={row} />
+            <CancelVisit appointment={row} />
+          </span>
+        ) : (
+          <span aria-label="Không có thao tác">–</span>
+        )) },
   ];
   return (
     <DataTable
@@ -276,8 +284,9 @@ export function AppointmentTable({ rows, loading, caption, empty, showDate = fal
             <ChannelLabel channel={row.channel} />
           </div>
           {row.allowed_actions.length > 0 && (
-            <div className="mt-3 *:w-full">
+            <div className="mt-3 flex flex-col gap-2 *:w-full">
               <QuickActions appointment={row} size="md" fullWidth />
+              <CancelVisit appointment={row} size="md" />
             </div>
           )}
         </article>

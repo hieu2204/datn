@@ -94,11 +94,13 @@ interface ConfirmDialogProps {
   confirmLabel: string;
   cancelLabel?: string;
   tone?: "primary" | "danger";
+  /** Khóa nút xác nhận khi còn thiếu thông tin trong hộp. */
+  confirmDisabled?: boolean;
   /** Trả về Promise thì nút quay tới khi xong; thành công tự đóng, lỗi hiện ngay trong hộp. */
   onConfirm: () => unknown;
 }
 
-export function ConfirmDialog({ open, onOpenChange, trigger, confirmLabel, cancelLabel = "Quay lại", tone = "primary", onConfirm, children, ...text }: ConfirmDialogProps) {
+export function ConfirmDialog({ open, onOpenChange, trigger, confirmLabel, cancelLabel = "Quay lại", tone = "primary", confirmDisabled = false, onConfirm, children, ...text }: ConfirmDialogProps) {
   const [innerOpen, setInnerOpen] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<unknown>(null);
@@ -136,7 +138,7 @@ export function ConfirmDialog({ open, onOpenChange, trigger, confirmLabel, cance
           <Button variant="secondary" disabled={pending} onClick={() => change(false)}>
             {cancelLabel}
           </Button>
-          <Button variant={tone} loading={pending} onClick={confirm}>
+          <Button variant={tone} loading={pending} disabled={confirmDisabled} onClick={confirm}>
             {confirmLabel}
           </Button>
         </>
