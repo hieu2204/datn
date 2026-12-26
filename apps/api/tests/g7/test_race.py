@@ -106,7 +106,10 @@ def test_c1_hundred_accounts_one_slot(people, doctor, fire, db, reset_limits):
         assert fresh.scalar(select(func.count()).select_from(Appointment)) == ROUNDS
 
 
-def test_web_against_counter(people, doctor, fire, make_account, token, reset_limits):
+def test_web_against_counter(people, doctor, fire, db, make_account, token, reset_limits):
+    # Người thắng nhiều vòng không được vướng trần 3 lịch, nếu không kết quả tùy may rủi.
+    settings_store.set_value(db, "booking.max_upcoming", ROUNDS)
+    db.commit()
     crowd, desks = people(20), [token(make_account("receptionist")) for _ in range(3)]
     walk_ins = people(3)
     winners = Counter()
