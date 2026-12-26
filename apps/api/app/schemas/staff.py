@@ -44,7 +44,7 @@ class StaffAppointment(ResponseModel):
     checked_in_at: Iso | None
     started_at: Iso | None
     completed_at: Iso | None
-    allowed_actions: list[Literal["check_in", "start", "note", "complete"]]
+    allowed_actions: list[Literal["check_in", "cancel", "start", "note", "complete"]]
 
 
 class ChannelStats(ResponseModel):
@@ -110,6 +110,11 @@ class CheckInIn(RequestModel):
         if (self.qr_token is None) == (self.code is None):
             raise ValueError("Nhập mã lịch hẹn hoặc mã QR")
         return self
+
+
+class CancelVisitIn(RequestModel):
+    # Người bệnh đọc được lý do này trên lịch hẹn.
+    reason: Annotated[str, StringConstraints(min_length=3, max_length=500)]
 
 
 class NoteIn(RequestModel):

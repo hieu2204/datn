@@ -237,7 +237,7 @@ def test_counter_booking_for_new_patient(counter, db):
     body = response.json()
     assert response.status_code == 201
     assert (body["code"], body["channel"]) == ("BK-20261224-0001", "counter")
-    assert (body["reason"], body["allowed_actions"]) == (None, ["check_in"])
+    assert (body["reason"], body["allowed_actions"]) == (None, ["check_in", "cancel"])
     patient = db.scalars(select(Patient)).one()
     assert (patient.phone, patient.bhyt_masked) == ("0900000507", "HT30xxxxxxxxx59")
     assert db.scalars(select(SlotClaim)).one().expires_at is None
@@ -332,3 +332,35 @@ def test_my_week(an, minh, db, doctor):
     ]
     moved = minh.get(f"{STAFF}/my-week", params={"from": "2026-12-28"}).json()
     assert moved["to"] == "2027-01-03"
+
+
+# --- Hủy hộ ------------------------------------------------------------------
+
+
+def cancel(client, code, reason="Bác sĩ nghỉ đột xuất"):
+    return client.post(f"{STAFF}/appointments/{code}/cancel", json={"reason": reason})
+
+
+def test_reception_cancels_inside_four_hours(an, reception, minh, db, doctor):
+    item = book(db, an.patient, doctor, at("08:30"))
+    assert item.code in [
+        row["code"]
+        for row in reception.get(f"{STAFF}/appointments").json()["items"]
+        if "cancel" in row["allowed_actions"]
+    ]
+    assert_error(cancel(minh, item.code), "FORBIDDEN")
+    assert_error(cancel(reception, item.code, ""), "VALIDATION_ERROR")
+    first = cancel(reception, item.code)
+    assert (first.status_code, first.json()["status"]) == (200, "cancelled"), first.json()
+    assert cancel(reception, item.code).json()["status"] == "cancelled"
+    db.rollback()
+    assert db.scalars(select(SlotClaim)).all() == []
+    assert [mail.kind for mail in db.scalars(select(Outbox))] == ["booking_cancelled"]
+    seen = an.get(f"/api/v1/appointments/{item.code}").json()
+    assert (seen["status"], seen["cancel_reason"]) == ("cancelled", "Bác sĩ nghỉ đột xuất")
+
+
+def test_reception_cannot_cancel_after_arrival(an, reception, db, doctor):
+    item = book(db, an.patient, doctor, at("09:00"))
+    check_in(reception, code=item.code)
+    assert_error(cancel(reception, item.code), "INVALID_STATE")

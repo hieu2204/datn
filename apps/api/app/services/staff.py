@@ -16,7 +16,7 @@ from app.core.errors import AppError, ErrorCode
 from app.core.masking import mask_bhyt, mask_phone
 from app.core.security import Actor
 from app.core.text import fold
-from app.enums import AppointmentStatus, Channel, EventType, Relation, Role
+from app.enums import AppointmentStatus, Channel, EventType, MailKind, Relation, Role
 from app.models import Account, Appointment, Department, Doctor, Patient
 from app.schemas.common import DoctorBrief
 from app.schemas.staff import (
@@ -92,7 +92,9 @@ def _allowed_actions(
     status = appointment.status
     if actor.role == Role.receptionist:
         if status == AppointmentStatus.confirmed:
-            return [] if _check_in_error(appointment, now, wait) else ["check_in"]
+            if now > appointment.starts_at + wait:
+                return []
+            return ["cancel"] if _check_in_error(appointment, now, wait) else ["check_in", "cancel"]
         return ["start"] if status == AppointmentStatus.checked_in else []
     if actor.doctor_id != appointment.doctor_id:
         return []
@@ -203,7 +205,7 @@ def _accent_table() -> tuple[str, str]:
 ACCENTED, PLAIN = _accent_table()
 
 
-def _folded(column: Any) -> ColumnElement[str]:
+def folded_sql(column: Any) -> ColumnElement[str]:
     """Bản SQL của `fold`: bảng patients không có cột tìm kiếm không dấu."""
     return func.lower(func.translate(func.normalize(column), ACCENTED, PLAIN))
 
@@ -213,7 +215,7 @@ def _person_matches(q: str) -> list[ColumnElement[bool]]:
     matches = []
     name = fold(q)
     if any(char.isalpha() for char in name):
-        matches.append(_folded(Patient.full_name).contains(name, autoescape=True))
+        matches.append(folded_sql(Patient.full_name).contains(name, autoescape=True))
     digits = re.sub(r"[\s.\-()]", "", q)
     digits = "0" + digits[3:] if digits.startswith("+84") else digits
     if digits.isascii() and digits.isdigit() and len(digits) >= MIN_PHONE_DIGITS:
@@ -379,6 +381,19 @@ def check_in(db: Session, actor: Actor, value: str) -> StaffAppointment:
         from_status=AppointmentStatus.confirmed,
     )
     db.flush()
+    return _present(db, actor, [appointment], now)[0]
+
+
+def cancel_visit(db: Session, actor: Actor, code: str, reason: str) -> StaffAppointment:
+    """Bệnh viện hủy hộ: không xét hạn 4 giờ, người bệnh có tài khoản được báo như khi tự hủy."""
+    appointment = booking.lock_appointment(db, *_visible(actor, code))
+    now = clock.now(db)
+    if appointment.status != AppointmentStatus.cancelled:
+        _require_status(appointment, AppointmentStatus.confirmed)
+        booking.apply_cancel(db, actor, appointment, reason, now)
+        if appointment.account_id:
+            account = db.get_one(Account, appointment.account_id)
+            booking.announce(db, account, appointment, MailKind.booking_cancelled, now)
     return _present(db, actor, [appointment], now)[0]
 
 

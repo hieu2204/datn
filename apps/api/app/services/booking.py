@@ -828,7 +828,7 @@ def confirm_hold(
         remind_email=remind_email,
         conversation_id=conversation_id,
     )
-    return _announce(db, account, appointment, MailKind.booking_confirmed, now), True
+    return announce(db, account, appointment, MailKind.booking_confirmed, now), True
 
 
 def _require_bookable_conversation(db: Session, actor: Actor, conversation_id: str) -> None:
@@ -884,7 +884,7 @@ def book_directly(
     )
     if patient.account_id:
         account = db.get_one(Account, patient.account_id)
-        _announce(db, account, appointment, MailKind.booking_confirmed, now)
+        announce(db, account, appointment, MailKind.booking_confirmed, now)
     return appointment
 
 
@@ -916,14 +916,10 @@ def _require_reschedulable(db: Session, appointment: Appointment, now: datetime)
         raise error
 
 
-def cancel_appointment(db: Session, actor: Actor, code: str, reason: str | None) -> AppointmentOut:
-    account = lock_account(db, actor.id)
-    now = clock.now(db)
-    appointment = lock_appointment(db, *_own_appointment(actor, code))
-    if appointment.status == AppointmentStatus.cancelled:
-        return to_appointment_out(db, appointment, now)
-    if error := _change_error(appointment, now, settings_store.get_group(db, "booking")):
-        raise error
+def apply_cancel(
+    db: Session, actor: Actor, appointment: Appointment, reason: str | None, now: datetime
+) -> None:
+    """Ghi trạng thái hủy và trả ô giờ. Nơi gọi đã khóa lịch và kiểm điều kiện."""
     appointment.status = AppointmentStatus.cancelled
     appointment.cancel_reason = reason or None
     appointment.cancelled_at = appointment.updated_at = now
@@ -945,7 +941,18 @@ def cancel_appointment(db: Session, actor: Actor, code: str, reason: str | None)
         )
     )
     db.flush()
-    return _announce(db, account, appointment, MailKind.booking_cancelled, now)
+
+
+def cancel_appointment(db: Session, actor: Actor, code: str, reason: str | None) -> AppointmentOut:
+    account = lock_account(db, actor.id)
+    now = clock.now(db)
+    appointment = lock_appointment(db, *_own_appointment(actor, code))
+    if appointment.status == AppointmentStatus.cancelled:
+        return to_appointment_out(db, appointment, now)
+    if error := _change_error(appointment, now, settings_store.get_group(db, "booking")):
+        raise error
+    apply_cancel(db, actor, appointment, reason, now)
+    return announce(db, account, appointment, MailKind.booking_cancelled, now)
 
 
 def reschedule_appointment(db: Session, actor: Actor, code: str, hold_id: str) -> AppointmentOut:
@@ -1002,7 +1009,7 @@ def reschedule_appointment(db: Session, actor: Actor, code: str, hold_id: str) -
         data={"from": clock.vn_iso(old_starts_at), "to": clock.vn_iso(new_starts_at)},
     )
     db.flush()
-    return _announce(
+    return announce(
         db, account, appointment, MailKind.booking_rescheduled, now, old_starts_at=old_starts_at
     )
 
@@ -1011,7 +1018,7 @@ def appointment_link(code: str) -> str:
     return f"/tai-khoan/lich-hen/{code}"
 
 
-def _announce(
+def announce(
     db: Session,
     account: Account,
     appointment: Appointment,

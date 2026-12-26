@@ -9,6 +9,7 @@ from app.core.permissions import DoctorActor, ReceptionistActor, StaffActor
 from app.enums import AppointmentStatus
 from app.schemas.base import DateStr, Paging
 from app.schemas.staff import (
+    CancelVisitIn,
     CheckInIn,
     CounterBookingIn,
     DoctorsSchedule,
@@ -61,6 +62,13 @@ def book_at_counter(actor: ReceptionistActor, db: Db, body: CounterBookingIn) ->
 @router.post("/check-in")
 def check_in(actor: ReceptionistActor, db: Db, body: CheckInIn) -> StaffAppointment:
     return run_transaction(db, lambda: staff.check_in(db, actor, body.qr_token or body.code))
+
+
+@router.post("/appointments/{code}/cancel")
+def cancel_visit(
+    actor: ReceptionistActor, db: Db, code: str, body: CancelVisitIn
+) -> StaffAppointment:
+    return run_transaction(db, lambda: staff.cancel_visit(db, actor, code, body.reason))
 
 
 @router.post("/appointments/{code}/start")
