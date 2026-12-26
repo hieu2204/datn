@@ -87,7 +87,7 @@ function InfoForm({ doctor }: { doctor: AdminDoctor }) {
     ...(bio !== null && bio !== savedBio && { bio }),
   };
   const mutation = useMutation({
-    mutationFn: () => api.patch("/admin/doctors/{doctor_id}", { params: { doctor_id: doctor.id }, body: changes }),
+    mutationFn: (force: boolean) => api.patch("/admin/doctors/{doctor_id}", { params: { doctor_id: doctor.id }, body: { ...changes, force } }),
     onSuccess: () => {
       toast.success("Đã lưu thông tin bác sĩ");
       refresh();
@@ -95,12 +95,13 @@ function InfoForm({ doctor }: { doctor: AdminDoctor }) {
     },
   });
   const fields = fieldErrors(mutation.error);
+  const affected = conflictAppointments(mutation.error);
   return (
     <form
       className="flex flex-col gap-5"
       onSubmit={(event) => {
         event.preventDefault();
-        if (!feeError) mutation.mutate();
+        if (!feeError) mutation.mutate(affected !== null);
       }}
     >
       <Field label="Phí khám (đồng)" error={feeError ?? fields.fee} hint="Lịch đã đặt giữ nguyên phí cũ.">
@@ -110,10 +111,16 @@ function InfoForm({ doctor }: { doctor: AdminDoctor }) {
         {profile.isPending ? <Skeleton className="h-32 rounded-md" /> : <Textarea rows={5} maxLength={5000} disabled={profile.isError} value={bio ?? savedBio} onChange={(event) => setBio(event.target.value)} />}
       </Field>
       <Switch label="Nhận BHYT" checked={bhyt} onCheckedChange={setBhyt} />
-      <Switch label="Đang nhận khám" description="Tắt thì bác sĩ không hiện khi tìm và không nhận lịch mới." checked={active} onCheckedChange={setActive} />
-      {mutation.isError && Object.keys(fields).length === 0 && <Alert tone="danger">{errorMessage(mutation.error)}</Alert>}
-      <Button type="submit" loading={mutation.isPending} disabled={Object.keys(changes).length === 0 || feeError !== null}>
-        Lưu thông tin
+      <Switch label="Đang nhận khám" description="Tắt thì bác sĩ không hiện khi tìm và không nhận lịch mới." checked={active}
+        onCheckedChange={(next) => {
+          mutation.reset();
+          setActive(next);
+        }}
+      />
+      {affected && <AffectedList items={affected} />}
+      {mutation.isError && !affected && Object.keys(fields).length === 0 && <Alert tone="danger">{errorMessage(mutation.error)}</Alert>}
+      <Button type="submit" variant={affected ? "danger" : "primary"} loading={mutation.isPending} disabled={Object.keys(changes).length === 0 || feeError !== null}>
+        {affected ? "Vẫn ngừng nhận khám" : "Lưu thông tin"}
       </Button>
     </form>
   );

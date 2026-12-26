@@ -1,12 +1,12 @@
 "use client";
 
-import { BookOpen, Calendar, CalendarRange, ChartColumn, Clock, House, LogOut, Menu, MessageCircle, QrCode, Settings, Star, Stethoscope, Users, type LucideIcon } from "lucide-react";
+import { BookOpen, Calendar, CalendarRange, ChartColumn, Clock, History, House, KeyRound, LogOut, Menu, MessageCircle, QrCode, ReceiptText, Settings, Star, Stethoscope, UserCog, Users, type LucideIcon } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { roleLabels } from "@/lib/labels";
-import { useLogout, useRequireRole } from "@/lib/session";
+import { STAFF_PASSWORD, useLogout, useRequireRole } from "@/lib/session";
 import type { Me, Role } from "@/lib/api/types";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -42,9 +42,12 @@ export const staffNav: Record<StaffRole, readonly StaffNavItem[]> = {
   admin: [
     { label: "Tổng quan", href: "/quan-tri", icon: ChartColumn },
     { label: "Bác sĩ và lịch làm việc", href: "/quan-tri/bac-si", icon: Stethoscope },
+    { label: "Bảng giá dịch vụ", href: "/quan-tri/bang-gia", icon: ReceiptText },
+    { label: "Tài khoản", href: "/quan-tri/tai-khoan", icon: UserCog },
     { label: "Kiểm duyệt đánh giá", href: "/quan-tri/danh-gia", icon: Star },
     { label: "Kho tri thức", href: "/quan-tri/tri-thuc", icon: BookOpen },
     { label: "Log trợ lý AI", href: "/quan-tri/log-ai", icon: MessageCircle },
+    { label: "Nhật ký thao tác", href: "/quan-tri/nhat-ky", icon: History },
     { label: "Cài đặt hệ thống", href: "/quan-tri/cai-dat", icon: Settings },
   ],
 };
@@ -88,7 +91,19 @@ function StaffNav({ me, role, rail = false, onNavigate }: { me: Me; role: StaffR
           })}
         </ul>
       </nav>
-      <div className={cn("mt-auto flex items-center gap-3 rounded-md bg-teal-50 p-2.5 text-ink", rail && "max-xl:flex-col max-xl:p-1.5")}>
+      <Link
+        href={STAFF_PASSWORD}
+        title={rail ? "Đổi mật khẩu" : undefined}
+        onClick={onNavigate}
+        className={cn(
+          "mt-auto mb-2 flex min-h-11 items-center gap-3 rounded-md px-3 text-sm text-on-dark-muted transition-colors hover:bg-on-dark/10 hover:text-on-dark lg:min-h-10",
+          rail && "max-xl:justify-center max-xl:px-0",
+        )}
+      >
+        <KeyRound aria-hidden className="size-4.5 shrink-0" />
+        <span className={cn(text)}>Đổi mật khẩu</span>
+      </Link>
+      <div className={cn("flex items-center gap-3 rounded-md bg-teal-50 p-2.5 text-ink", rail && "max-xl:flex-col max-xl:p-1.5")}>
         <Avatar name={me.full_name} className="size-8 bg-surface text-xs" />
         <div className="min-w-0 flex-1">
           <p className={cn("truncate text-sm font-medium", text)}>{me.full_name}</p>
@@ -116,6 +131,11 @@ function StaffNav({ me, role, rail = false, onNavigate }: { me: Me; role: StaffR
 export function StaffShell({ role, children }: { role: StaffRole; children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const { me, allowed, forbidden, isError, error, refetch } = useRequireRole(role);
+  const router = useRouter();
+  const mustChange = allowed && Boolean(me?.must_change_password);
+  useEffect(() => {
+    if (mustChange) router.replace(STAFF_PASSWORD);
+  }, [mustChange, router]);
 
   if (isError) return <ErrorState error={error} onRetry={() => void refetch()} className="min-h-dvh justify-center" />;
   if (forbidden && me) {
@@ -132,7 +152,7 @@ export function StaffShell({ role, children }: { role: StaffRole; children: Reac
       />
     );
   }
-  if (!me || !allowed) {
+  if (!me || !allowed || mustChange) {
     return (
       <LoadingRegion className="flex min-h-dvh">
         <div className="hidden w-18 bg-primary-900 lg:block xl:w-64" />
