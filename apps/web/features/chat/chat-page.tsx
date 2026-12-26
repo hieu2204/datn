@@ -79,7 +79,7 @@ function Welcome({ name, suggestions, disabled, onPick }: { name: string | null;
                 type="button"
                 disabled={disabled}
                 onClick={() => onPick(suggestion)}
-                className="group flex h-full min-h-14 w-full items-center justify-between gap-3 rounded-md border border-line bg-surface px-4 py-3 text-left text-sm font-medium shadow-xs transition-[border-color,box-shadow,transform] hover:-translate-y-0.5 hover:border-primary-400 hover:shadow-md"
+                className="group flex h-full min-h-14 w-full items-center justify-between gap-3 rounded-md border border-line bg-surface px-4 py-3 text-left text-sm font-medium shadow-xs transition-[border-color,box-shadow,transform] duration-(--duration-card) ease-out hover:-translate-y-0.5 hover:border-primary-400 hover:shadow-md"
               >
                 {suggestion}
                 <ArrowUpRight aria-hidden className="size-4 shrink-0 text-ink-muted transition-[transform,color] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary-600" />

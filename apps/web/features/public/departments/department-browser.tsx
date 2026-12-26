@@ -21,7 +21,7 @@ const distinct = (values: string[]) => [...new Set(values)].sort(collator.compar
 
 function BrowserCard({ department }: { department: Department }) {
   return (
-    <article className="group relative flex h-full flex-col rounded-lg border border-line bg-surface p-5 shadow-xs transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-1 hover:border-primary-200 hover:shadow-md lg:p-6">
+    <article className="group relative flex h-full flex-col rounded-lg border border-line bg-surface p-5 shadow-xs transition-[border-color,box-shadow,transform] duration-(--duration-card) ease-out hover:-translate-y-1 hover:border-primary-200 hover:shadow-md lg:p-6">
       <div className="flex items-center gap-4">
         <DeptIcon id={department.id} size="lg" className="transition-transform duration-200 group-hover:scale-105" />
         <div className="min-w-0">

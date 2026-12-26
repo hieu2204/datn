@@ -10,7 +10,7 @@ export function ArticleImage({ article, sizes, className, priority = false }: { 
   return (
     <span className={cn("relative flex items-center justify-center overflow-hidden bg-hero", className)}>
       {article.image_url ? (
-        <Image src={article.image_url} alt="" fill preload={priority} sizes={sizes} className="object-cover transition-transform duration-500 group-hover:scale-105 dark:brightness-90" />
+        <Image src={article.image_url} alt="" fill preload={priority} sizes={sizes} className="object-cover transition-transform duration-(--duration-card) ease-out group-hover:scale-105 dark:brightness-90" />
       ) : article.department ? (
         <DeptIcon id={article.department.id} size="lg" className="shadow-sm" />
       ) : (
@@ -36,7 +36,7 @@ export function ArticleMeta({ article, className }: { article: Pick<Article, "de
 
 export function ArticleCard({ article, as: Heading = "h2" }: { article: Article; as?: "h2" | "h3" }) {
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-lg border border-line bg-surface shadow-xs transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-1 hover:border-primary-200 hover:shadow-md">
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-lg border border-line bg-surface shadow-xs transition-[border-color,box-shadow,transform] duration-(--duration-card) ease-out hover:-translate-y-1 hover:border-primary-200 hover:shadow-md">
       <ArticleImage article={article} sizes="(min-width: 1024px) 30vw, (min-width: 640px) 50vw, 100vw" className="aspect-2/1" />
       <div className="flex flex-1 flex-col p-5 lg:p-6">
         <ArticleMeta article={article} />

@@ -86,7 +86,7 @@ function DoctorsCard({ card, context }: { card: Extract<ChatCard, { type: "docto
       {card.items.map((doctor) => {
         const next = doctor.next_slots.slice(0, 3);
         return (
-          <li key={doctor.id} className={cn(shell, "transition-[border-color,box-shadow] hover:border-primary-200 hover:shadow-md")}>
+          <li key={doctor.id} className={cn(shell, "transition-[border-color,box-shadow] duration-(--duration-card) ease-out hover:border-primary-200 hover:shadow-md")}>
             <div className="flex items-center gap-3">
               <DoctorAvatar doctor={doctor} size="md" />
               <div className="min-w-0 flex-1">
@@ -127,7 +127,7 @@ function DepartmentsCard({ card, context }: { card: Extract<ChatCard, { type: "d
             disabled={context.busy || context.locked}
             data-testid={`ai-dept-${department.id}`}
             onClick={() => context.send(`Tìm bác sĩ khoa ${department.name}`, { type: "select_department", department_id: department.id })}
-            className={cn(shell, "group flex w-full items-center gap-3 text-left transition-[border-color,box-shadow,transform] enabled:hover:-translate-y-0.5 enabled:hover:border-primary-400 enabled:hover:shadow-md disabled:cursor-not-allowed disabled:opacity-60")}
+            className={cn(shell, "group flex w-full items-center gap-3 text-left transition-[border-color,box-shadow,transform] duration-(--duration-card) ease-out enabled:hover:-translate-y-0.5 enabled:hover:border-primary-400 enabled:hover:shadow-md disabled:cursor-not-allowed disabled:opacity-60")}
           >
             <DeptIcon id={department.id} />
             <span className="min-w-0 flex-1">

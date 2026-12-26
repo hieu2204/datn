@@ -61,7 +61,7 @@ interface AppointmentCardProps {
 export function AppointmentCard({ appointment, href = `/tai-khoan/lich-hen/${appointment.code}`, actions, as: Heading = "h3" }: AppointmentCardProps) {
   const { doctor, code } = appointment;
   return (
-    <article className="flex flex-col gap-4 rounded-md border border-line bg-surface p-4 shadow-xs transition-[border-color,box-shadow] duration-200 hover:border-primary-200 hover:shadow-md sm:flex-row sm:items-center sm:p-5">
+    <article className="flex flex-col gap-4 rounded-md border border-line bg-surface p-4 shadow-xs transition-[border-color,box-shadow] duration-(--duration-card) ease-out hover:border-primary-200 hover:shadow-md sm:flex-row sm:items-center sm:p-5">
       <div className="flex min-w-0 flex-1 items-start gap-4 sm:items-center sm:gap-5">
         <DateTile value={appointment.starts_at} />
         <div className="min-w-0 flex-1">

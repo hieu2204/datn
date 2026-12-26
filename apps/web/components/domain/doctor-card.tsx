@@ -36,7 +36,7 @@ interface DoctorCardProps {
 export function DoctorCard({ doctor, onSelect, selectLabel = "Đặt lịch", as: Heading = "h3" }: DoctorCardProps) {
   const facts = [`${doctor.years_experience} năm kinh nghiệm`, `Khoa ${doctor.department.name}`];
   return (
-    <article className="flex flex-col gap-5 rounded-md border border-line bg-surface p-5 shadow-xs transition-[border-color,box-shadow] duration-200 hover:border-primary-200 hover:shadow-md md:flex-row md:p-6">
+    <article className="flex flex-col gap-5 rounded-md border border-line bg-surface p-5 shadow-xs transition-[border-color,box-shadow] duration-(--duration-card) ease-out hover:border-primary-200 hover:shadow-md md:flex-row md:p-6">
       <div className="flex min-w-0 flex-1 items-start gap-4 md:gap-5">
         <DoctorAvatar doctor={doctor} />
         <div className="min-w-0 flex-1">
@@ -107,7 +107,7 @@ export function DoctorFeature({ doctor }: { doctor: DoctorCardData }) {
           <Price value={doctor.fee} className="text-2xl" />
           <Link href={doctorPath(doctor.id)} className="group mt-5 inline-flex w-fit items-center gap-1.5 rounded-sm text-sm font-semibold hover:text-primary-700">
             Xem hồ sơ bác sĩ
-            <ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-1" />
+            <ArrowRight aria-hidden className="size-4 transition-transform duration-(--duration-card) ease-out group-hover:translate-x-1" />
           </Link>
         </div>
       </div>
@@ -125,7 +125,7 @@ export function DoctorRow({ doctor, meta, href = doctorPath(doctor.id), classNam
     <Link
       href={href}
       className={cn(
-        "group flex items-center gap-4 rounded-lg border border-line bg-surface p-4 shadow-xs transition-[border-color,box-shadow] hover:border-primary-200 hover:shadow-md",
+        "group flex items-center gap-4 rounded-lg border border-line bg-surface p-4 shadow-xs transition-[border-color,box-shadow] duration-(--duration-card) ease-out hover:border-primary-200 hover:shadow-md",
         className,
       )}
     >
@@ -134,7 +134,7 @@ export function DoctorRow({ doctor, meta, href = doctorPath(doctor.id), classNam
         <span className="block font-semibold text-ink group-hover:text-primary-700">{doctor.display_name}</span>
         <span className="block text-13 text-ink-muted">{meta ?? `${doctor.department.name} · ${formatMoney(doctor.fee)}`}</span>
       </span>
-      <ChevronRight aria-hidden className="size-5 shrink-0 text-ink-muted transition-transform group-hover:translate-x-0.5" />
+      <ChevronRight aria-hidden className="size-5 shrink-0 text-ink-muted transition-transform duration-(--duration-card) ease-out group-hover:translate-x-0.5" />
     </Link>
   );
 }

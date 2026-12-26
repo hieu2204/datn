@@ -8,6 +8,11 @@
   lớp ngoài danh sách này (màu có sẵn của Tailwind) không sinh ra CSS.
   "inline reference": lớp tiện ích trỏ thẳng tới biến trong tokens.css, không khai lại biến.
 */
+/* Thời gian chuyển động khi rê chuột vào thẻ; đổi một chỗ là cả trang đổi theo. */
+:root {
+  --duration-card: 500ms;
+}
+
 @theme inline reference {
   --color-*: initial;
   --color-transparent: transparent;

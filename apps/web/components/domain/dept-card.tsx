@@ -10,13 +10,13 @@ export function DeptCard({ department, href = `/chuyen-khoa/${department.id}`, c
     <Link
       href={href}
       className={cn(
-        "group flex h-full flex-col rounded-lg border border-line bg-surface p-5 shadow-xs transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-primary-200 hover:shadow-md",
+        "group flex h-full flex-col rounded-lg border border-line bg-surface p-5 shadow-xs transition-[border-color,box-shadow,transform] duration-(--duration-card) ease-out hover:-translate-y-0.5 hover:border-primary-200 hover:shadow-md",
         className,
       )}
     >
       <span className="flex items-start justify-between">
         <DeptIcon id={department.id} size="lg" />
-        <ArrowRight aria-hidden className="size-5 text-ink-muted transition-[transform,color] group-hover:translate-x-1 group-hover:text-primary-600" />
+        <ArrowRight aria-hidden className="size-5 text-ink-muted transition-[transform,color] duration-(--duration-card) ease-out group-hover:translate-x-1 group-hover:text-primary-600" />
       </span>
       <span className="mt-4 text-lg font-semibold text-ink group-hover:text-primary-700">{department.name}</span>
       <span className="mt-1 line-clamp-2 text-sm text-ink-muted">{department.description}</span>

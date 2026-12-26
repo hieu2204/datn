@@ -104,7 +104,7 @@ export function Queue() {
 
 function RoomCard({ item: { doctor, current, waiting, remaining_confirmed: remaining }, priority }: { item: QueueItem; priority: boolean }) {
   return (
-    <article className="overflow-hidden rounded-lg border border-line bg-surface shadow-xs transition-shadow duration-200 hover:shadow-md">
+    <article className="overflow-hidden rounded-lg border border-line bg-surface shadow-xs transition-shadow duration-(--duration-card) ease-out hover:shadow-md">
       <header className="flex items-stretch gap-4 bg-subtle">
         <DoctorPhoto name={doctor.display_name} src={doctor.photo_url} sizes="6rem" priority={priority} className="w-24 rounded-br-2xl [&>span]:text-2xl" />
         <div className="min-w-0 flex-1 py-4 pr-4">

@@ -105,7 +105,7 @@ export function Overview() {
         <ul className="grid grid-cols-2 gap-3 xl:grid-cols-4">
           {actions.map(({ href, icon: Icon, label }) => (
             <li key={href}>
-              <Link href={href} className="group flex h-full items-center gap-3 rounded-16 border border-line bg-surface p-4 text-sm font-semibold shadow-xs transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-primary-200 hover:shadow-md max-sm:flex-col max-sm:items-start">
+              <Link href={href} className="group flex h-full items-center gap-3 rounded-16 border border-line bg-surface p-4 text-sm font-semibold shadow-xs transition-[border-color,box-shadow,transform] duration-(--duration-card) ease-out hover:-translate-y-0.5 hover:border-primary-200 hover:shadow-md max-sm:flex-col max-sm:items-start">
                 <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-md bg-primary-50 text-primary-600 transition-colors group-hover:bg-primary-600 group-hover:text-on-primary">
                   <Icon className="size-5" />
                 </span>

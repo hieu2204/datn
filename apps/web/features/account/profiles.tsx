@@ -36,7 +36,7 @@ function ProfileCard({ patient, onEdit }: { patient: Patient; onEdit: () => void
   }
 
   return (
-    <article className="flex h-full flex-col rounded-lg border border-line bg-surface p-5 shadow-xs transition-[border-color,box-shadow] duration-200 hover:border-primary-200 hover:shadow-md lg:p-6">
+    <article className="flex h-full flex-col rounded-lg border border-line bg-surface p-5 shadow-xs transition-[border-color,box-shadow] duration-(--duration-card) ease-out hover:border-primary-200 hover:shadow-md lg:p-6">
       <div className="flex items-center gap-4">
         <Avatar name={patient.full_name} size="md" tone="primary" className="size-14 text-lg" />
         <div className="min-w-0 flex-1">

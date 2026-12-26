@@ -155,7 +155,7 @@ function DoctorDay({ item: { doctor, day, booked_count: booked }, open, onToggle
   const panelId = `lich-${doctor.id}`;
   const sessions = (["morning", "afternoon"] as const).map((session) => ({ session, slots: day.slots.filter((slot) => slot.session === session) }));
   return (
-    <article className={cn("rounded-16 border bg-surface shadow-xs transition-[border-color,box-shadow] duration-200 hover:shadow-md", open ? "border-primary-400" : "border-line")}>
+    <article className={cn("rounded-16 border bg-surface shadow-xs transition-[border-color,box-shadow] duration-(--duration-card) ease-out hover:shadow-md", open ? "border-primary-400" : "border-line")}>
       <button type="button" aria-expanded={open} aria-controls={panelId} onClick={onToggle} className="grid w-full items-center gap-x-5 gap-y-3 rounded-16 p-4 text-left md:grid-cols-[15rem_minmax(0,1fr)_auto]">
         <span className="flex min-w-0 items-center gap-3">
           <DoctorAvatar doctor={doctor} size="md" />

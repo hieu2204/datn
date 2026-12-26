@@ -100,7 +100,7 @@ function ReviewCard({ review }: { review: AdminReview }) {
   });
   const working = (status: "approved" | "hidden") => mutation.isPending && mutation.variables === status;
   return (
-    <article className="grid grid-cols-1 gap-x-8 gap-y-5 rounded-lg border border-line bg-surface p-5 shadow-xs transition-shadow duration-200 hover:shadow-md lg:grid-cols-[minmax(0,1fr)_15rem] lg:p-6">
+    <article className="grid grid-cols-1 gap-x-8 gap-y-5 rounded-lg border border-line bg-surface p-5 shadow-xs transition-shadow duration-(--duration-card) ease-out hover:shadow-md lg:grid-cols-[minmax(0,1fr)_15rem] lg:p-6">
       <div className="flex min-w-0 flex-col">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
           <Stars value={review.rating} size="md" />

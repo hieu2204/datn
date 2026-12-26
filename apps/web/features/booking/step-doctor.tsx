@@ -41,11 +41,11 @@ function DepartmentOption({ department, selected, onSelect }: { department: Depa
       data-testid={`dept-${department.id}`}
       onClick={onSelect}
       className={cn(
-        "group flex min-h-14 items-center gap-2.5 rounded-md border px-3 py-2 text-left text-sm font-medium transition-[border-color,background-color,box-shadow,transform] duration-200",
+        "group flex min-h-14 items-center gap-2.5 rounded-md border px-3 py-2 text-left text-sm font-medium transition-[border-color,background-color,box-shadow,transform] duration-(--duration-card) ease-out",
         selected ? "border-primary-600 bg-primary-50 text-primary-700 shadow-sm ring-1 ring-primary-600" : "border-line bg-surface hover:-translate-y-0.5 hover:border-primary-400 hover:shadow-md",
       )}
     >
-      <DeptIcon id={department.id} size="sm" className="transition-transform duration-200 group-hover:scale-105" />
+      <DeptIcon id={department.id} size="sm" className="transition-transform duration-(--duration-card) ease-out group-hover:scale-105" />
       <span className="min-w-0 leading-5">{department.short_name}</span>
     </button>
   );
@@ -58,7 +58,7 @@ interface ChoiceProps {
 }
 
 const choiceClasses =
-  "group relative flex cursor-pointer items-center gap-3 rounded-md border border-line bg-surface p-3.5 transition-[border-color,background-color,box-shadow] duration-200 hover:border-primary-400 hover:shadow-md has-checked:border-primary-600 has-checked:bg-primary-50 has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring sm:gap-4 sm:p-4";
+  "group relative flex cursor-pointer items-center gap-3 rounded-md border border-line bg-surface p-3.5 transition-[border-color,background-color,box-shadow] duration-(--duration-card) ease-out hover:border-primary-400 hover:shadow-md has-checked:border-primary-600 has-checked:bg-primary-50 has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring sm:gap-4 sm:p-4";
 
 /** Nút radio thật, nhìn thấy được bằng vòng tròn vẽ bên cạnh. */
 export function RadioDot({ name, checked, onSelect, testId }: ChoiceProps & { name: string }) {

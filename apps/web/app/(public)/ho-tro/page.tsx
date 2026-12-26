@@ -35,7 +35,7 @@ export default async function SupportPage() {
               { icon: Mail, tile: "bg-teal-50 text-teal-700", title: "Email hỗ trợ", value: hospital.email, href: `mailto:${hospital.email}`, hint: "Gồm cả yêu cầu xóa dữ liệu" },
             ].map(({ icon: Icon, tile, title, value, href, hint }) => (
               <li key={title}>
-                <a href={href} className="group flex h-full items-center gap-4 rounded-lg border border-line bg-surface p-5 shadow-xs transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-primary-200 hover:shadow-md">
+                <a href={href} className="group flex h-full items-center gap-4 rounded-lg border border-line bg-surface p-5 shadow-xs transition-[border-color,box-shadow,transform] duration-(--duration-card) ease-out hover:-translate-y-0.5 hover:border-primary-200 hover:shadow-md">
                   <span aria-hidden className={`flex size-13 shrink-0 items-center justify-center rounded-16 ${tile}`}>
                     <Icon className="size-6" />
                   </span>

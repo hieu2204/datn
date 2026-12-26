@@ -15,7 +15,7 @@ const cardVariants = cva("border", {
       inverse: "border-transparent bg-primary-900 text-on-dark",
     },
     interactive: {
-      true: "transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-primary-200 hover:shadow-md",
+      true: "transition-[border-color,box-shadow,transform] duration-(--duration-card) ease-out hover:-translate-y-0.5 hover:border-primary-200 hover:shadow-md",
       false: "",
     },
   },
