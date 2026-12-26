@@ -2,7 +2,7 @@
 
 import { ArrowLeft, Building2, Calendar, Clock, FileText, MapPin, Shield, Stethoscope, User, Wallet, type LucideIcon } from "lucide-react";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import type { Hold, Patient } from "@/lib/api/types";
 import { formatDate, formatDateLong, formatMoney, formatTime } from "@/lib/format";
 import { relationLabels } from "@/lib/labels";
@@ -44,20 +44,22 @@ interface StepReviewProps {
   reason: string;
   useBhyt: boolean;
   remindEmail: boolean;
-  policyAccepted: boolean;
-  policyError: boolean;
   error: unknown;
   submitting: boolean;
   onRemindEmail: (value: boolean) => void;
-  onPolicy: (value: boolean) => void;
   onEditTime: () => void;
   onEditPatient: () => void;
   onConfirm: () => void;
 }
 
 export function StepReview(props: StepReviewProps) {
-  const { hold, patient, reason, useBhyt, submitting } = props;
+  const { hold, patient, reason, useBhyt, submitting, error } = props;
   const { doctor } = hold;
+  const errorBox = useRef<HTMLDivElement>(null);
+  // Trên điện thoại nút ghim ở đáy: không cuộn tới thì bấm xong không thấy gì xảy ra.
+  useEffect(() => {
+    if (error) errorBox.current?.scrollIntoView({ block: "center" });
+  }, [error]);
   return (
     <StepCard>
       <h2 className="mb-4 text-lg font-semibold lg:text-xl">Kiểm tra lại thông tin</h2>
@@ -103,41 +105,30 @@ export function StepReview(props: StepReviewProps) {
             { icon: Wallet, label: "Thanh toán", value: "Tại quầy khi đến khám" },
           ]}
         />
-        <div className="flex flex-col lg:gap-2">
-          <Checkbox label="Nhận email nhắc lịch trước 24 giờ và 2 giờ" checked={props.remindEmail} onCheckedChange={props.onRemindEmail} />
-          <Checkbox
-            label={
-              <>
-                Tôi đã đọc{" "}
-                <Link href="/dieu-khoan" target="_blank" className="font-medium text-primary-700 underline-offset-4 hover:underline">
-                  chính sách đổi, hủy lịch
-                </Link>
-              </>
-            }
-            checked={props.policyAccepted}
-            onCheckedChange={props.onPolicy}
-            aria-invalid={props.policyError || undefined}
-            data-testid="accept-policy"
-          />
-          {props.policyError && (
-            <p role="alert" className="text-13 text-danger">
-              Hãy đánh dấu ô này để xác nhận đặt lịch.
-            </p>
-          )}
-        </div>
-        {Boolean(props.error) && <BookingError error={props.error} onChangeTime={props.onEditTime} onChangePatient={props.onEditPatient} />}
+        <Checkbox label="Nhận email nhắc lịch trước 24 giờ và 2 giờ" checked={props.remindEmail} onCheckedChange={props.onRemindEmail} />
+        {Boolean(error) && (
+          <div ref={errorBox}>
+            <BookingError error={error} onChangeTime={props.onEditTime} onChangePatient={props.onEditPatient} />
+          </div>
+        )}
       </fieldset>
-      <ActionBar
-        back={
+      <ActionBar className="flex-col items-stretch gap-2 lg:gap-3">
+        <p className="text-sm text-ink-muted lg:text-right" data-testid="policy-note">
+          Bấm Xác nhận là bạn đồng ý với{" "}
+          <Link href="/dieu-khoan#dat-doi-huy" target="_blank" className="font-medium text-primary-700 underline underline-offset-4">
+            chính sách đổi, hủy lịch
+          </Link>
+          .
+        </p>
+        <div className="flex items-center gap-3 lg:justify-between">
           <Button variant="ghost" size="lg" disabled={submitting} onClick={props.onEditPatient} className="max-lg:px-3">
             <ArrowLeft aria-hidden />
             <span className="max-lg:sr-only">Quay lại</span>
           </Button>
-        }
-      >
-        <Button size="lg" loading={submitting} onClick={props.onConfirm} data-testid="confirm-booking" className="flex-1 lg:flex-none">
-          {submitting ? "Đang đặt lịch" : "Xác nhận đặt lịch"}
-        </Button>
+          <Button size="lg" loading={submitting} onClick={props.onConfirm} data-testid="confirm-booking" className="flex-1 lg:flex-none">
+            {submitting ? "Đang đặt lịch" : "Xác nhận đặt lịch"}
+          </Button>
+        </div>
       </ActionBar>
     </StepCard>
   );

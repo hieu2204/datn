@@ -20,6 +20,7 @@ import { appointmentStatusLabels } from "@/lib/labels";
 import { CancelVisit } from "./cancel-visit";
 import { QuickActions } from "./actions";
 import { ChannelLabel, DoctorCell, LiveStatus, PatientCell } from "./cells";
+import { RescheduleVisit } from "./reschedule-visit";
 import { useAppointmentSearch, useDayAppointments, useToday } from "./queries";
 
 type DayStats = ApiResponse<"get", "/staff/appointments">["stats"];
@@ -194,7 +195,7 @@ function Stats({ stats, failed }: { stats: DayStats | undefined; failed: boolean
   const arrived = stats.checked_in + stats.in_progress + stats.completed;
   return (
     <div className={grid}>
-      <StatCard emphasis label="Tổng lịch hôm nay" value={total} hint={`${channel.web} web · ${channel.ai_chat} trợ lý AI · ${channel.counter} tại quầy`} />
+      <StatCard emphasis label="Tổng lịch hôm nay" value={total} hint={`Không tính lịch đã hủy · ${channel.web} web · ${channel.ai_chat} trợ lý AI · ${channel.counter} tại quầy`} />
       <StatCard label="Đã đến" value={arrived} hint={`${stats.checked_in} đang đợi vào khám`} progress={{ value: arrived, max: total, tone: "teal" }} />
       <StatCard label="Chưa đến" value={stats.confirmed} hint="Chưa check-in" progress={{ value: stats.confirmed, max: total }} />
       <StatCard label="Vắng mặt" value={stats.no_show} hint="Quá hạn check-in" progress={{ value: stats.no_show, max: total, tone: "accent" }} />
@@ -248,6 +249,7 @@ export function AppointmentTable({ rows, loading, caption, empty, showDate = fal
     { key: "actions", header: "Thao tác", nowrap: true, cell: (row) => (row.allowed_actions.length > 0 ? (
           <span className="flex flex-wrap items-center gap-2">
             <QuickActions appointment={row} />
+            <RescheduleVisit appointment={row} />
             <CancelVisit appointment={row} />
           </span>
         ) : (
@@ -286,6 +288,7 @@ export function AppointmentTable({ rows, loading, caption, empty, showDate = fal
           {row.allowed_actions.length > 0 && (
             <div className="mt-3 flex flex-col gap-2 *:w-full">
               <QuickActions appointment={row} size="md" fullWidth />
+              <RescheduleVisit appointment={row} size="md" variant="secondary" />
               <CancelVisit appointment={row} size="md" />
             </div>
           )}

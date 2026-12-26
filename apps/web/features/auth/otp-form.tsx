@@ -118,9 +118,9 @@ function CodeForm({ request, next }: { request: OtpRequest; next: string | null 
         )}
       </p>
       <Alert tone="neutral">
-        Bản demo không gửi email thật.{" "}
+        Đang dùng bản demo mà chưa thấy thư?{" "}
         <a href="/hop-thu-demo" target="_blank" rel="noopener" className="font-semibold text-primary-700 underline-offset-4 hover:underline">
-          Mở hộp thư giả để lấy mã
+          Mở hộp thư demo để lấy mã
           <ExternalLink aria-label="(mở tab mới)" className="ml-1 inline size-3.5" />
         </a>
       </Alert>

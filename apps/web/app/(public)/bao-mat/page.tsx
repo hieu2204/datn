@@ -12,7 +12,7 @@ export default function PrivacyPage() {
       title="Chính sách bảo mật"
       description="Hệ thống lưu gì, ai xem được, gửi cho ai và bạn yêu cầu xóa ra sao."
       icon={ShieldCheck}
-      updated="25/12/2026"
+      updated="26/12/2026"
       sections={[
         {
           id: "du-lieu",
@@ -33,6 +33,12 @@ export default function PrivacyPage() {
                   <strong>Lịch hẹn:</strong> bác sĩ, giờ khám, lý do khám, ghi chú của bác sĩ và đánh giá của bạn.
                 </li>
                 <li>
+                  <strong>Lịch sử đồng ý:</strong> mỗi lần bạn đồng ý hoặc rút lại, hệ thống lưu việc gì, lúc nào và phiên bản nội dung.
+                </li>
+                <li>
+                  <strong>Thư đã tạo:</strong> địa chỉ nhận và nội dung thư xác nhận, nhắc lịch, mã xác thực.
+                </li>
+                <li>
                   <strong>Trò chuyện với trợ lý:</strong> nội dung sau khi đã che số điện thoại, số căn cước, mã thẻ BHYT và email.
                 </li>
               </ul>
@@ -42,8 +48,15 @@ export default function PrivacyPage() {
         },
         {
           id: "muc-dich",
-          title: "Mục đích sử dụng",
-          content: <p>Dữ liệu chỉ dùng để đặt và quản lý lịch khám, nhắc lịch, tiếp đón tại quầy và trả lời câu hỏi của bạn. Không dùng để quảng cáo, không bán cho bên khác.</p>,
+          title: "Mục đích và sự đồng ý",
+          content: (
+            <>
+              <p>Dữ liệu chỉ dùng để đặt và quản lý lịch khám, nhắc lịch, tiếp đón tại quầy và trả lời câu hỏi của bạn. Không dùng để quảng cáo, không bán cho bên khác.</p>
+              <p>
+                Lý do khám, thẻ BHYT và ghi chú của bác sĩ là <strong>dữ liệu cá nhân nhạy cảm</strong>. Vì vậy khi đăng ký, bạn đồng ý riêng cho việc này, tách khỏi Điều khoản sử dụng. Gửi nội dung trò chuyện cho Claude là lời đồng ý thứ ba, không bắt buộc.
+              </p>
+            </>
+          ),
         },
         {
           id: "ai-xem",
@@ -51,9 +64,12 @@ export default function PrivacyPage() {
           content: (
             <ul>
               <li>Bạn xem được dữ liệu trong tài khoản của mình.</li>
-              <li>Lễ tân xem thông tin để tiếp đón, số điện thoại và thẻ BHYT được che một phần, và không thấy lý do khám.</li>
+              <li>Lễ tân xem thông tin để tiếp đón, số điện thoại và thẻ BHYT được che một phần, và không thấy lý do khám. Khi cần gọi cho bạn, lễ tân phải bấm riêng để xem đủ số, và lần bấm đó được ghi lại.</li>
               <li>Bác sĩ xem lý do khám và ghi chú của lịch do mình khám.</li>
-              <li>Quản trị viên xem được nhật ký trò chuyện đã che thông tin cá nhân. Mỗi lần nhân viên mở hồ sơ hoặc nhật ký đều được ghi lại.</li>
+              <li>Quản trị viên xem được nhật ký trò chuyện đã che thông tin cá nhân.</li>
+              <li>
+                <strong>Nhật ký thao tác:</strong> hệ thống ghi lại khi nhân viên mở lịch hẹn hoặc hồ sơ, đặt, đổi, hủy lịch hộ và check-in. Việc xem danh sách, tìm lịch được ghi gộp, mỗi người một dòng trong 10 phút.
+              </li>
             </ul>
           ),
         },
@@ -83,9 +99,9 @@ export default function PrivacyPage() {
           title: "Email",
           content: (
             <p>
-              Bản demo dùng <strong>hộp thư giả</strong>, không gửi email thật ra ngoài. Mã xác thực và thư xác nhận nằm ở trang{" "}
+              Hệ thống gửi mã xác thực, thư xác nhận, nhắc lịch và báo thay đổi lịch tới email của bạn. Riêng <strong>bản demo</strong> giữ mọi thư ở trang{" "}
               <Link href="/hop-thu-demo" className={legalLink}>
-                Hộp thư giả
+                Hộp thư demo
               </Link>
               , ai mở được bản demo đều xem được. Đây là thêm một lý do để không dùng thông tin thật.
             </p>
@@ -96,8 +112,9 @@ export default function PrivacyPage() {
           title: "Thời hạn lưu",
           content: (
             <ul>
-              <li>Cuộc trò chuyện với trợ lý: mặc định 90 ngày, sau đó tự xóa.</li>
+              <li>Cuộc trò chuyện với trợ lý: mặc định 90 ngày kể từ lần nhắn cuối, sau đó tự xóa.</li>
               <li>Phiên đăng nhập: 12 giờ, hoặc 30 ngày nếu bạn chọn Ghi nhớ đăng nhập.</li>
+              <li>Lịch sử đồng ý, thư đã tạo và nhật ký thao tác của nhân viên: hệ thống chưa tự xóa.</li>
               <li>Tài khoản, hồ sơ và lịch hẹn: tới khi bạn yêu cầu xóa hoặc bản demo được đặt lại.</li>
             </ul>
           ),
@@ -120,7 +137,10 @@ export default function PrivacyPage() {
                 .
               </p>
               <p>
-                <strong>Xóa dữ liệu:</strong> gửi yêu cầu tới <MailLink address={SUPPORT_EMAIL} /> từ email đã đăng ký. Hệ thống chưa có nút tự xóa tài khoản.
+                <strong>Rút lại đồng ý với Claude:</strong> tắt ngay ở Cài đặt tài khoản.
+              </p>
+              <p>
+                <strong>Rút lại đồng ý xử lý dữ liệu sức khỏe, hoặc xóa dữ liệu:</strong> gửi yêu cầu tới <MailLink address={SUPPORT_EMAIL} /> từ email đã đăng ký. Hệ thống chưa có nút tự làm việc này. Rút lại đồng ý dữ liệu sức khỏe thì bạn không đặt lịch trực tuyến được nữa.
               </p>
             </>
           ),

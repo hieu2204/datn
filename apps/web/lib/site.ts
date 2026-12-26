@@ -3,7 +3,9 @@
 export const SITE_NAME = "Bệnh viện An Tâm";
 export const HOTLINE = "1900 0000";
 export const HOTLINE_HOURS = "7:00 – 17:00";
-export const EMERGENCY_NUMBER = "115";
+/** Cấp cứu y tế đang chuyển dần từ 115 sang đầu số 113 nên nêu cả hai. Nguồn: docs/nguon-luat-cap-cuu.md. */
+export const EMERGENCY_CALLS = ["115", "113"] as const;
+export const EMERGENCY_TEXT = EMERGENCY_CALLS.join(" hoặc ");
 export const SUPPORT_EMAIL = "hotro@antam.example";
 export const ADDRESS = "Số 1 Đường Minh Họa, Quận Mẫu, TP. Đồ Án";
 
@@ -39,7 +41,7 @@ export const footerNav: readonly { title: string; links: readonly NavLink[] }[] 
     links: [
       { label: "Câu hỏi thường gặp", href: "/ho-tro" },
       { label: "Chính sách đổi, hủy lịch", href: "/dieu-khoan" },
-      { label: "Hộp thư giả (demo)", href: "/hop-thu-demo" },
+      { label: "Hộp thư demo", href: "/hop-thu-demo" },
     ],
   },
 ];

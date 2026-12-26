@@ -99,7 +99,7 @@ export function Mailbox() {
   if (isLoadingError) {
     // Ngoài APP_ENV=dev, API không có đường dẫn này.
     return isApiError(error) && error.status === 404 ? (
-      <EmptyState icon={Inbox} className="rounded-lg border border-line bg-surface py-20" title="Hộp thư giả chỉ có ở bản demo" description="Môi trường này không bật hộp thư giả." />
+      <EmptyState icon={Inbox} className="rounded-lg border border-line bg-surface py-20" title="Hộp thư demo không bật ở đây" description="Hệ thống gửi thư tới email của bạn. Hãy mở hộp thư đó, xem cả mục Thư rác." />
     ) : (
       <ErrorState error={error} retrying={isFetching} onRetry={() => void refetch()} className="rounded-lg border border-line bg-surface py-20" />
     );

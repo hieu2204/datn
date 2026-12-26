@@ -17,6 +17,7 @@ import { ErrorState } from "@/components/ui/states";
 import { LoginForm } from "@/features/booking/login-dialog";
 import { StaffNotice } from "@/features/booking/patient-gate";
 import { useMe } from "@/lib/session";
+import { EMERGENCY_TEXT } from "@/lib/site";
 import { Composer, MESSAGE_MAX } from "./composer";
 import { CHAT_STATUS_KEY, ConsentDialog } from "./consent-dialog";
 import { History } from "./history";
@@ -89,7 +90,7 @@ function Welcome({ name, suggestions, disabled, onPick }: { name: string | null;
       )}
       <p className="flex items-start gap-2 text-13 text-ink-muted">
         <ShieldAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-danger" />
-        Đau ngực dữ dội, khó thở, yếu liệt nửa người, chảy máu nhiều: gọi 115 ngay, đừng chờ trợ lý trả lời.
+        Đau ngực dữ dội, khó thở, yếu liệt nửa người, chảy máu nhiều: gọi {EMERGENCY_TEXT} ngay, đừng chờ trợ lý trả lời.
       </p>
     </div>
   );

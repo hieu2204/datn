@@ -8,6 +8,7 @@ import { bookingPath } from "@/components/domain/doctor-card";
 import { Button } from "@/components/ui/button";
 import { useHospital } from "@/features/booking/queries";
 import { CancelAppointment } from "./cancel-dialog";
+import { QrButton } from "./qr-button";
 
 export const appointmentPath = (code: string) => `/tai-khoan/lich-hen/${code}`;
 
@@ -15,10 +16,13 @@ export const appointmentPath = (code: string) => `/tai-khoan/lich-hen/${code}`;
 export function AppointmentActions({ appointment, detailed = false }: { appointment: Appointment; detailed?: boolean }) {
   const { code, status, doctor, can_cancel: canCancel, can_reschedule: canReschedule, can_review: canReview } = appointment;
   const isOver = status === "completed" || status === "cancelled" || status === "no_show";
+  // Lịch cần xử lý có nút riêng trong AffectedNotice.
+  if (appointment.needs_action_reason) return null;
   return (
     <>
+      {!detailed && <QrButton appointment={appointment} />}
       {canReschedule && (
-        <Button asChild variant="secondary">
+        <Button asChild variant="secondary" className="max-sm:px-2">
           <Link href={`${appointmentPath(code)}/doi-lich`}>Đổi lịch</Link>
         </Button>
       )}
@@ -37,8 +41,9 @@ export function AppointmentActions({ appointment, detailed = false }: { appointm
   );
 }
 
-export function hasActions({ status, can_cancel: canCancel, can_reschedule: canReschedule }: Appointment): boolean {
-  return canCancel || canReschedule || ["completed", "cancelled", "no_show"].includes(status);
+export function hasActions({ status, qr_token: qrToken, needs_action_reason: reason, can_cancel: canCancel, can_reschedule: canReschedule }: Appointment, detailed = false): boolean {
+  if (reason) return false;
+  return (!detailed && qrToken !== null) || canCancel || canReschedule || ["completed", "cancelled", "no_show"].includes(status);
 }
 
 /** Vì sao không đổi hoặc hủy được, theo mã lỗi API đính kèm; null khi không có gì chặn. */

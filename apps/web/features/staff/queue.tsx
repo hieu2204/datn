@@ -15,6 +15,7 @@ import type { StaffAppointment } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
 import { formatTime } from "@/lib/format";
 import { QuickActions } from "./actions";
+import { CancelVisit } from "./cancel-visit";
 import { formatMinutes, personFacts, useMinutesSince } from "./cells";
 import { useQueue, type QueueItem } from "./queries";
 
@@ -186,8 +187,9 @@ function WaitingRow({ appointment, position }: { appointment: StaffAppointment; 
           </p>
         )}
       </div>
-      <div className="max-sm:w-full max-sm:pl-11 empty:hidden">
+      <div className="flex flex-wrap gap-2 max-sm:w-full max-sm:pl-11 empty:hidden">
         <QuickActions appointment={appointment} />
+        <CancelVisit appointment={appointment} />
       </div>
     </li>
   );

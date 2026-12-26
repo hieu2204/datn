@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowLeft, ArrowRight, Plus, UserRound } from "lucide-react";
-import { useState } from "react";
+import { useId, useState } from "react";
 import type { Hold, Me, Patient } from "@/lib/api/types";
 import { formatDate } from "@/lib/format";
 import { genderLabels, relationLabels } from "@/lib/labels";
@@ -59,6 +59,8 @@ export function StepPatient({ me, hold, patientId, reason, useBhyt, onPatient, o
   const patients = usePatients();
   const doctor = useDoctor(hold.doctor.id);
   const [editing, setEditing] = useState<Patient | "new" | null>(null);
+  const [saving, setSaving] = useState(false);
+  const formId = useId();
 
   if (patients.isPending) {
     return (
@@ -75,13 +77,14 @@ export function StepPatient({ me, hold, patientId, reason, useBhyt, onPatient, o
   const selected = items.find(({ id }) => id === patientId);
   // Chưa biết bác sĩ có nhận BHYT hay không thì vẫn cho chọn, máy chủ quyết khi xác nhận.
   const acceptsBhyt = doctor.data?.accepts_bhyt ?? true;
+  const isNew = items.length === 0;
 
   return (
     <StepCard>
       <h2 id="patient-heading" className="text-lg font-semibold lg:text-xl">
         Ai sẽ đi khám?
       </h2>
-      {items.length === 0 ? (
+      {isNew ? (
         <div className="mt-4 rounded-md border border-line bg-surface p-4 sm:p-5 lg:bg-subtle">
           <div className="mb-5 flex items-center gap-3">
             <span aria-hidden className="flex size-11 shrink-0 items-center justify-center rounded-md bg-primary-50 text-primary-600">
@@ -89,7 +92,16 @@ export function StepPatient({ me, hold, patientId, reason, useBhyt, onPatient, o
             </span>
             <p className="text-sm text-ink-muted">Bạn chưa có hồ sơ người khám. Điền một lần, lần sau chỉ cần chọn.</p>
           </div>
-          <PatientForm hasSelf={false} defaultName={me?.full_name} onSaved={(patient) => onPatient(patient.id)} />
+          <PatientForm
+            formId={formId}
+            hasSelf={false}
+            defaultName={me?.full_name}
+            onBusyChange={setSaving}
+            onSaved={(patient) => {
+              onPatient(patient.id);
+              onNext();
+            }}
+          />
         </div>
       ) : (
         <>
@@ -107,41 +119,43 @@ export function StepPatient({ me, hold, patientId, reason, useBhyt, onPatient, o
             <Plus aria-hidden className="size-4 shrink-0" />
             {left > 0 ? `Thêm người đi khám mới (còn ${left}/${limit} hồ sơ)` : `Đã đủ ${limit} hồ sơ, là mức tối đa`}
           </button>
-
-          <h2 className="mt-7 text-lg font-semibold">Lý do khám</h2>
-          <Field
-            className="mt-2"
-            label="Mô tả triệu chứng (không bắt buộc, giúp bác sĩ chuẩn bị trước)"
-            hint={
-              <span className="flex justify-between gap-3">
-                <span>Chỉ bác sĩ khám cho bạn đọc được.</span>
-                <span className="tabular-nums">
-                  {reason.length}/{REASON_MAX}
-                </span>
-              </span>
-            }
-          >
-            <Textarea rows={3} maxLength={REASON_MAX} value={reason} onChange={(event) => onReason(event.target.value)} placeholder="Ví dụ: đau ngực khi leo cầu thang, khoảng 1 tuần nay" data-testid="booking-reason" />
-          </Field>
-          <div className="mt-3 empty:hidden">
-            <TriageNotice reason={reason} />
-          </div>
-          <Checkbox
-            className="mt-3"
-            label="Khám theo bảo hiểm y tế"
-            description={
-              !acceptsBhyt
-                ? `${hold.doctor.display_name} không nhận khám BHYT.`
-                : useBhyt && selected && !selected.bhyt_masked
-                  ? "Hồ sơ chưa có số thẻ. Nhớ mang thẻ BHYT và căn cước khi đến khám."
-                  : undefined
-            }
-            disabled={!acceptsBhyt}
-            checked={useBhyt && acceptsBhyt}
-            onCheckedChange={onUseBhyt}
-          />
         </>
       )}
+
+      <h2 className="mt-7 text-lg font-semibold">Lý do khám</h2>
+      <Field
+        className="mt-2"
+        label="Mô tả triệu chứng (không bắt buộc, giúp bác sĩ chuẩn bị trước)"
+        hint={
+          <span className="flex justify-between gap-3">
+            <span>Chỉ bác sĩ khám cho bạn đọc được.</span>
+            <span className="tabular-nums">
+              {reason.length}/{REASON_MAX}
+            </span>
+          </span>
+        }
+      >
+        <Textarea rows={3} maxLength={REASON_MAX} value={reason} onChange={(event) => onReason(event.target.value)} placeholder="Ví dụ: đau ngực khi leo cầu thang, khoảng 1 tuần nay" data-testid="booking-reason" />
+      </Field>
+      <div className="mt-3 empty:hidden">
+        <TriageNotice reason={reason} />
+      </div>
+      <Checkbox
+        className="mt-3"
+        label="Khám theo bảo hiểm y tế"
+        description={
+          !acceptsBhyt
+            ? `${hold.doctor.display_name} không nhận khám BHYT.`
+            : useBhyt && selected && !selected.bhyt_masked
+              ? "Hồ sơ chưa có số thẻ. Nhớ mang thẻ BHYT và căn cước khi đến khám."
+              : isNew && !useBhyt
+                ? "Nhập mã thẻ ở trên thì mục này tự được chọn."
+                : undefined
+        }
+        disabled={!acceptsBhyt}
+        checked={useBhyt && acceptsBhyt}
+        onCheckedChange={onUseBhyt}
+      />
 
       <ActionBar
         back={
@@ -151,9 +165,16 @@ export function StepPatient({ me, hold, patientId, reason, useBhyt, onPatient, o
           </Button>
         }
       >
-        <Button size="lg" disabled={!selected} onClick={onNext} className="flex-1 lg:w-56 lg:flex-none" data-testid="to-step-4">
-          Kiểm tra thông tin
-          <ArrowRight aria-hidden />
+        <Button
+          size="lg"
+          loading={saving}
+          disabled={!isNew && !selected}
+          {...(isNew ? { type: "submit" as const, form: formId } : { onClick: onNext })}
+          className="flex-1 lg:w-56 lg:flex-none"
+          data-testid="to-step-4"
+        >
+          {isNew || saving ? "Lưu và tiếp tục" : "Kiểm tra thông tin"}
+          {!saving && <ArrowRight aria-hidden />}
         </Button>
       </ActionBar>
 

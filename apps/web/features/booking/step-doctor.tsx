@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { SearchInput } from "@/components/ui/input";
 import { LoadingRegion, Skeleton } from "@/components/ui/skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/states";
+import { feeRangeText } from "./fee-range";
 import { ActionBar, StepCard } from "./layout";
 import { departmentsQuery, useDepartmentDoctors, useHospital } from "./queries";
 
@@ -126,6 +127,7 @@ function DoctorChoices({ departmentId, doctorId, onSelect }: { departmentId: str
         <span className="min-w-0 flex-1">
           <span className="block font-semibold">Bác sĩ nào cũng được</span>
           <span className="mt-0.5 block text-13 text-ink-muted">Hiện giờ trống của cả {data.items.length} bác sĩ trong khoa, dễ có giờ sớm hơn</span>
+          <span className="mt-0.5 block text-sm font-medium">{feeRangeText(data.items)}</span>
         </span>
       </label>
       {data.items.map((doctor) => (

@@ -1,6 +1,7 @@
 import type { paths } from "./schema";
 import { syncServerClockFrom } from "../server-clock";
 import { errorFromFetch, errorFromResponse } from "./error";
+import { markIdle } from "./idle";
 
 /*
   Client có kiểu suy ra từ openapi.json: sai đường dẫn, thiếu tham số hay sai thân đều là lỗi tsc.
@@ -92,6 +93,7 @@ export function createApiClient(baseUrl: string, extraHeaders?: () => Promise<He
     const headers = new Headers(await extraHeaders?.());
     headers.set("Accept", "application/json");
     if (options.body !== undefined) headers.set("Content-Type", "application/json");
+    markIdle(headers);
 
     const timeout = AbortSignal.timeout(TIMEOUT_MS);
     try {

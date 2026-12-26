@@ -3,11 +3,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { MessageSquareText, Plus, Trash2, TriangleAlert } from "lucide-react";
 import Link from "next/link";
+import { Fragment } from "react";
 import { api } from "@/lib/api/client";
 import { getServerNow } from "@/lib/clock";
 import { cn } from "@/lib/cn";
 import { formatRecent } from "@/lib/format";
-import { EMERGENCY_NUMBER, HOTLINE, telHref } from "@/lib/site";
+import { EMERGENCY_CALLS, HOTLINE, telHref } from "@/lib/site";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { LoadingRegion, Skeleton } from "@/components/ui/skeleton";
@@ -116,9 +117,14 @@ export function History({ currentId, isGuest, onNew, onNavigate }: HistoryProps)
             {HOTLINE}
           </a>
           . Trường hợp khẩn cấp, gọi{" "}
-          <a href={telHref(EMERGENCY_NUMBER)} className="touch-target rounded-sm font-semibold text-danger hover:underline">
-            {EMERGENCY_NUMBER}
-          </a>
+          {EMERGENCY_CALLS.map((number, index) => (
+            <Fragment key={number}>
+              {index > 0 && " hoặc "}
+              <a href={telHref(number)} className="touch-target rounded-sm font-semibold text-danger hover:underline">
+                {number}
+              </a>
+            </Fragment>
+          ))}
           .
         </p>
       </div>

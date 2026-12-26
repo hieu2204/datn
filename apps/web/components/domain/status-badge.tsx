@@ -15,10 +15,12 @@ const reviewTones: Record<ReviewStatus, BadgeTone> = { pending: "warning", appro
 const kbTones: Record<KbStatus, BadgeTone> = { approved: "success", needs_check: "warning", unreviewed: "neutral" };
 const triageTones: Record<TriageLevel, BadgeTone> = { normal: "neutral", yellow: "warning", red: "danger" };
 
-export function StatusBadge({ status, className }: { status: AppointmentStatus; className?: string }) {
+/** `affected`: bệnh viện đổi lịch làm việc sau khi đã đặt, ghi "Đã xác nhận" lúc này sẽ gây hiểu nhầm. */
+export function StatusBadge({ status, affected = false, className }: { status: AppointmentStatus; affected?: boolean; className?: string }) {
+  const waiting = affected && status === "confirmed";
   return (
-    <Badge tone={appointmentTones[status]} className={className}>
-      {appointmentStatusLabels[status]}
+    <Badge tone={waiting ? "warning" : appointmentTones[status]} className={className}>
+      {waiting ? "Cần đổi lịch" : appointmentStatusLabels[status]}
     </Badge>
   );
 }

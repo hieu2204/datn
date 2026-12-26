@@ -96,7 +96,7 @@ export function mergeSlots(schedules: readonly DoctorSlots[]): { days: Day[]; do
     }
   }
   const days = [...byDate.values()].flatMap((group) => {
-    const base = group.find(({ status }) => status === "open") ?? group.find(({ status }) => status === "full") ?? group[0];
+    const base = group.find(({ status }) => status === "open") ?? group.find(({ status }) => status === "full") ?? group.find(({ status }) => status === "past") ?? group[0];
     if (!base) return [];
     const times = [...new Set(group.flatMap(({ slots }) => slots.map(({ starts_at }) => starts_at)))].sort();
     const slots = times.flatMap((time) => best.get(time) ?? []);
@@ -107,6 +107,31 @@ export function mergeSlots(schedules: readonly DoctorSlots[]): { days: Day[]; do
 
 /** Cửa sổ 7 ngày chứa `date`, tính từ hôm nay. */
 export const weekOf = (today: string, date: string) => Math.max(0, Math.floor(diffDays(today, date) / WINDOW_DAYS));
+
+export interface WantedSlot {
+  /** `gone`: đã có người lấy, đã qua, hoặc bác sĩ không còn khám giờ đó. */
+  status: "unknown" | "open" | "gone";
+  doctorId: string | null;
+}
+
+/** Giờ ghi trên đường dẫn còn đặt được không, và của bác sĩ nào. Dùng chung dữ liệu với lưới giờ. */
+export function useWantedSlot(doctorIds: readonly string[], date: string | null, time: string | null): WantedSlot {
+  const ids = date && time ? doctorIds : [];
+  const firstWeek = useDoctorSlots(ids, null);
+  const today = firstWeek.data[0]?.days[0]?.date;
+  const week = today && date ? weekOf(today, date) : 0;
+  const from = today && week > 0 ? addDays(today, week * WINDOW_DAYS) : null;
+  const laterWeek = useDoctorSlots(from ? ids : [], from);
+  const view = from ? laterWeek : firstWeek;
+  if (!date || !time || ids.length === 0) return { status: "unknown", doctorId: null };
+
+  const { days, doctorOf } = mergeSlots(view.data);
+  const startsAt = vnIso(date, time);
+  const slot = days.find((day) => day.date === date)?.slots.find(({ starts_at: at }) => at === startsAt);
+  if (slot && (slot.held_by_me || slot.status === "available")) return { status: "open", doctorId: doctorOf(startsAt) };
+  // Còn bác sĩ chưa tải xong hoặc tải lỗi thì chưa kết luận được là hết giờ.
+  return { status: view.isPending || view.data.length < ids.length ? "unknown" : "gone", doctorId: null };
+}
 
 /** Giữ chỗ hiện tại của tài khoản. Lúc hết giờ dữ liệu vẫn còn để màn hình mời giữ lại. */
 export function useCurrentHold() {

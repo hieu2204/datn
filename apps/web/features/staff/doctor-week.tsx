@@ -62,7 +62,7 @@ export function DoctorWeek() {
         title="Lịch tuần"
         icon={CalendarRange}
         tone="teal"
-        description={data ? `${formatDayMonth(data.from)} – ${formatDate(data.to)} · ${total} lịch hẹn` : "Đang tải lịch tuần"}
+        description={data ? `${formatDayMonth(data.from)} – ${formatDate(data.to)} · ${total} lịch hẹn, không tính lịch đã hủy` : "Đang tải lịch tuần"}
         actions={
           data && (
             <>

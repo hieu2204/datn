@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, ChevronRight, LockKeyhole, MapPin, Phone, TriangleAlert, Wallet } from "lucide-react";
+import { ArrowRight, ChevronRight, LockKeyhole, MapPin, TriangleAlert, Wallet } from "lucide-react";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import type { ChatAction, ChatCard, Day, EmergencyData } from "@/lib/api/types";
@@ -16,6 +16,7 @@ import { Rating } from "@/components/domain/rating";
 import { SlotChips } from "@/components/domain/slot-grid";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
+import { EmergencyCallButtons } from "@/features/booking/emergency-calls";
 import { LoginDialog } from "@/features/booking/login-dialog";
 import { BookingCard } from "./booking-card";
 
@@ -306,13 +307,8 @@ export function EmergencyBlock({ data }: { data: EmergencyData }) {
         ))}
       </ul>
       <div className="mt-5 flex flex-col gap-2.5 sm:flex-row">
-        <Button variant="danger" size="lg" asChild>
-          <a href={telHref(data.call)}>
-            <Phone aria-hidden />
-            Gọi {data.call}
-          </a>
-        </Button>
-        <Button variant="secondary" size="lg" asChild>
+        <EmergencyCallButtons calls={data.calls} size="lg" />
+        <Button variant="ghost" size="lg" asChild>
           <a href={telHref(data.hotline)}>Hotline {data.hotline}</a>
         </Button>
       </div>

@@ -65,7 +65,10 @@ test("đăng ký, lấy mã OTP trong hộp thư giả, sai mã bị báo, đún
   await page.getByRole("textbox", { name: "Mật khẩu" }).fill(PASSWORD);
   await page.getByRole("button", { name: "Đăng ký" }).click();
   await expect(page.getByText("Bạn cần đồng ý để tạo tài khoản")).toBeVisible();
-  await page.getByRole("checkbox").click();
+  await page.getByTestId("consent-terms").click();
+  await page.getByRole("button", { name: "Đăng ký" }).click();
+  await expect(page.getByText("Bạn cần đồng ý cho xử lý dữ liệu sức khỏe")).toBeVisible();
+  await page.getByTestId("consent-health").click();
   await page.getByRole("button", { name: "Đăng ký" }).click();
   await expect(page).toHaveURL(/xac-thuc-otp/);
   expect(page.url()).not.toContain("antam.example");

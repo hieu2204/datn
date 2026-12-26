@@ -1,15 +1,16 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, MapPin, UsersRound } from "lucide-react";
+import { ArrowLeft, ArrowRight, MapPin, UsersRound, Wallet } from "lucide-react";
 import type { ReactNode } from "react";
 import type { DoctorBrief, Hold, SlotRef } from "@/lib/api/types";
-import { formatDayMonth, formatTime, formatWeekday } from "@/lib/format";
+import { formatDayMonth, formatMoney, formatTime, formatWeekday } from "@/lib/format";
 import { BookingSummary } from "@/components/domain/appointment";
 import { DoctorBanner } from "@/components/domain/doctor-card";
 import { HoldCountdown } from "@/components/domain/hold-countdown";
 import { Button } from "@/components/ui/button";
 import { LoadingRegion, Skeleton } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/ui/states";
+import { feeRangeText } from "./fee-range";
 import { BookingError } from "./hold-ui";
 import { ActionBar, StepCard } from "./layout";
 import { useDepartmentDoctors, useDoctor, useHospital, useIsDesktop } from "./queries";
@@ -21,6 +22,8 @@ interface StepSlotProps {
   date: string | null;
   /** Giờ đang chọn: của giữ chỗ hiện tại, hoặc giờ có sẵn trên đường dẫn mà chưa giữ. */
   selected: string | null;
+  /** Bác sĩ của giờ đang chọn mà chưa giữ, khi chọn "bác sĩ nào cũng được". */
+  selectedDoctorId: string | null;
   /** Giữ chỗ khớp với bác sĩ/khoa đang chọn. */
   hold: Hold | null;
   /** Lời nhắc phía trên, ví dụ vừa bị đưa về từ bước 3 vì chưa giữ giờ. */
@@ -36,7 +39,7 @@ interface StepSlotProps {
   onNext: () => void;
 }
 
-function AnyDoctorBanner({ name, count }: { name: string; count: number }) {
+function AnyDoctorBanner({ name, count, fees }: { name: string; count: number; fees: string | null }) {
   return (
     <div className="flex items-center gap-4 rounded-md bg-teal-50 p-4 sm:gap-5 sm:p-5">
       <span aria-hidden className="flex size-14 shrink-0 items-center justify-center rounded-full bg-surface text-teal-700 shadow-xs sm:size-18">
@@ -48,13 +51,19 @@ function AnyDoctorBanner({ name, count }: { name: string; count: number }) {
           <MapPin aria-hidden className="mt-0.5 size-4 shrink-0" />
           Giờ trống gộp của {count} bác sĩ. Chọn giờ xong, bác sĩ khám cho bạn hiện ở phần thông tin lịch hẹn.
         </p>
+        {fees && (
+          <p className="mt-1 flex items-start gap-2 text-sm font-medium" data-testid="fee-range">
+            <Wallet aria-hidden className="mt-0.5 size-4 shrink-0" />
+            {fees}
+          </p>
+        )}
       </div>
     </div>
   );
 }
 
 export function StepSlot(props: StepSlotProps) {
-  const { doctorId, departmentId, date, selected, hold, notice, error, pending, releasing } = props;
+  const { doctorId, departmentId, date, selected, selectedDoctorId, hold, notice, error, pending, releasing } = props;
   const isDesktop = useIsDesktop();
   const hospital = useHospital();
   const doctor = useDoctor(doctorId);
@@ -81,7 +90,7 @@ export function StepSlot(props: StepSlotProps) {
     );
   }
 
-  const shownDoctor: DoctorBrief | null = hold?.doctor ?? doctor.data ?? null;
+  const shownDoctor: DoctorBrief | null = hold?.doctor ?? doctor.data ?? doctors.find(({ id }) => id === selectedDoctorId) ?? null;
   const hasTime = selected !== null;
   const nextLabel = hold ? "Chọn người khám" : "Giữ giờ này và tiếp tục";
   const policies = hospital?.policies;
@@ -94,7 +103,7 @@ export function StepSlot(props: StepSlotProps) {
           {doctor.data ? (
             <DoctorBanner doctor={doctor.data} yearsExperience={doctor.data.years_experience} />
           ) : (
-            <AnyDoctorBanner name={doctors[0]?.department.name ?? ""} count={doctors.length} />
+            <AnyDoctorBanner name={doctors[0]?.department.name ?? ""} count={doctors.length} fees={feeRangeText(doctors)} />
           )}
           {Boolean(error) && <BookingError error={error} onPickSlot={props.onSuggestion} />}
           <SlotPicker doctorIds={doctorId ? [doctorId] : doctors.map(({ id }) => id)} date={date} onDateChange={props.onDate} value={selected} pending={pending} onSelect={props.onSelect} />
@@ -140,6 +149,12 @@ export function StepSlot(props: StepSlotProps) {
           ) : (
             <p className="text-center text-13 text-ink-muted">
               {selected ? `Đang chọn ${formatTime(selected)} ${formatWeekday(selected)} ${formatDayMonth(selected)}` : "Chạm một giờ còn trống để giữ chỗ"}
+            </p>
+          )}
+          {/* Chọn sẵn một bác sĩ thì tên và phí đã nằm ở đầu trang. */}
+          {!doctorId && shownDoctor && (
+            <p className="text-center text-13">
+              {shownDoctor.display_name} · Phí khám <strong className="font-semibold">{formatMoney(hold?.fee ?? shownDoctor.fee)}</strong>
             </p>
           )}
           <div className="flex gap-2.5">

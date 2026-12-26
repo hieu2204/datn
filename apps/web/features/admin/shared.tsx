@@ -25,11 +25,14 @@ export function conflictAppointments(error: unknown): AffectedAppointment[] | nu
   return error.details.appointments as AffectedAppointment[];
 }
 
+/** Câu báo sau khi lưu một thay đổi làm lịch đã đặt không còn khám được. */
+export const AFFECTED_SAVED = "Các lịch bị ảnh hưởng đã vào danh sách Cần xử lý của lễ tân. Người có tài khoản đã được báo qua email và thông báo.";
+
 export function AffectedList({ items }: { items: readonly AffectedAppointment[] }) {
   return (
     <div data-testid="affected-appointments">
       <Alert tone="warning" title={`${items.length} lịch hẹn bị ảnh hưởng`}>
-        Hệ thống không tự hủy các lịch này. Hãy nhờ lễ tân gọi bệnh nhân để đổi giờ.
+        Nếu vẫn lưu, hệ thống báo cho người có tài khoản và đưa các lịch này vào danh sách Cần xử lý để lễ tân gọi đổi giờ. Không lịch nào bị tự hủy.
       </Alert>
       {/* Danh sách dài phải cuộn được bằng bàn phím. */}
       <ul tabIndex={0} aria-label="Lịch hẹn bị ảnh hưởng" className="mt-3 max-h-64 divide-y divide-line overflow-y-auto rounded-md border border-line bg-surface">

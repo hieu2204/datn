@@ -15,6 +15,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/states";
+import { AffectedNotice } from "./affected-notice";
 import { appointmentPath } from "./appointment-actions";
 import { NextVisitCard } from "./next-visit";
 import { NotificationRow } from "./notifications";
@@ -58,13 +59,14 @@ function Panel({ title, link, query, children }: PanelProps) {
 export function Overview() {
   const { me } = useMe();
   const now = useServerNow();
-  const upcoming = useAppointments("upcoming", 1, 1);
+  const upcoming = useAppointments("upcoming");
   const completed = useAppointments("completed", 1, 5);
   const notifications = useNotifications(1, 3);
   const patients = usePatients();
   if (!me) return null;
 
-  const next = upcoming.data?.items[0];
+  const affected = upcoming.data?.items.filter((item) => item.needs_action_reason) ?? [];
+  const next = upcoming.data?.items.find((item) => !item.needs_action_reason);
   const counts = upcoming.data?.counts;
   const toReview = completed.data?.items.find((item) => item.can_review);
   return (
@@ -81,8 +83,11 @@ export function Overview() {
 
       {upcoming.isPending && <Skeleton className="h-52 rounded-lg" />}
       {upcoming.isLoadingError && <ErrorState error={upcoming.error} retrying={upcoming.isFetching} onRetry={() => void upcoming.refetch()} className="rounded-lg border border-line bg-surface" />}
+      {affected.map((item) => (
+        <AffectedNotice key={item.code} appointment={item} named />
+      ))}
       {next && <NextVisitCard appointment={next} />}
-      {upcoming.data && !next && (
+      {upcoming.data?.items.length === 0 && (
         <EmptyState
           icon={CalendarPlus}
           className="rounded-lg border border-line bg-surface shadow-xs"

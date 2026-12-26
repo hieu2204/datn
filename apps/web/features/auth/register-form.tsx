@@ -13,7 +13,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input, PasswordInput } from "@/components/ui/input";
-import { ConsentField } from "./consent-field";
+import { consentFields, HealthConsent, TermsConsent } from "./consent-field";
 import { emailField, fullNameField, newPasswordField, normalizePhone, phoneField } from "./fields";
 import { GoogleButton } from "./google-button";
 import { otpPath, saveOtpRequest } from "./otp-request";
@@ -25,7 +25,7 @@ const schema = z.object({
   email: emailField,
   phone: phoneField,
   password: newPasswordField,
-  consent: z.boolean().refine(Boolean, "Bạn cần đồng ý để tạo tài khoản"),
+  ...consentFields,
 });
 type Values = z.infer<typeof schema>;
 
@@ -37,7 +37,7 @@ export function RegisterForm({ next, googleEnabled }: { next: string | null; goo
   const leaving = useLeaveWhenSignedIn(next);
   const { register, control, handleSubmit, setError, formState } = useForm<Values>({
     resolver: zodResolver(schema),
-    defaultValues: { full_name: "", email: "", phone: "", password: "", consent: false },
+    defaultValues: { full_name: "", email: "", phone: "", password: "", consent: false, health_consent: false },
   });
   const { errors, isSubmitting, isSubmitSuccessful } = formState;
   const password = useWatch({ control, name: "password" });
@@ -45,10 +45,10 @@ export function RegisterForm({ next, googleEnabled }: { next: string | null; goo
   async function submit({ phone, ...values }: Values) {
     setFormError(null);
     try {
-      saveOtpRequest(await api.post("/auth/register", { body: { ...values, phone: normalizePhone(phone), consent: true } }), "register");
+      saveOtpRequest(await api.post("/auth/register", { body: { ...values, phone: normalizePhone(phone), consent: true, health_consent: true } }), "register");
       router.push(otpPath("register", next));
     } catch (error) {
-      const message = applyFormError(error, setError, ["full_name", "email", "phone", "password", "consent"]);
+      const message = applyFormError(error, setError, ["full_name", "email", "phone", "password", "consent", "health_consent"]);
       setFormError(message);
       setError("root", { message: message ?? "" });
     }
@@ -74,11 +74,10 @@ export function RegisterForm({ next, googleEnabled }: { next: string | null; goo
         </Field>
         <PasswordRules value={password} />
       </div>
-      <Controller
-        control={control}
-        name="consent"
-        render={({ field }) => <ConsentField checked={field.value} onChange={field.onChange} error={errors.consent?.message} />}
-      />
+      <div className="flex flex-col gap-2">
+        <Controller control={control} name="consent" render={({ field }) => <TermsConsent checked={field.value} onChange={field.onChange} error={errors.consent?.message} />} />
+        <Controller control={control} name="health_consent" render={({ field }) => <HealthConsent checked={field.value} onChange={field.onChange} error={errors.health_consent?.message} />} />
+      </div>
       <Button type="submit" size="lg" fullWidth loading={isSubmitting || isSubmitSuccessful || leaving}>
         Đăng ký
       </Button>

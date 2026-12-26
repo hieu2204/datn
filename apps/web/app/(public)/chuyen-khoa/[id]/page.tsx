@@ -12,6 +12,7 @@ import { ArticleCard } from "@/features/public/article-card";
 import { load, loadDepartment } from "@/features/public/data";
 import { LoadError } from "@/features/public/load-error";
 import { serverApi } from "@/lib/api/server";
+import { EMERGENCY_TEXT } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
@@ -101,7 +102,7 @@ export default async function DepartmentPage({ params }: Props) {
                   </li>
                 ))}
               </ul>
-              <p className="mt-3 text-13 text-ink-muted">Thông tin tham khảo. Khó thở nặng, đau ngực dữ dội, yếu liệt đột ngột: gọi 115 ngay.</p>
+              <p className="mt-3 text-13 text-ink-muted">Thông tin tham khảo. Khó thở nặng, đau ngực dữ dội, yếu liệt đột ngột: gọi {EMERGENCY_TEXT} ngay.</p>
             </div>
             <Button asChild variant="soft">
               <Link href="/tro-ly">

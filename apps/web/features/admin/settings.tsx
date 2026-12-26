@@ -55,8 +55,20 @@ const aiFields: NumberField[] = [
   { name: "daily_budget_usd", label: "Giới hạn chi phí ngày (USD)", min: 0, max: 10_000, decimal: true },
   { name: "warn_percent", label: "Cảnh báo khi đạt (%)", min: 1, max: 100 },
   { name: "claude_turns_per_user_day", label: "Lượt Claude / người / ngày", min: 0, max: 1000 },
-  { name: "retention_days", label: "Lưu log trò chuyện (ngày)", min: 1, max: 365 },
+  { name: "retention_days", label: "Lưu nhật ký trò chuyện (ngày)", min: 1, max: 365 },
 ];
+
+/** Tên từng cài đặt theo khóa "nhóm.tên", dùng chung với Nhật ký thao tác. */
+export const settingLabels: Partial<Record<string, string>> = {
+  ...Object.fromEntries(bookingFields.map(({ name, label }) => [`booking.${name}`, label])),
+  ...Object.fromEntries(aiFields.map(({ name, label }) => [`ai.${name}`, label])),
+  "ai.model": "Model",
+  "ai.effort": "Mức suy nghĩ",
+  "ai.allow_guest": "Cho khách chưa đăng nhập hỏi đáp",
+  "ai.allow_booking": "Cho phép giữ chỗ qua trợ lý",
+  "email.sender_name": "Tên người gửi",
+  "email.reply_to": "Email trả lời",
+};
 
 const numberFields = new Map<string, NumberField>([...bookingFields.map((field) => [`booking.${field.name}`, field] as const), ...aiFields.map((field) => [`ai.${field.name}`, field] as const)]);
 
@@ -215,7 +227,7 @@ function SettingsForm({ data }: { data: SettingsData }) {
         <div className="flex flex-col gap-5">
           <Section icon={Mail} title="Email" description="Người gửi hiện trong thư xác nhận và thư nhắc lịch">
             <Alert tone={email.failed_7d > 0 ? "warning" : "success"} icon={email.failed_7d > 0 ? undefined : CircleCheck} className="mb-5">
-              {formatNumber(email.sent_7d)} thư đã gửi và {formatNumber(email.failed_7d)} thư lỗi trong 7 ngày. Bản demo ghi thư vào hộp thư giả, không gửi ra ngoài.
+              {formatNumber(email.sent_7d)} thư đã gửi và {formatNumber(email.failed_7d)} thư lỗi trong 7 ngày. Khi chưa bật gửi thư thật (SMTP), thư chỉ nằm trong hộp thư demo.
             </Alert>
             <div className="grid gap-5">
               <Field label="Tên người gửi" error={errors["email.sender_name"]}>

@@ -53,6 +53,7 @@ export function DoctorsSchedule() {
   const items = (schedule.data?.items ?? []).filter(({ doctor }) => fold(doctor.display_name).includes(fold(name.trim())));
   const working = items.filter(isWorking);
   const off = items.filter((item) => !isWorking(item));
+  const isPastDay = date !== null && today !== null && date < today;
   const failure = schedule.isLoadingError ? schedule.error : date === null ? error : null;
 
   return (
@@ -104,8 +105,8 @@ export function DoctorsSchedule() {
               </ul>
             )}
             {off.length > 0 && (
-              <section className="mt-6" aria-label="Bác sĩ không khám">
-                <h2 className="mb-3 text-sm font-semibold text-ink-muted">Không khám ngày này ({off.length})</h2>
+              <section className="mt-6" aria-label={isPastDay ? "Ngày đã qua" : "Bác sĩ không khám"}>
+                <h2 className="mb-3 text-sm font-semibold text-ink-muted">{isPastDay ? "Ngày này đã qua" : "Không khám ngày này"} ({off.length})</h2>
                 <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
                   {off.map(({ doctor, day }) => (
                     <li key={doctor.id} className="flex items-center gap-3 rounded-md border border-line bg-surface px-3.5 py-3">
@@ -186,7 +187,7 @@ function DoctorDay({ item: { doctor, day, booked_count: booked }, open, onToggle
         </span>
         <span className="flex items-center justify-between gap-4 md:justify-end">
           <span className="text-sm md:w-24 md:text-right">
-            <span className="block font-semibold text-teal-700 tabular-nums">{day.available_count} giờ trống</span>
+            <span className={cn("block font-semibold tabular-nums", day.available_count > 0 ? "text-teal-700" : "text-ink-muted")}>{day.available_count > 0 ? `${day.available_count} giờ trống` : day.status === "past" ? "Hết giờ khám" : "Kín lịch"}</span>
             <span className="block text-13 text-ink-muted tabular-nums">{booked} đã đặt</span>
           </span>
           <ChevronDown aria-hidden className={cn("size-5 text-ink-muted transition-transform", open && "rotate-180")} />
@@ -194,7 +195,7 @@ function DoctorDay({ item: { doctor, day, booked_count: booked }, open, onToggle
       </button>
       {open && (
         <div id={panelId} className="animate-fade-in border-t border-line p-4">
-          <p className="mb-3 text-sm text-ink-muted">Bấm một giờ còn trống để đặt lịch hộ.</p>
+          <p className="mb-3 text-sm text-ink-muted">{day.available_count > 0 ? "Bấm một giờ còn trống để đặt lịch hộ." : "Không còn giờ trống để đặt."}</p>
           <SlotLinks doctorId={doctor.id} slots={day.slots} />
         </div>
       )}

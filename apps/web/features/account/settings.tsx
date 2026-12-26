@@ -156,7 +156,7 @@ function ExportData() {
       <p className="flex items-start gap-2.5 border-t border-line pt-4 text-sm text-ink-muted">
         <Trash2 aria-hidden className="mt-0.5 size-4 shrink-0" />
         <span>
-          Muốn xóa tài khoản và dữ liệu, gửi yêu cầu tới{" "}
+          Muốn rút lại đồng ý xử lý dữ liệu sức khỏe, hoặc xóa tài khoản và dữ liệu, gửi yêu cầu tới{" "}
           <a href={`mailto:${SUPPORT_EMAIL}`} className="font-medium text-primary-700 underline underline-offset-4">
             {SUPPORT_EMAIL}
           </a>{" "}

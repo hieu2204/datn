@@ -20,11 +20,13 @@ import { toast } from "@/components/ui/toast";
 import { api } from "@/lib/api/client";
 import type { AppointmentStatus, StaffAppointment } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
+import type { Draft } from "@/lib/draft-saver";
 import { errorMessage } from "@/lib/errors";
 import { formatDateLong, formatTime } from "@/lib/format";
 import { useMe } from "@/lib/session";
 import { announce } from "./actions";
 import { ChannelLabel, formatMinutes, LiveStatus, personFacts, useMinutesSince } from "./cells";
+import { useNoteDraft, useNoteSaver } from "./note-drafts";
 import { useDayAppointments, useHospital, useStaffAction } from "./queries";
 
 const NOTE_LIMIT = 2000;
@@ -52,8 +54,6 @@ export function DoctorToday() {
   });
   const day = useDayAppointments({ page_size: 100 });
   const [selectedCode, setSelectedCode] = useState<string | null>(null);
-  // Ghi chú gõ dở giữ theo từng ca để chuyển qua lại không mất chữ.
-  const [drafts, setDrafts] = useState<Record<string, string>>({});
   const panel = useRef<HTMLDivElement>(null);
 
   const items = day.data?.items ?? [];
@@ -107,7 +107,7 @@ export function DoctorToday() {
           <div className="min-w-0">
             {stats ? (
               <ul className="mb-4 flex flex-wrap gap-2 text-sm font-medium" aria-label="Số lịch theo trạng thái">
-                <li className="rounded-full bg-primary-900 px-4 py-1.5 text-on-dark">{stats.total} lịch hẹn</li>
+                <li className="rounded-full bg-primary-900 px-4 py-1.5 text-on-dark">{stats.total} lịch hẹn, không tính đã hủy</li>
                 {pills
                   .filter(([status]) => stats[status] > 0)
                   .map(([status, label]) => (
@@ -163,8 +163,8 @@ export function DoctorToday() {
                 <CasePanel
                   key={selected.code}
                   appointment={selected}
-                  draft={drafts[selected.code] ?? selected.doctor_note ?? ""}
-                  onDraft={(text) => setDrafts((current) => ({ ...current, [selected.code]: text }))}
+                  // Ghim người đang thao tác: xong ca mà để tự chọn thì khung nhảy sang người khác.
+                  onTouch={() => setSelectedCode(selected.code)}
                 />
               )
             )}
@@ -172,6 +172,23 @@ export function DoctorToday() {
         </div>
       )}
     </>
+  );
+}
+
+/** Dòng báo ngay dưới ô ghi chú: bác sĩ luôn biết chữ vừa gõ đã nằm ở máy chủ chưa. */
+function NoteStatus({ draft }: { draft: Draft | undefined }) {
+  if (!draft) return null;
+  if (draft.status === "error") {
+    return (
+      <p role="alert" data-testid="note-status" className="mt-1.5 text-13 font-medium text-danger">
+        Chưa lưu được. Chữ vẫn còn trên máy này, hãy bấm Lưu ghi chú để thử lại.
+      </p>
+    );
+  }
+  return (
+    <p data-testid="note-status" className="mt-1.5 text-13 text-ink-muted">
+      {draft.status === "saved" && draft.savedAt !== null ? `Đã lưu nháp lúc ${formatTime(draft.savedAt)}` : "Đang lưu nháp…"}
+    </p>
   );
 }
 
@@ -184,15 +201,35 @@ const panelTitles: Record<AppointmentStatus, string> = {
   no_show: "Vắng mặt",
 };
 
-/** Chi tiết một ca: chỉ hiện nút mà máy chủ cho phép. */
-export function CasePanel({ appointment, draft, onDraft }: { appointment: StaffAppointment; draft: string; onDraft: (text: string) => void }) {
+/** Chi tiết một ca: chỉ hiện nút mà máy chủ cho phép. Ghi chú tự lưu nháp khi đang khám. */
+function CasePanel({ appointment, onTouch }: { appointment: StaffAppointment; onTouch: () => void }) {
   const { patient, allowed_actions: allowed } = appointment;
   const mutation = useStaffAction();
   const hospital = useHospital();
   const minutesSince = useMinutesSince();
   const running = appointment.status === "in_progress" ? minutesSince(appointment.started_at) : null;
-  const canWrite = allowed.includes("note") || allowed.includes("complete");
-  const dirty = draft !== (appointment.doctor_note ?? "");
+  const saver = useNoteSaver();
+  const draft = useNoteDraft(appointment.code);
+  const note = draft?.text ?? appointment.doctor_note ?? "";
+  const canWrite = allowed.includes("note");
+
+  async function saveNow() {
+    if (await saver.flush(appointment.code)) toast.success("Đã lưu ghi chú");
+  }
+
+  async function complete() {
+    onTouch();
+    // Lượt tự lưu tới sau lệnh hoàn thành sẽ bị từ chối, nên chờ nó xong đã.
+    await saver.settle(appointment.code);
+    try {
+      announce("complete", await mutation.mutateAsync({ action: "complete", code: appointment.code, note: note.trim() }));
+      saver.discard(appointment.code);
+    } catch (error) {
+      void saver.flush(appointment.code);
+      throw error;
+    }
+  }
+
   const facts = [
     {
       icon: Clock,
@@ -237,9 +274,22 @@ export function CasePanel({ appointment, draft, onDraft }: { appointment: StaffA
       </dl>
 
       {canWrite ? (
-        <Field label="Ghi chú sau khám" className="mt-4" hint={`${draft.length}/${NOTE_LIMIT} ký tự${dirty ? " · chưa lưu" : ""}`}>
-          <Textarea data-testid="doctor-note" rows={5} maxLength={NOTE_LIMIT} value={draft} placeholder="Chẩn đoán, chỉ định, dặn dò" onChange={(event) => onDraft(event.target.value)} />
-        </Field>
+        <div className="mt-4">
+          <Field label="Ghi chú sau khám" hint={`${note.length}/${NOTE_LIMIT} ký tự. Ghi chú này không thay hồ sơ bệnh án.`}>
+            <Textarea
+              data-testid="doctor-note"
+              rows={5}
+              maxLength={NOTE_LIMIT}
+              value={note}
+              placeholder="Chẩn đoán, chỉ định, dặn dò"
+              onChange={(event) => {
+                onTouch();
+                saver.edit(appointment.code, event.target.value);
+              }}
+            />
+          </Field>
+          <NoteStatus draft={draft} />
+        </div>
       ) : (
         appointment.doctor_note && (
           <div className="mt-4 rounded-md bg-subtle p-4 text-sm">
@@ -249,6 +299,21 @@ export function CasePanel({ appointment, draft, onDraft }: { appointment: StaffA
         )
       )}
 
+      {!canWrite && draft && draft.status !== "saved" && (
+        <Alert
+          tone="warning"
+          className="mt-4"
+          title="Ghi chú này chưa lưu được"
+          action={
+            <Button size="sm" variant="secondary" onClick={() => saver.discard(appointment.code)}>
+              Bỏ ghi chú này
+            </Button>
+          }
+        >
+          <p>Ca khám không còn ở trạng thái Đang khám nên không lưu thêm được. Hãy chép lại nếu cần:</p>
+          <p className="mt-2 whitespace-pre-line wrap-break-word">{draft.text}</p>
+        </Alert>
+      )}
       {mutation.isError && (
         <Alert tone="danger" className="mt-4">
           {errorMessage(mutation.error)}
@@ -262,7 +327,10 @@ export function CasePanel({ appointment, draft, onDraft }: { appointment: StaffA
               size="lg"
               data-testid="action-start"
               loading={mutation.isPending}
-              onClick={() => mutation.mutate({ action: "start", code: appointment.code }, { onSuccess: (updated) => announce("start", updated) })}
+              onClick={() => {
+                onTouch();
+                mutation.mutate({ action: "start", code: appointment.code }, { onSuccess: (updated) => announce("start", updated) });
+              }}
             >
               {!mutation.isPending && <Play aria-hidden />}
               Bắt đầu khám
@@ -279,20 +347,17 @@ export function CasePanel({ appointment, draft, onDraft }: { appointment: StaffA
               title="Hoàn thành ca khám?"
               description={`${patient.full_name} · ${formatTime(appointment.starts_at)}. Sau bước này không sửa được ghi chú.`}
               confirmLabel="Hoàn thành"
-              onConfirm={async () => {
-                announce("complete", await mutation.mutateAsync({ action: "complete", code: appointment.code, note: draft.trim() }));
-              }}
+              onConfirm={complete}
             >
-              {draft.trim() ? <p className="rounded-md bg-subtle p-4 text-sm whitespace-pre-line">{draft.trim()}</p> : <Alert tone="warning">Ca này chưa có ghi chú sau khám.</Alert>}
+              {note.trim() ? <p className="rounded-md bg-subtle p-4 text-sm whitespace-pre-line">{note.trim()}</p> : <Alert tone="warning">Ca này chưa có ghi chú sau khám.</Alert>}
             </ConfirmDialog>
           )}
           {allowed.includes("note") && (
             <Button
               fullWidth
               variant="secondary"
-              disabled={!dirty}
-              loading={mutation.isPending && mutation.variables.action === "note"}
-              onClick={() => mutation.mutate({ action: "note", code: appointment.code, note: draft }, { onSuccess: () => toast.success("Đã lưu ghi chú") })}
+              disabled={mutation.isPending}
+              onClick={() => void saveNow()}
             >
               <Save aria-hidden />
               Lưu ghi chú

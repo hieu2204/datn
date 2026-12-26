@@ -16,6 +16,7 @@ import { Pagination } from "@/components/ui/pagination";
 import { LoadingRegion, Skeleton } from "@/components/ui/skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/states";
 import { Tabs } from "@/components/ui/tabs";
+import { AffectedNotice } from "./affected-notice";
 import { AppointmentActions, hasActions, useBlockedText } from "./appointment-actions";
 import { useAppointments, type AppointmentTab } from "./queries";
 
@@ -124,9 +125,10 @@ export function AppointmentList() {
                 ) : (
                   <ul className="flex flex-col gap-4">
                     {data.items.map((appointment) => {
-                      const blocked = blockedText(appointment);
+                      const blocked = appointment.needs_action_reason ? null : blockedText(appointment);
                       return (
                         <li key={appointment.code}>
+                          <AffectedNotice appointment={appointment} className="mb-2" />
                           <AppointmentCard as="h2" appointment={appointment} actions={hasActions(appointment) ? <AppointmentActions appointment={appointment} /> : undefined} />
                           {blocked && <p className="mt-2 px-1 text-13 text-ink-muted">{blocked}</p>}
                         </li>
@@ -165,7 +167,7 @@ export function AppointmentList() {
             </h2>
             <p className="mt-2 text-sm">Lịch có bật nhắc sẽ gửi thư trước giờ khám 24 giờ và 2 giờ.</p>
             <Link href="/hop-thu-demo" className="touch-target mt-3 inline-block rounded-sm text-sm font-semibold text-primary-700 underline-offset-4 hover:underline">
-              Mở hộp thư giả
+              Mở hộp thư demo
             </Link>
           </section>
         </aside>

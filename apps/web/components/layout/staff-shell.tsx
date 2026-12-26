@@ -1,14 +1,16 @@
 "use client";
 
-import { BookOpen, Calendar, CalendarRange, ChartColumn, Clock, History, House, KeyRound, LogOut, Menu, MessageCircle, QrCode, ReceiptText, Settings, Star, Stethoscope, UserCog, Users, type LucideIcon } from "lucide-react";
+import { BookOpen, Calendar, CalendarRange, ChartColumn, Clock, History, House, KeyRound, ListTodo, LogOut, Menu, MessageCircle, QrCode, ReceiptText, Settings, Star, Stethoscope, UserCog, Users, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { roleLabels } from "@/lib/labels";
+import { trackActivity } from "@/lib/api/idle";
 import { STAFF_PASSWORD, useLogout, useRequireRole } from "@/lib/session";
 import type { Me, Role } from "@/lib/api/types";
 import { Avatar } from "@/components/ui/avatar";
+import { CountBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Drawer } from "@/components/ui/dialog";
 import { LoadingRegion, Skeleton } from "@/components/ui/skeleton";
@@ -29,6 +31,7 @@ interface StaffNavItem {
 export const staffNav: Record<StaffRole, readonly StaffNavItem[]> = {
   receptionist: [
     { label: "Tiếp nhận hôm nay", href: "/le-tan", icon: House },
+    { label: "Cần xử lý", href: "/le-tan/can-xu-ly", icon: ListTodo },
     { label: "Hàng đợi", href: "/le-tan/hang-doi", icon: Clock },
     { label: "Check-in", href: "/le-tan/check-in", icon: QrCode },
     { label: "Đặt lịch hộ", href: "/le-tan/dat-ho", icon: Calendar },
@@ -46,14 +49,17 @@ export const staffNav: Record<StaffRole, readonly StaffNavItem[]> = {
     { label: "Tài khoản", href: "/quan-tri/tai-khoan", icon: UserCog },
     { label: "Kiểm duyệt đánh giá", href: "/quan-tri/danh-gia", icon: Star },
     { label: "Kho tri thức", href: "/quan-tri/tri-thuc", icon: BookOpen },
-    { label: "Log trợ lý AI", href: "/quan-tri/log-ai", icon: MessageCircle },
+    { label: "Nhật ký trợ lý AI", href: "/quan-tri/log-ai", icon: MessageCircle },
     { label: "Nhật ký thao tác", href: "/quan-tri/nhat-ky", icon: History },
     { label: "Cài đặt hệ thống", href: "/quan-tri/cai-dat", icon: Settings },
   ],
 };
 
+/** Số việc đang chờ cạnh mục menu, khóa là `href`. Bằng 0 hoặc chưa biết thì không hiện. */
+export type NavCounts = Partial<Record<string, number>>;
+
 /** `rail`: cột 72px chỉ có icon ở 1024–1279, tự mở thành 256px từ 1280. */
-function StaffNav({ me, role, rail = false, onNavigate }: { me: Me; role: StaffRole; rail?: boolean; onNavigate?: () => void }) {
+function StaffNav({ me, role, counts, rail = false, onNavigate }: { me: Me; role: StaffRole; counts?: NavCounts; rail?: boolean; onNavigate?: () => void }) {
   const pathname = usePathname();
   const logout = useLogout();
   // Chữ vẫn nằm trong DOM để trình đọc màn hình đọc được khi chỉ hiện icon.
@@ -70,6 +76,7 @@ function StaffNav({ me, role, rail = false, onNavigate }: { me: Me; role: StaffR
         <ul className="flex flex-col gap-1">
           {staffNav[role].map(({ label, href, icon: Icon }) => {
             const active = pathname === href;
+            const count = counts?.[href] ?? 0;
             return (
               <li key={href}>
                 <Link
@@ -78,13 +85,16 @@ function StaffNav({ me, role, rail = false, onNavigate }: { me: Me; role: StaffR
                   aria-current={active ? "page" : undefined}
                   onClick={onNavigate}
                   className={cn(
-                    "flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-medium transition-colors lg:min-h-10",
+                    "relative flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-medium transition-colors lg:min-h-10",
                     rail && "max-xl:justify-center max-xl:px-0",
                     active ? "bg-teal-50 text-primary-700" : "text-on-dark-muted hover:bg-on-dark/10 hover:text-on-dark",
                   )}
                 >
                   <Icon aria-hidden className="size-4.5 shrink-0" />
                   <span className={cn(text)}>{label}</span>
+                  <span data-testid="nav-count" className={cn("ml-auto empty:hidden", rail && "max-xl:absolute max-xl:-top-1 max-xl:right-0")}>
+                    <CountBadge count={count} label="việc đang chờ" tone="danger" />
+                  </span>
                 </Link>
               </li>
             );
@@ -110,6 +120,7 @@ function StaffNav({ me, role, rail = false, onNavigate }: { me: Me; role: StaffR
           <button
             type="button"
             disabled={logout.isPending}
+            data-testid="staff-logout"
             onClick={() => logout.mutate(undefined, { onError: toastError })}
             title={rail ? "Đăng xuất" : undefined}
             className={cn(
@@ -128,7 +139,7 @@ function StaffNav({ me, role, rail = false, onNavigate }: { me: Me; role: StaffR
 }
 
 /** Khung làm việc của lễ tân, bác sĩ, quản trị. Khách bị chuyển tới /nhan-vien/dang-nhap, sai vai trò thì báo rõ. */
-export function StaffShell({ role, children }: { role: StaffRole; children: ReactNode }) {
+export function StaffShell({ role, counts, children }: { role: StaffRole; counts?: NavCounts; children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const { me, allowed, forbidden, isError, error, refetch } = useRequireRole(role);
   const router = useRouter();
@@ -136,6 +147,9 @@ export function StaffShell({ role, children }: { role: StaffRole; children: Reac
   useEffect(() => {
     if (mustChange) router.replace(STAFF_PASSWORD);
   }, [mustChange, router]);
+
+  // Chỉ phiên nhân viên hết hạn vì để máy không, nên chỉ khung này cần theo dõi.
+  useEffect(trackActivity, []);
 
   if (isError) return <ErrorState error={error} onRetry={() => void refetch()} className="min-h-dvh justify-center" />;
   if (forbidden && me) {
@@ -167,7 +181,7 @@ export function StaffShell({ role, children }: { role: StaffRole; children: Reac
     <div className="min-h-dvh bg-staff lg:pl-18 xl:pl-64">
       <SkipLink />
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-18 overflow-y-auto lg:block xl:w-64">
-        <StaffNav me={me} role={role} rail />
+        <StaffNav me={me} role={role} counts={counts} rail />
       </aside>
       <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-line bg-surface px-4 lg:hidden">
         <Drawer
@@ -183,7 +197,7 @@ export function StaffShell({ role, children }: { role: StaffRole; children: Reac
             </Button>
           }
         >
-          <StaffNav me={me} role={role} onNavigate={() => setOpen(false)} />
+          <StaffNav me={me} role={role} counts={counts} onNavigate={() => setOpen(false)} />
         </Drawer>
         <p className="truncate text-sm font-semibold">An Tâm · {roleLabels[role]}</p>
         <ThemeToggle className="-mr-2" />

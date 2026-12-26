@@ -1,19 +1,18 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Phone } from "lucide-react";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api/client";
-import { EMERGENCY_NUMBER, telHref } from "@/lib/site";
+import { EMERGENCY_TEXT } from "@/lib/site";
 import { Alert } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { EmergencyCallButtons } from "./emergency-calls";
 
 const TYPING_PAUSE = 700;
 const MIN_LENGTH = 4;
 
 /**
  * Soát dấu hiệu nguy hiểm trong lý do khám khi người dùng ngừng gõ. Chỉ cảnh báo, không chặn đặt lịch;
- * lỗi mạng thì im lặng vì đây là lớp nhắc thêm, số 115 luôn có ở đầu trang.
+ * lỗi mạng thì im lặng vì đây là lớp nhắc thêm, số cấp cứu luôn có ở đầu trang.
  */
 export function TriageNotice({ reason }: { reason: string }) {
   const [text, setText] = useState(reason.trim());
@@ -38,16 +37,9 @@ export function TriageNotice({ reason }: { reason: string }) {
       data-testid="triage-warning"
       title={red ? "Đây có thể là tình huống cấp cứu" : "Hãy để ý dấu hiệu nguy hiểm"}
       className="animate-fade-in"
-      action={
-        <Button size="sm" variant={red ? "danger" : "danger-outline"} asChild>
-          <a href={telHref(EMERGENCY_NUMBER)}>
-            <Phone aria-hidden />
-            Gọi {EMERGENCY_NUMBER}
-          </a>
-        </Button>
-      }
+      action={<EmergencyCallButtons />}
     >
-      {data.message ?? "Nếu triệu chứng nặng lên đột ngột, hãy gọi 115 hoặc đến khoa Cấp cứu gần nhất, đừng chờ lịch khám."}
+      {data.message ?? `Nếu triệu chứng nặng lên đột ngột, hãy gọi ${EMERGENCY_TEXT}, hoặc đến khoa Cấp cứu gần nhất. Đừng chờ lịch khám.`}
     </Alert>
   );
 }

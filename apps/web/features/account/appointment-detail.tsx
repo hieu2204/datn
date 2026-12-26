@@ -15,8 +15,10 @@ import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
 import { LoadingRegion, Skeleton } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/ui/states";
+import { AffectedNotice } from "./affected-notice";
 import { AppointmentActions, appointmentPath, hasActions, useBlockedText } from "./appointment-actions";
 import { useAppointment } from "./queries";
+import { VisitQueue } from "./visit-queue";
 
 const ARRIVE_EARLY_MS = 15 * 60_000;
 
@@ -33,7 +35,6 @@ function Panel({ title, action, children }: { title: string; action?: ReactNode;
 }
 
 const stateNotes: Partial<Record<Appointment["status"], { tone: "info" | "success" | "neutral" | "warning"; text: string }>> = {
-  checked_in: { tone: "info", text: "Bạn đã check-in. Vui lòng ngồi chờ, nhân viên sẽ gọi tên khi tới lượt." },
   in_progress: { tone: "info", text: "Bạn đang trong ca khám." },
   completed: { tone: "success", text: "Buổi khám đã hoàn thành. Cảm ơn bạn đã đến An Tâm." },
   cancelled: { tone: "neutral", text: "Lịch hẹn đã hủy, không cần đến bệnh viện." },
@@ -71,9 +72,12 @@ export function AppointmentDetailView({ code }: { code: string }) {
   }
 
   const note = stateNotes[appointment.status];
-  const blocked = blockedText(appointment);
+  // Lịch cần xử lý đã có khối riêng ở đầu trang; đừng mời mang giấy tờ và mã QR tới một giờ không ai khám.
+  const affected = appointment.needs_action_reason !== null;
+  const expected = appointment.status === "confirmed" && !affected;
+  const blocked = affected ? null : blockedText(appointment);
   // Lịch đã xong hoặc đã hủy không còn gì ở cột phải: để nội dung chiếm cả chiều ngang.
-  const hasAside = Boolean(appointment.qr_token) || appointment.can_review || appointment.status === "confirmed";
+  const hasAside = appointment.can_review || expected;
   const checklist = [
     appointment.use_bhyt ? "Thẻ BHYT (căn cước gắn chip, VNeID hoặc VssID)" : "Căn cước công dân",
     "Kết quả xét nghiệm, phim chụp cũ (nếu có)",
@@ -83,7 +87,7 @@ export function AppointmentDetailView({ code }: { code: string }) {
     <div>
       <Breadcrumb items={[{ label: "Tài khoản", href: "/tai-khoan" }, { label: "Lịch của tôi", href: "/tai-khoan/lich-hen" }, { label: "Chi tiết" }]} />
       <div className="mt-4">
-        <StatusBadge status={appointment.status} />
+        <StatusBadge status={appointment.status} affected={Boolean(appointment.needs_action_reason)} />
         <PageHeader title={`Lịch hẹn ${appointment.code}`} icon={Calendar} className="mt-2" />
       </div>
       {note && (
@@ -91,10 +95,12 @@ export function AppointmentDetailView({ code }: { code: string }) {
           {note.text}
         </Alert>
       )}
+      <AffectedNotice appointment={appointment} className="mt-4" />
+      {appointment.status === "checked_in" && <VisitQueue code={appointment.code} />}
       <div className={cn("mt-5 grid grid-cols-1 items-start gap-5", hasAside && "xl:grid-cols-[minmax(0,1fr)_20rem]")}>
         <div className="flex min-w-0 flex-col gap-5 max-xl:order-last">
           <div>
-            <AppointmentDetails appointment={appointment} actions={hasActions(appointment) ? <AppointmentActions appointment={appointment} detailed /> : undefined} />
+            <AppointmentDetails appointment={appointment} actions={hasActions(appointment, true) ? <AppointmentActions appointment={appointment} detailed /> : undefined} />
             {blocked && (
               <p className="mt-2.5 flex items-start gap-2 px-1 text-13 text-ink-muted">
                 <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
@@ -112,7 +118,7 @@ export function AppointmentDetailView({ code }: { code: string }) {
           </Panel>
         </div>
         <div className={cn("flex flex-col gap-5", !hasAside && "hidden")}>
-          {appointment.qr_token && (
+          {expected && appointment.qr_token && (
             <section className="relative overflow-hidden rounded-lg border border-line bg-surface p-5 shadow-md before:absolute before:inset-x-0 before:top-0 before:h-1 before:bg-primary-600 lg:p-6">
               <h2 className="mb-4 text-lg font-semibold">Mã check-in</h2>
               <AppointmentQr qrToken={appointment.qr_token} code={appointment.code} />
@@ -133,7 +139,7 @@ export function AppointmentDetailView({ code }: { code: string }) {
               </Button>
             </section>
           )}
-          {appointment.status === "confirmed" && (
+          {expected && (
             <Panel title="Cần mang theo">
               <ul className="flex flex-col gap-3 text-sm">
                 {checklist.map((item) => (

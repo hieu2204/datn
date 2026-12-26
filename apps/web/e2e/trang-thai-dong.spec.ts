@@ -83,6 +83,10 @@ for (const theme of ["light", "dark"] as const) {
     await desk.getByTestId("checkin-input").fill("Khang");
     await desk.getByTestId("checkin-submit").click();
     await inspect(desk, "tìm để check-in", bad);
+    await desk.goto("/le-tan");
+    await desk.getByRole("row").getByTestId("action-reschedule").first().click();
+    await expect(desk.getByTestId("reschedule-dialog").getByTestId(/^slot-/).first()).toBeVisible();
+    await inspect(desk, "hộp đổi giờ hộ", bad);
     expect(bad).toEqual([]);
   });
 }
@@ -94,7 +98,6 @@ test("bấm Xác nhận hai lần, rồi bấm Quay lại: vẫn đúng một l�
   await slot(page, "09:00").click();
   await page.getByTestId("to-step-3").click();
   await page.getByTestId("to-step-4").click();
-  await page.getByTestId("accept-policy").click();
   await page.getByTestId("confirm-booking").dblclick();
   await expect(page.getByTestId("appointment-code")).toHaveText(/^BK-/);
   await page.goBack();
@@ -111,7 +114,6 @@ test("hết phiên giữa bước 4: đăng nhập lại tại chỗ rồi xác 
   await page.getByTestId("to-step-3").click();
   await page.getByTestId("booking-reason").fill("Hồi hộp");
   await page.getByTestId("to-step-4").click();
-  await page.getByTestId("accept-policy").click();
   await page.context().clearCookies();
   await page.getByTestId("confirm-booking").click();
   await expect(page.getByTestId("login-dialog")).toBeVisible();

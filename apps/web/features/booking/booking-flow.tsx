@@ -8,7 +8,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api, ApiError, isApiError } from "@/lib/api/client";
 import type { Hold, Me, SlotRef } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
-import { formatTime } from "@/lib/format";
+import { formatDateLong, formatTime } from "@/lib/format";
 import { BookingSummary } from "@/components/domain/appointment";
 import { Stepper } from "@/components/domain/stepper";
 import { PageHeader } from "@/components/layout/page-header";
@@ -20,7 +20,7 @@ import { toast, toastError } from "@/components/ui/toast";
 import { BookingError, HoldAlarm, HoldBar, HoldExistsDialog, HoldExpiredDialog, ResumeHold } from "./hold-ui";
 import { LoginDialog } from "./login-dialog";
 import { StaffNotice } from "./patient-gate";
-import { useCreateHold, useCurrentHold, useDepartmentDoctors, useDoctor, usePatients, useRefreshAfterBooking, useReleaseHold, vnIso } from "./queries";
+import { useCreateHold, useCurrentHold, useDepartmentDoctors, useDoctor, usePatients, useRefreshAfterBooking, useReleaseHold, useWantedSlot, vnIso } from "./queries";
 import { dateOf, type PickedSlot } from "./slot-picker";
 import { PrepareAside, StepDoctor } from "./step-doctor";
 import { StepPatient } from "./step-patient";
@@ -45,9 +45,8 @@ interface Personal {
   /** null: chưa đụng tới, mặc định theo hồ sơ có thẻ hay chưa. */
   useBhyt: boolean | null;
   remindEmail: boolean;
-  policyAccepted: boolean;
 }
-const emptyPersonal: Personal = { patientId: null, reason: "", useBhyt: null, remindEmail: true, policyAccepted: false };
+const emptyPersonal: Personal = { patientId: null, reason: "", useBhyt: null, remindEmail: true };
 
 const isDate = (value: string | null): value is string => value !== null && /^\d{4}-\d{2}-\d{2}$/.test(value);
 const isTime = (value: string | null): value is string => value !== null && /^\d{2}:\d{2}$/.test(value);
@@ -68,7 +67,6 @@ export function BookingFlow() {
   const [slotError, setSlotError] = useState<unknown>(null);
   const [exists, setExists] = useState<{ hold: Hold; wanted: PickedSlot; next: boolean } | null>(null);
   const [expiredId, setExpiredId] = useState<string | null>(null);
-  const [policyError, setPolicyError] = useState(false);
   const [login, setLogin] = useState<{ resume: (() => void) | null } | null>(null);
   /** Giờ đang gửi đi giữ, để ô giờ nhấp nháy đúng chỗ. */
   const [pending, setPending] = useState<string | null>(null);
@@ -129,6 +127,10 @@ export function BookingFlow() {
   if (step === 2 && !canPickTime) step = 1;
   if (step === 4 && patients.data && !patient && !submitting) step = 3;
   const sentBack = requested >= 3 && step === 2;
+
+  // Giờ có sẵn trên đường dẫn, ví dụ vừa đăng ký xong quay lại: chọn lại nếu còn trống, mất rồi thì nói rõ.
+  const linked = step === 2 && !slotHold && isDate(date) && isTime(time) ? { date, time } : null;
+  const wanted = useWantedSlot(doctorId ? [doctorId] : (team?.items.map(({ id }) => id) ?? []), linked?.date ?? null, linked?.time ?? null);
 
   // --- Điều hướng ---
   function navigate(patch: Record<string, string | null>, mode: "push" | "replace" = "replace") {
@@ -195,7 +197,7 @@ export function BookingFlow() {
 
   function continueFromSlot() {
     if (slotHold) goTo(3);
-    else if (selected) selectSlot({ doctorId: doctorId ?? team?.items[0]?.id ?? "", startsAt: selected }, true);
+    else if (selected && wanted.doctorId) selectSlot({ doctorId: wanted.doctorId, startsAt: selected }, true);
   }
 
   const release = () => {
@@ -208,9 +210,9 @@ export function BookingFlow() {
   const currentId = bookingHold?.hold_id;
   const onExpire = useCallback(() => currentId && expire(currentId), [currentId, expire]);
 
-  // Giờ có sẵn trên đường dẫn chỉ dùng khi đã biết bác sĩ; chế độ "bác sĩ nào cũng được" phải bấm chọn.
-  const preselected = doctorId && isDate(date) && isTime(time) ? vnIso(date, time) : null;
+  const preselected = linked && wanted.status === "open" ? vnIso(linked.date, linked.time) : null;
   const selected = pending ?? slotHold?.starts_at ?? preselected;
+  const lostSlot = linked && wanted.status === "gone" && pending === null ? linked : null;
 
   if (me && me.role !== "patient") return <StaffNotice homePath={me.home_path} />;
   if (meFailed) return <ErrorState error={meError} onRetry={() => void refetchMe()} className="py-24" />;
@@ -223,10 +225,6 @@ export function BookingFlow() {
 
   function submit() {
     if (!bookingHold || !patient) return;
-    if (!personal.policyAccepted) {
-      setPolicyError(true);
-      return;
-    }
     confirm.mutate({ hold: bookingHold, patientId: patient.id, useBhyt });
   }
 
@@ -265,7 +263,7 @@ export function BookingFlow() {
         </div>
       </div>
 
-      <div className="container-page pt-5 pb-36 lg:pt-0 lg:pb-16">
+      <div className="container-page pt-5 pb-40 lg:pt-0 lg:pb-16">
         {lockedUntil && step <= 2 && <BookingError error={new ApiError("ACCOUNT_LOCKED", "", 403, { locked_until: lockedUntil })} className="mb-6" />}
 
         {step === 1 && (
@@ -290,9 +288,14 @@ export function BookingFlow() {
             departmentId={departmentId}
             date={isDate(date) ? date : slotHold ? dateOf(slotHold.starts_at) : null}
             selected={selected}
+            selectedDoctorId={wanted.doctorId}
             hold={slotHold}
             notice={
-              sentBack && (
+              lostSlot ? (
+                <Alert tone="warning" title={`Giờ ${lostSlot.time}, ${formatDateLong(lostSlot.date)} không còn trống`} data-testid="slot-gone">
+                  Giờ này đã có người chọn hoặc đã qua. Hãy chọn một giờ khác bên dưới.
+                </Alert>
+              ) : sentBack && (
                 <Alert tone="info" icon={Info}>
                   Bạn chưa giữ giờ khám nào, hoặc giữ chỗ đã hết hạn. Hãy chọn một giờ để tiếp tục.
                 </Alert>
@@ -334,15 +337,9 @@ export function BookingFlow() {
                   reason={personal.reason}
                   useBhyt={useBhyt}
                   remindEmail={personal.remindEmail}
-                  policyAccepted={personal.policyAccepted}
-                  policyError={policyError}
                   error={isApiError(confirm.error, "HOLD_EXPIRED", "UNAUTHENTICATED", "SESSION_EXPIRED") ? null : confirm.error}
                   submitting={submitting}
                   onRemindEmail={(value) => update({ remindEmail: value })}
-                  onPolicy={(value) => {
-                    setPolicyError(false);
-                    update({ policyAccepted: value });
-                  }}
                   onEditTime={() => goTo(2)}
                   onEditPatient={() => goTo(3)}
                   onConfirm={submit}

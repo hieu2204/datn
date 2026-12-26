@@ -1,6 +1,7 @@
 import type { FieldValues, Path, UseFormSetError } from "react-hook-form";
 import { ApiError, type ClientErrorCode } from "@/lib/api/error";
 import { dayStatusLabels } from "@/lib/labels";
+import { EMERGENCY_TEXT } from "@/lib/site";
 import { formatDateTime, formatDuration, formatTime } from "@/lib/format";
 import type { DayStatus, ErrorCode } from "@/lib/api/types";
 
@@ -73,7 +74,7 @@ const messages = {
       ? `Có ${d.appointments.length} lịch hẹn bị ảnh hưởng. Hãy xem danh sách trước khi lưu.`
       : "Có lịch hẹn bị ảnh hưởng. Hãy xem danh sách trước khi lưu.",
   CONVERSATION_LOCKED:
-    "Cuộc trò chuyện này có dấu hiệu khẩn cấp nên không đặt lịch được. Hãy gọi 115, hoặc mở cuộc trò chuyện mới.",
+    `Cuộc trò chuyện này có dấu hiệu khẩn cấp nên không đặt lịch được. Hãy gọi ${EMERGENCY_TEXT}, hoặc mở cuộc trò chuyện mới.`,
   CHAT_GUEST_DISABLED: "Bạn cần đăng nhập để trò chuyện với trợ lý.",
   RATE_LIMITED: (d) => `Bạn thao tác hơi nhanh.${waitText(d)}`,
   INTERNAL: "Hệ thống đang gặp lỗi. Hãy thử lại sau ít phút.",

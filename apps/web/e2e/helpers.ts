@@ -102,7 +102,6 @@ export async function fillLogin(page: Page, who: Who) {
 export async function finishBooking(page: Page, reason?: string): Promise<string> {
   if (reason) await page.getByTestId("booking-reason").fill(reason);
   await page.getByTestId("to-step-4").click();
-  await page.getByTestId("accept-policy").click();
   await page.getByTestId("confirm-booking").click();
   await expect(page.getByRole("heading", { name: "Đặt lịch thành công" })).toBeVisible();
   return (await page.getByTestId("appointment-code").innerText()).trim();

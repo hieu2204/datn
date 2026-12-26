@@ -159,9 +159,7 @@ test("đặt lịch trọn luồng chỉ bằng bàn phím", async ({ open }) =>
   await page.keyboard.type("Hoi hop");
   await tabTo(/^to-step-4$/);
   await page.keyboard.press("Enter");
-  await expect(page.getByTestId("accept-policy")).toBeVisible();
-  await tabTo(/^accept-policy$/);
-  await page.keyboard.press("Space");
+  await expect(page.getByTestId("confirm-booking")).toBeVisible();
   await tabTo(/^confirm-booking$/);
   await page.keyboard.press("Enter");
   await expect(page.getByTestId("appointment-code")).toHaveText(/^BK-/);

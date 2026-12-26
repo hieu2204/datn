@@ -38,6 +38,11 @@ export function Overview() {
     placeholderData: keepPreviousData,
   });
   const data = query.data;
+  // Chỉ cần tổng số nên lấy một dòng. Lỗi thì nút vẫn dùng được, chỉ không kèm số.
+  const pendingReviews = useQuery({
+    queryKey: [...ADMIN_KEY, "reviews", "pending-count"],
+    queryFn: ({ signal }) => api.get("/admin/reviews", { query: { status: "pending", page_size: 1 }, signal }),
+  }).data?.total;
   return (
     <>
       <PageHeader
@@ -52,6 +57,11 @@ export function Overview() {
               <Link href="/quan-tri/danh-gia">
                 <Star aria-hidden />
                 Kiểm duyệt đánh giá
+                {pendingReviews ? (
+                  <Badge tone="warning" size="sm" data-testid="pending-reviews">
+                    {formatNumber(pendingReviews)} chờ duyệt
+                  </Badge>
+                ) : null}
               </Link>
             </Button>
           </>

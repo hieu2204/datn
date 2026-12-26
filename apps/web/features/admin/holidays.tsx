@@ -18,7 +18,7 @@ import { useBookingWindow } from "@/features/staff/doctors-schedule";
 import { api } from "@/lib/api/client";
 import { errorMessage, fieldErrors } from "@/lib/errors";
 import { formatDate, formatWeekday } from "@/lib/format";
-import { ADMIN_KEY } from "./shared";
+import { ADMIN_KEY, AFFECTED_SAVED } from "./shared";
 
 const HOLIDAYS_KEY = [...ADMIN_KEY, "holidays"];
 
@@ -31,7 +31,7 @@ export function Holidays() {
   const mutation = useMutation({
     mutationFn: () => api.post("/admin/holidays", { body: { date: date ?? "", name: name.trim() } }),
     onSuccess: (created) => {
-      if (created.affected_count > 0) toast.warning(`Đã thêm ngày lễ. Có ${created.affected_count} lịch hẹn trùng ngày`, { description: "Hệ thống không tự hủy. Hãy nhờ lễ tân gọi bệnh nhân để đổi lịch." });
+      if (created.affected_count > 0) toast.warning(`Đã thêm ngày lễ. Có ${created.affected_count} lịch hẹn trùng ngày`, { description: AFFECTED_SAVED });
       else toast.success("Đã thêm ngày lễ");
       setDate(null);
       setName("");
@@ -88,7 +88,7 @@ export function Holidays() {
             if (date && name.trim()) mutation.mutate();
           }}
         >
-          <CardHeader title="Thêm ngày lễ" description="Cả bệnh viện nghỉ, không nhận lịch mới" />
+          <CardHeader title="Thêm ngày lễ" description="Cả bệnh viện nghỉ, không nhận lịch mới. Người đã đặt lịch ngày này được báo và chuyển vào danh sách Cần xử lý." />
           <div className="flex flex-col gap-4">
             <Field label="Ngày" required error={fields.date}>
               <DatePicker value={date} today={today ?? ""} min={today ?? undefined} disabled={!today} disabledReason={(day) => (taken.includes(day) ? "Đã có ngày lễ" : null)} onChange={setDate} />

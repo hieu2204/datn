@@ -109,41 +109,50 @@ export function useChat({ initial, onConversation }: UseChatOptions) {
     controller.current = abort;
     setStreaming(true);
     try {
-      await streamChat(
-        { conversation_id: conversationId.current, client_message_id: key, ...request },
-        {
-          signal: abort.signal,
-          onEvent: (event) => {
-            if (abort.signal.aborted) return;
-            update(key, (answer) => applyEvent(answer, event));
-            if (event.event === "meta") {
-              setTitle(event.data.title);
-              if (conversationId.current !== event.data.conversation_id) {
-                conversationId.current = event.data.conversation_id;
-                onConversation(event.data.conversation_id);
-              }
+      const options: Parameters<typeof streamChat>[1] = {
+        signal: abort.signal,
+        onEvent: (event) => {
+          if (abort.signal.aborted) return;
+          update(key, (answer) => applyEvent(answer, event));
+          if (event.event === "meta") {
+            setTitle(event.data.title);
+            if (conversationId.current !== event.data.conversation_id) {
+              conversationId.current = event.data.conversation_id;
+              onConversation(event.data.conversation_id);
             }
-            if (event.event === "card") {
-              if (event.data.type === "triage") setTriageOpen(true);
-              if (event.data.type === "booking" || event.data.type === "hold_exists") {
-                const { hold } = event.data;
-                // Thẻ đặt lịch dùng chung giữ chỗ với trang đặt lịch; bỏ câu trả lời cũ đang bay nếu có.
-                void client.cancelQueries({ queryKey: HOLD_KEY }).then(() => client.setQueryData(HOLD_KEY, { hold, server_now: hold.server_now }));
-              }
+          }
+          if (event.event === "card") {
+            if (event.data.type === "triage") setTriageOpen(true);
+            if (event.data.type === "booking" || event.data.type === "hold_exists") {
+              const { hold } = event.data;
+              // Thẻ đặt lịch dùng chung giữ chỗ với trang đặt lịch; bỏ câu trả lời cũ đang bay nếu có.
+              void client.cancelQueries({ queryKey: HOLD_KEY }).then(() => client.setQueryData(HOLD_KEY, { hold, server_now: hold.server_now }));
             }
-            if (event.event === "emergency") {
-              setTriageOpen(false);
-              setLocked(true);
-              // Máy chủ nhả giờ mà hội thoại này đang giữ: trang đặt lịch không được hiện thanh giữ chỗ cũ.
-              void client.invalidateQueries({ queryKey: HOLD_KEY });
-              void client.invalidateQueries({ predicate: isSlotsQuery });
-              // Thông báo nổi cũ có thể che nút Gọi 115.
-              toast.dismiss();
-            }
-            if (event.event === "done") setLocked((old) => old || event.data.locked);
-          },
+          }
+          if (event.event === "emergency") {
+            setTriageOpen(false);
+            setLocked(true);
+            // Máy chủ nhả giờ mà hội thoại này đang giữ: trang đặt lịch không được hiện thanh giữ chỗ cũ.
+            void client.invalidateQueries({ queryKey: HOLD_KEY });
+            void client.invalidateQueries({ predicate: isSlotsQuery });
+            // Thông báo nổi cũ có thể che nút gọi cấp cứu.
+            toast.dismiss();
+          }
+          if (event.event === "done") setLocked((old) => old || event.data.locked);
         },
-      );
+      };
+      const post = () => streamChat({ conversation_id: conversationId.current, client_message_id: key, ...request }, options);
+      try {
+        await post();
+      } catch (cause) {
+        // Máy chủ không có hội thoại này, ví dụ lượt cấp cứu trước không lưu được: gửi lại một lần ở hội thoại mới.
+        // Khóa đặt lịch trên màn hình vẫn giữ, vì cảnh báo cấp cứu còn đang hiện.
+        const missing = cause instanceof ApiError && cause.code === "NOT_FOUND" && cause.status === 404;
+        if (!missing || conversationId.current === null || abort.signal.aborted) throw cause;
+        conversationId.current = null;
+        setTriageOpen(false);
+        await post();
+      }
     } catch (cause) {
       // Người dùng bấm Dừng: phần đã nhận vẫn giữ lại.
       if (abort.signal.aborted) update(key, (answer) => ({ ...answer, state: "stopped", status: null }));

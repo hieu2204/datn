@@ -7,7 +7,7 @@ import { StatusBadge } from "@/components/domain/status-badge";
 import type { Channel, DoctorBrief, StaffAppointment } from "@/lib/api/types";
 import { useServerNow } from "@/lib/clock";
 import { cn } from "@/lib/cn";
-import { channelLabels, genderLabels } from "@/lib/labels";
+import { actionReasonLabels, channelLabels, genderLabels } from "@/lib/labels";
 
 const channelIcons: Record<Channel, LucideIcon> = { web: Globe, ai_chat: Bot, counter: Building2 };
 
@@ -61,14 +61,16 @@ export function useMinutesSince() {
   return (iso: string | null) => (now === null || iso === null ? null : Math.floor((now - Date.parse(iso)) / 60_000));
 }
 
-/** Trạng thái, kèm số phút trễ khi quá giờ hẹn mà chưa đến. */
+/** Trạng thái, kèm lý do cần đổi giờ hoặc số phút trễ khi quá giờ hẹn mà chưa đến. */
 export function LiveStatus({ appointment }: { appointment: StaffAppointment }) {
   const minutesSince = useMinutesSince();
   const late = appointment.status === "confirmed" ? (minutesSince(appointment.starts_at) ?? 0) : 0;
+  const reason = appointment.needs_action_reason;
   return (
     <span className="flex flex-col items-start gap-1">
-      <StatusBadge status={appointment.status} />
-      {late > 0 && late < 24 * 60 && <span className="pl-1 text-xs font-medium whitespace-nowrap text-warning">Trễ {formatMinutes(late)}</span>}
+      <StatusBadge status={appointment.status} affected={Boolean(appointment.needs_action_reason)} />
+      {reason && <span className="pl-1 text-xs font-medium text-warning">Cần đổi giờ: {actionReasonLabels[reason].toLocaleLowerCase("vi")}</span>}
+      {!reason && late > 0 && late < 24 * 60 && <span className="pl-1 text-xs font-medium whitespace-nowrap text-warning">Trễ {formatMinutes(late)}</span>}
     </span>
   );
 }

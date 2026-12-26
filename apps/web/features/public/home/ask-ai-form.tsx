@@ -2,6 +2,7 @@ import { MessageCircle } from "lucide-react";
 import Form from "next/form";
 import Link from "next/link";
 import { cn } from "@/lib/cn";
+import { EMERGENCY_TEXT } from "@/lib/site";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -42,7 +43,7 @@ export function AskAiForm({ className }: { className?: string }) {
         ))}
       </ul>
       <p className="mt-4 text-13 text-ink-muted">
-        Gợi ý chỉ để tham khảo, không thay thế chẩn đoán. Nếu khó thở, đau ngực dữ dội hoặc ngất, hãy gọi 115 ngay.
+        Gợi ý chỉ để tham khảo, không thay thế chẩn đoán. Nếu khó thở, đau ngực dữ dội hoặc ngất, hãy gọi {EMERGENCY_TEXT} ngay.
       </p>
     </div>
   );

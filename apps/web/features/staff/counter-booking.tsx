@@ -5,7 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { DoctorAvatar } from "@/components/domain/doctor-card";
-import { SlotChips, SlotGrid, SlotLegend } from "@/components/domain/slot-grid";
+import { SlotGrid, SlotLegend } from "@/components/domain/slot-grid";
 import { PageHeader } from "@/components/layout/page-header";
 import { Alert } from "@/components/ui/alert";
 import { Avatar } from "@/components/ui/avatar";
@@ -23,17 +23,17 @@ import { LoadingRegion, Skeleton } from "@/components/ui/skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/states";
 import { Tabs } from "@/components/ui/tabs";
 import { api } from "@/lib/api/client";
-import { isApiError } from "@/lib/api/error";
 import type { Gender, Schema, SlotRef, StaffAppointment, StaffPatient } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
-import { errorMessage, fieldErrors } from "@/lib/errors";
+import { fieldErrors } from "@/lib/errors";
 import { formatDateLong, formatMoney, formatTime, formatTimeRange, toDateStr } from "@/lib/format";
 import { genderLabels } from "@/lib/labels";
 import { QuickActions } from "./actions";
 import { personFacts } from "./cells";
 import { isWorking, useBookingWindow } from "./doctors-schedule";
 import { PatientOption } from "./patient-lookup";
-import { STAFF_KEY, useDepartments, useDoctorsSchedule, usePatientDetail, usePatientSearch } from "./queries";
+import { STAFF_KEY, useDepartments, useDoctorsSchedule, usePatientDetail, usePatientSearch, type DoctorScheduleItem } from "./queries";
+import { SlotError } from "./slot-error";
 
 type Mode = "existing" | "new";
 type NewPatient = { full_name: string; dob: string; gender: Gender | null; phone: string; bhyt_number: string };
@@ -293,7 +293,9 @@ function BookingForm({ patientId, doctorId: initialDoctor, startsAt: initialStar
           />
           {/* Lỗi máy chủ đứng trước vì có kèm giờ gợi ý; lịch tải lại xong vẫn phải còn đó. */}
           {mutation.isError ? (
-            <BookingError error={mutation.error} onPick={chooseSlot} />
+            <div className="mt-5">
+              <SlotError error={mutation.error} onPick={chooseSlot} />
+            </div>
           ) : (
             slotLost && (
               <Alert tone="warning" className="mt-5">
@@ -308,22 +310,6 @@ function BookingForm({ patientId, doctorId: initialDoctor, startsAt: initialStar
         </div>
       </Card>
     </div>
-  );
-}
-
-function BookingError({ error, onPick }: { error: unknown; onPick: (slot: SlotRef) => void }) {
-  const raw = isApiError(error, "SLOT_TAKEN") ? error.details.suggestions : null;
-  const suggestions = Array.isArray(raw) ? (raw as SlotRef[]) : [];
-  return (
-    <Alert tone="danger" className="mt-5">
-      <p>{errorMessage(error)}</p>
-      {suggestions.length > 0 && (
-        <>
-          <p className="mt-2 mb-2 font-medium">Giờ gần nhất còn trống</p>
-          <SlotChips slots={suggestions} onSelect={onPick} />
-        </>
-      )}
-    </Alert>
   );
 }
 
@@ -437,7 +423,7 @@ function DepartmentField({ value, onChange }: { value: string; onChange: (value:
   );
 }
 
-function DoctorChoices({ items, value, onChange }: { items: { doctor: StaffAppointment["doctor"]; day: { available_count: number } }[]; value: string | null; onChange: (id: string) => void }) {
+function DoctorChoices({ items, value, onChange }: { items: readonly DoctorScheduleItem[]; value: string | null; onChange: (id: string) => void }) {
   if (items.length === 0) return <EmptyState icon={Stethoscope} title="Không có bác sĩ khám ngày này" description="Chọn ngày khác hoặc chuyên khoa khác." className="py-8" />;
   return (
     <ul className="grid max-h-[26rem] grid-cols-1 gap-3 overflow-y-auto p-0.5 sm:grid-cols-2">
@@ -463,7 +449,7 @@ function DoctorChoices({ items, value, onChange }: { items: { doctor: StaffAppoi
                 <span className="block truncate text-13 text-ink-muted">{doctor.department.name}</span>
               </span>
               <Badge tone={full ? "outline" : "teal"} size="sm">
-                {full ? "Kín lịch" : `${day.available_count} giờ`}
+                {full ? (day.status === "past" ? "Hết giờ khám" : "Kín lịch") : `${day.available_count} giờ`}
               </Badge>
             </button>
           </li>

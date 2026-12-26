@@ -12,6 +12,7 @@ import { api } from "@/lib/api/client";
 import type { Schema } from "@/lib/api/types";
 import { formatDateTime } from "@/lib/format";
 import { roleLabels } from "@/lib/labels";
+import { auditChanges } from "./audit-detail";
 import { ADMIN_KEY } from "./shared";
 
 type AuditItem = Schema<"AuditItem">;
@@ -41,10 +42,20 @@ const actionLabels: Partial<Record<string, string>> = {
   "kb.create": "Thêm tài liệu tri thức",
   "kb.update": "Sửa tài liệu tri thức",
   "kb.delete": "Xóa tài liệu tri thức",
+  list_ai_logs: "Xem danh sách nhật ký trợ lý AI",
   view_ai_log: "Xem hội thoại với trợ lý",
+  list_appointments: "Xem danh sách lịch trong ngày",
+  list_attention: "Xem danh sách Cần xử lý",
+  view_queue: "Xem hàng đợi",
   view_appointment: "Xem lịch hẹn",
+  search_appointment: "Tìm lịch hẹn",
+  book_appointment: "Đặt lịch hộ",
+  reschedule_appointment: "Đổi giờ hộ",
+  cancel_appointment: "Hủy lịch hộ",
+  check_in: "Check-in",
   view_patient: "Mở hồ sơ bệnh nhân",
   search_patient: "Tìm thấy hồ sơ bệnh nhân",
+  reveal_phone: "Xem số điện thoại đầy đủ",
 };
 
 const entities = [
@@ -67,6 +78,9 @@ const periods = [
   { value: "90", label: "90 ngày qua" },
 ];
 
+/** Xem cả danh sách thì không có một đối tượng cụ thể, mã máy chủ ghi kèm không giúp gì cho người đọc. */
+const listIds = new Set(["list", "attention", "queue", "search"]);
+
 const labelOf = (item: AuditItem) => actionLabels[item.action] ?? item.action;
 const entityOf = (item: AuditItem) => entities.find(({ value }) => value === item.entity)?.label ?? item.entity;
 
@@ -83,8 +97,31 @@ function Target({ item }: { item: AuditItem }) {
   return (
     <span>
       <span className="block">{item.target_name ?? entityOf(item)}</span>
-      <span className="block text-13 break-all text-ink-muted">{item.entity_id}</span>
+      {!listIds.has(item.entity_id) && <span className="block text-13 break-all text-ink-muted">{item.entity_id}</span>}
     </span>
+  );
+}
+
+function Changes({ item }: { item: AuditItem }) {
+  const changes = auditChanges(item);
+  if (changes.length === 0) return null;
+  return (
+    <ul className="flex flex-col gap-1 text-sm" data-testid="audit-changes">
+      {changes.map(({ label, before, after }) => (
+        <li key={label} className="wrap-break-word">
+          <span className="text-ink-muted">{label}: </span>
+          {before !== null && (
+            <>
+              <span className="sr-only">từ </span>
+              <span className="text-ink-muted tabular-nums">{before}</span>
+              <span aria-hidden> → </span>
+              <span className="sr-only"> thành </span>
+            </>
+          )}
+          <span className="font-medium text-ink tabular-nums">{after}</span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -122,6 +159,7 @@ export function AuditLogs() {
               { key: "actor", header: "Người làm", cell: (row) => <Actor item={row} /> },
               { key: "action", header: "Thao tác", strong: true, cell: labelOf },
               { key: "target", header: "Đối tượng", cell: (row) => <Target item={row} /> },
+              { key: "changes", header: "Thay đổi", cell: (row) => <Changes item={row} /> },
             ]}
             renderCard={(row) => (
               <article className="rounded-16 border border-line bg-surface p-4 text-sm shadow-xs">
@@ -130,6 +168,9 @@ export function AuditLogs() {
                 <div className="mt-3 grid grid-cols-2 gap-3 border-t border-line pt-3">
                   <Actor item={row} />
                   <Target item={row} />
+                </div>
+                <div className="mt-3 empty:hidden">
+                  <Changes item={row} />
                 </div>
               </article>
             )}

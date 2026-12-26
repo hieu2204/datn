@@ -26,6 +26,7 @@ export type TriageLevel = Schemas["TriageLevel"];
 export type ChatEngine = Schemas["ChatEngine"];
 export type BhytCoverage = Schemas["BhytCoverage"];
 export type MailKind = Schemas["MailKind"];
+export type ActionReason = Schemas["ActionReason"];
 export type ErrorCode = Schemas["ErrorCode"];
 
 // Danh mục

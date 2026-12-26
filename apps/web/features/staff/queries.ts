@@ -11,6 +11,7 @@ export const STAFF_KEY = ["staff"] as const;
 
 /** Bàn tiếp nhận có nhiều người cùng thao tác nên tự hỏi lại máy chủ. */
 const LIVE_MS = 15_000;
+export const ATTENTION_LIVE_MS = LIVE_MS;
 
 export type DayFilter = { date?: string; status?: AppointmentStatus | null; page?: number; page_size?: number };
 
@@ -21,6 +22,17 @@ export function useDayAppointments(filter: DayFilter = {}) {
     placeholderData: keepPreviousData,
     refetchInterval: LIVE_MS,
     staleTime: 5_000,
+  });
+}
+
+/** Lịch cần gọi người bệnh để đổi hoặc hủy. Menu hỏi thưa, trang Cần xử lý hỏi dày hơn. */
+export function useAttention({ enabled = true, intervalMs = 60_000 }: { enabled?: boolean; intervalMs?: number } = {}) {
+  return useQuery({
+    queryKey: [...STAFF_KEY, "attention"],
+    queryFn: ({ signal }) => api.get("/staff/attention", { signal }),
+    refetchInterval: intervalMs,
+    staleTime: 5_000,
+    enabled,
   });
 }
 
@@ -96,10 +108,10 @@ export function useHospital() {
   });
 }
 
-/** Hủy hộ cần lý do nên đi riêng ở `CancelVisit`. */
-export type StaffAction = Exclude<StaffAppointment["allowed_actions"][number], "cancel">;
+/** Hủy hộ, đổi giờ cần lý do nên đi riêng ở `CancelVisit`, `RescheduleVisit`; ghi chú tự lưu ở `note-drafts`. */
+export type StaffAction = Exclude<StaffAppointment["allowed_actions"][number], "cancel" | "reschedule" | "note">;
 
-/** Check-in, bắt đầu khám, lưu ghi chú, hoàn thành. Xong thao tác nào cũng làm mới số liệu của cả trang. */
+/** Check-in, bắt đầu khám, hoàn thành. Xong thao tác nào cũng làm mới số liệu của cả trang. */
 export function useStaffAction() {
   const client = useQueryClient();
   return useMutation({
@@ -110,8 +122,6 @@ export function useStaffAction() {
           return api.post("/staff/check-in", { body: { code } });
         case "start":
           return api.post("/staff/appointments/{code}/start", { params });
-        case "note":
-          return api.put("/staff/appointments/{code}/note", { params, body: { doctor_note: note } });
         case "complete":
           return api.post("/staff/appointments/{code}/complete", { params, body: { doctor_note: note } });
       }

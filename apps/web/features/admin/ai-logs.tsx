@@ -47,7 +47,7 @@ export function AiLogs() {
 
   return (
     <>
-      <PageHeader title="Log trợ lý AI" icon={MessageCircle} tone="teal" description="Xem lại từng cuộc trò chuyện, công cụ đã gọi và chi phí" />
+      <PageHeader title="Nhật ký trợ lý AI" icon={MessageCircle} tone="teal" description="Xem lại từng cuộc trò chuyện, công cụ đã gọi và chi phí" />
       <form
         role="search"
         className="mt-6 grid grid-cols-1 items-end gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_16rem_16rem]"

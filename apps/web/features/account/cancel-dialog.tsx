@@ -14,7 +14,7 @@ import { useRefreshAppointments } from "./queries";
 const MAX_REASON = 500;
 
 /** Nút Hủy lịch kèm hộp xác nhận. Lỗi (quá hạn hủy, đã đổi trạng thái) hiện ngay trong hộp. */
-export function CancelAppointment({ appointment, variant = "ghost" }: { appointment: Appointment; variant?: "ghost" | "danger-outline" }) {
+export function CancelAppointment({ appointment, variant = "ghost" }: { appointment: Appointment; variant?: "ghost" | "secondary" | "danger-outline" }) {
   const [reason, setReason] = useState("");
   const refresh = useRefreshAppointments();
   const { code, doctor, starts_at: startsAt } = appointment;
@@ -32,9 +32,13 @@ export function CancelAppointment({ appointment, variant = "ghost" }: { appointm
 
   return (
     <ConfirmDialog
-      trigger={<Button variant={variant}>Hủy lịch</Button>}
+      trigger={
+        <Button variant={variant} className="max-sm:px-2">
+          Hủy lịch
+        </Button>
+      }
       title="Hủy lịch hẹn này?"
-      description={`${doctor.display_name}, ${formatTime(startsAt)} ${formatDateLong(startsAt)}. Giờ khám sẽ mở lại cho người khác và không khôi phục được.`}
+      description={`${doctor.display_name}, ${formatTime(startsAt)} ${formatDateLong(startsAt)}. ${appointment.needs_action_reason ? "Hủy rồi thì không khôi phục được." : "Giờ khám sẽ mở lại cho người khác và không khôi phục được."}`}
       confirmLabel="Hủy lịch"
       cancelLabel="Giữ lịch"
       tone="danger"

@@ -23,7 +23,7 @@ import { cn } from "@/lib/cn";
 import { errorMessage, fieldErrors } from "@/lib/errors";
 import { formatDateLong, formatWeekdayNumber } from "@/lib/format";
 import { leaveSessionLabels, sessionLabels } from "@/lib/labels";
-import { AffectedList, conflictAppointments, DOCTORS_KEY, hasShift, type AdminDoctor, type ShiftKey } from "./shared";
+import { AFFECTED_SAVED, AffectedList, conflictAppointments, DOCTORS_KEY, hasShift, type AdminDoctor, type ShiftKey } from "./shared";
 
 type Part = "info" | "shifts" | "leaves";
 
@@ -88,8 +88,8 @@ function InfoForm({ doctor }: { doctor: AdminDoctor }) {
   };
   const mutation = useMutation({
     mutationFn: (force: boolean) => api.patch("/admin/doctors/{doctor_id}", { params: { doctor_id: doctor.id }, body: { ...changes, force } }),
-    onSuccess: () => {
-      toast.success("Đã lưu thông tin bác sĩ");
+    onSuccess: (_, force) => {
+      toast.success("Đã lưu thông tin bác sĩ", { description: force ? AFFECTED_SAVED : undefined });
       refresh();
       void profile.refetch();
     },
@@ -131,8 +131,8 @@ function ShiftForm({ doctor }: { doctor: AdminDoctor }) {
   const [shifts, setShifts] = useState<ShiftKey[]>(doctor.shifts);
   const mutation = useMutation({
     mutationFn: (force: boolean) => api.put("/admin/doctors/{doctor_id}/shifts", { params: { doctor_id: doctor.id }, body: { shifts, force } }),
-    onSuccess: () => {
-      toast.success("Đã lưu ca làm việc");
+    onSuccess: (_, force) => {
+      toast.success("Đã lưu ca làm việc", { description: force ? AFFECTED_SAVED : undefined });
       refresh();
     },
   });
@@ -249,8 +249,8 @@ function LeaveForm({ doctorId, onSaved }: { doctorId: string; onSaved: () => voi
   });
   const mutation = useMutation({
     mutationFn: (force: boolean) => api.post("/admin/doctors/{doctor_id}/leaves", { params: { doctor_id: doctorId }, body: { date: date ?? "", session, reason: reason.trim(), force } }),
-    onSuccess: () => {
-      toast.success("Đã lưu ngày nghỉ");
+    onSuccess: (_, force) => {
+      toast.success("Đã lưu ngày nghỉ", { description: force ? AFFECTED_SAVED : undefined });
       onSaved();
     },
   });

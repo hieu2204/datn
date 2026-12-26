@@ -204,14 +204,13 @@ function Success({ appointment }: { appointment: StaffAppointment }) {
 
 const advice: Record<string, string> = {
   NOT_FOUND: "Kiểm tra lại mã, hoặc tìm theo số điện thoại hay họ tên của bệnh nhân.",
-  CHECKIN_WRONG_DAY: "Bệnh nhân có thể đổi lịch trên web, hoặc bạn đặt giúp một giờ còn trống hôm nay.",
+  CHECKIN_WRONG_DAY: "Muốn khám hôm nay thì tìm mã lịch ở trang Tiếp nhận hôm nay rồi bấm Đổi giờ.",
   CHECKIN_TOO_LATE: "Lịch sẽ chuyển sang “Vắng mặt”. Bạn có thể đặt giúp một giờ mới.",
   INVALID_STATE: "Lịch này đã check-in, đã khám xong hoặc đã hủy. Tìm theo mã lịch ở trang Tiếp nhận để xem trạng thái.",
 };
 
 function Failure({ error }: { error: unknown }) {
   const code = isApiError(error) ? error.code : "";
-  const canRebook = code === "CHECKIN_WRONG_DAY" || code === "CHECKIN_TOO_LATE";
   return (
     <Card radius="lg" padding="lg" role="alert" className="animate-pop-in">
       <span aria-hidden className="flex size-14 items-center justify-center rounded-16 bg-danger-bg text-danger">
@@ -220,7 +219,12 @@ function Failure({ error }: { error: unknown }) {
       <h2 className="mt-4 text-xl font-semibold">Chưa check-in được</h2>
       <p className="mt-1.5">{code === "NOT_FOUND" ? "Không có lịch hẹn nào khớp với mã này." : errorMessage(error)}</p>
       {advice[code] && <p className="mt-1.5 text-sm text-ink-muted">{advice[code]}</p>}
-      {canRebook && (
+      {code === "CHECKIN_WRONG_DAY" && (
+        <Button asChild variant="secondary" className="mt-5">
+          <Link href="/le-tan">Mở Tiếp nhận hôm nay</Link>
+        </Button>
+      )}
+      {code === "CHECKIN_TOO_LATE" && (
         <Button asChild variant="secondary" className="mt-5">
           <Link href="/le-tan/dat-ho">Đặt lịch hộ</Link>
         </Button>

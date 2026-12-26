@@ -1,4 +1,5 @@
 import type { Schema } from "@/lib/api/types";
+import { EMERGENCY_TEXT } from "@/lib/site";
 
 export interface FaqItem {
   id: string;
@@ -43,7 +44,7 @@ export function bookingFaq(policies: Schema<"HospitalPolicies">): FaqItem[] {
     {
       id: "tro-ly",
       title: "Trợ lý AI có thay bác sĩ được không?",
-      content: "Không. Trợ lý gợi ý chuyên khoa và tìm giờ khám, không chẩn đoán và không kê đơn. Có dấu hiệu nguy hiểm, hãy gọi 115 ngay.",
+      content: `Không. Trợ lý gợi ý chuyên khoa và tìm giờ khám, không chẩn đoán và không kê đơn. Có dấu hiệu nguy hiểm, hãy gọi ${EMERGENCY_TEXT} ngay.`,
     },
   ];
 }

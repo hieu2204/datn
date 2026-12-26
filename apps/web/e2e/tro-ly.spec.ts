@@ -42,7 +42,7 @@ for (const width of [1440, 375]) {
   });
 }
 
-test("cấp cứu: báo 115, bỏ mọi thẻ đặt, khóa đặt lịch ở cả giao diện lẫn máy chủ", async ({ open }) => {
+test("cấp cứu: có nút gọi 115 và 113, bỏ mọi thẻ đặt, khóa đặt lịch ở cả giao diện lẫn máy chủ", async ({ open }) => {
   demoReset();
   const page = await open("acc-an");
   await page.goto("/tro-ly");
@@ -52,7 +52,7 @@ test("cấp cứu: báo 115, bỏ mọi thẻ đặt, khóa đặt lịch ở c�
   await say(page, "Bố tôi đau ngực dữ dội, vã mồ hôi, khó thở");
   const alert = page.getByTestId("ai-emergency").last();
   await expect(alert).toBeVisible();
-  await expect(alert.getByRole("link", { name: /115/ })).toHaveAttribute("href", "tel:115");
+  for (const number of ["115", "113"]) await expect(alert.getByRole("link", { name: `Gọi ${number}`, exact: true })).toHaveAttribute("href", `tel:${number}`);
   await expect(page.getByTestId("chat-locked")).toBeVisible();
   const chips = await turns(page).getByTestId(/^(slot|ai-dept)-/).all();
   expect(chips.length).toBeGreaterThan(0);

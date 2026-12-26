@@ -506,6 +506,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/appointments/{code}/queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Visit Queue */
+        get: operations["get_visit_queue_api_v1_appointments__code__queue_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/appointments/{code}/cancel": {
         parameters: {
             query?: never;
@@ -1293,6 +1310,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/staff/attention": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Attention */
+        get: operations["list_attention_api_v1_staff_attention_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/staff/appointments/search": {
         parameters: {
             query?: never;
@@ -1355,6 +1389,23 @@ export interface paths {
         put?: never;
         /** Cancel Visit */
         post: operations["cancel_visit_api_v1_staff_appointments__code__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/appointments/{code}/reschedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reschedule Visit */
+        post: operations["reschedule_visit_api_v1_staff_appointments__code__reschedule_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1463,6 +1514,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/staff/patients/{patient_id}/phone": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reveal Phone */
+        post: operations["reveal_phone_api_v1_staff_patients__patient_id__phone_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/staff/doctors-schedule": {
         parameters: {
             query?: never;
@@ -1513,6 +1581,12 @@ export interface components {
             /** Phone */
             phone?: string | null;
         };
+        /**
+         * ActionReason
+         * @description Vì sao một lịch hẹn cần xử lý: bệnh viện đổi lịch làm việc sau khi đã nhận đặt.
+         * @enum {string}
+         */
+        ActionReason: "doctor_leave" | "holiday" | "shift_removed" | "doctor_inactive";
         /** AdminAccount */
         AdminAccount: {
             /** Id */
@@ -1924,6 +1998,7 @@ export interface components {
             can_reschedule: boolean;
             /** Blocked Reason */
             blocked_reason: string | null;
+            needs_action_reason: components["schemas"]["ActionReason"] | null;
             /** Can Review */
             can_review: boolean;
             review: components["schemas"]["ReviewOut"] | null;
@@ -1990,6 +2065,7 @@ export interface components {
             can_reschedule: boolean;
             /** Blocked Reason */
             blocked_reason: string | null;
+            needs_action_reason: components["schemas"]["ActionReason"] | null;
             /** Can Review */
             can_review: boolean;
             review: components["schemas"]["ReviewOut"] | null;
@@ -2114,6 +2190,10 @@ export interface components {
             entity_id: string;
             /** Target Name */
             target_name: string | null;
+            /** Detail */
+            detail: {
+                [key: string]: unknown;
+            } | null;
         };
         /** AuditPage */
         AuditPage: {
@@ -2793,6 +2873,8 @@ export interface components {
             hotline: string;
             /** Call */
             call: string;
+            /** Calls */
+            calls: string[];
         };
         /** EmergencyEvent */
         EmergencyEvent: {
@@ -2840,6 +2922,10 @@ export interface components {
             account: {
                 [key: string]: unknown;
             };
+            /** Consents */
+            consents: {
+                [key: string]: unknown;
+            }[];
             /** Patients */
             patients: {
                 [key: string]: unknown;
@@ -2878,6 +2964,11 @@ export interface components {
              * @constant
              */
             consent: true;
+            /**
+             * Health Consent
+             * @constant
+             */
+            health_consent: true;
         };
         /** GoogleSignup */
         GoogleSignup: {
@@ -2926,12 +3017,13 @@ export interface components {
         HealthOut: {
             /**
              * Status
-             * @default ok
-             * @constant
+             * @enum {string}
              */
-            status: "ok";
+            status: "ok" | "degraded";
             /** Db */
             db: boolean;
+            /** Worker */
+            worker: boolean;
             /**
              * Server Now
              * Format: date-time
@@ -3336,7 +3428,7 @@ export interface components {
          * MailKind
          * @enum {string}
          */
-        MailKind: "otp" | "account_exists" | "booking_confirmed" | "booking_rescheduled" | "booking_cancelled" | "remind_24h" | "remind_2h";
+        MailKind: "otp" | "account_exists" | "booking_confirmed" | "booking_rescheduled" | "booking_cancelled" | "remind_24h" | "remind_2h" | "booking_affected";
         /** MailPage */
         MailPage: {
             /** Items */
@@ -3671,6 +3763,11 @@ export interface components {
             /** Upcoming Count */
             upcoming_count: number;
         };
+        /** PatientPhone */
+        PatientPhone: {
+            /** Phone */
+            phone: string | null;
+        };
         /** PatientUpdate */
         PatientUpdate: {
             /** Full Name */
@@ -3744,6 +3841,11 @@ export interface components {
              * @constant
              */
             consent: true;
+            /**
+             * Health Consent
+             * @constant
+             */
+            health_consent: true;
         };
         /**
          * Relation
@@ -3754,6 +3856,17 @@ export interface components {
         RescheduleIn: {
             /** Hold Id */
             hold_id: string;
+        };
+        /** RescheduleVisitIn */
+        RescheduleVisitIn: {
+            /**
+             * Starts At
+             * Format: date-time
+             * @example 2026-12-23T09:00:00+07:00
+             */
+            starts_at: string;
+            /** Reason */
+            reason: string;
         };
         /** ResetPasswordIn */
         ResetPasswordIn: {
@@ -4078,6 +4191,7 @@ export interface components {
             reason: string | null;
             /** Doctor Note */
             doctor_note: string | null;
+            needs_action_reason: components["schemas"]["ActionReason"] | null;
             /** Use Bhyt */
             use_bhyt: boolean;
             /** Checked In At */
@@ -4087,7 +4201,7 @@ export interface components {
             /** Completed At */
             completed_at: string | null;
             /** Allowed Actions */
-            allowed_actions: ("check_in" | "cancel" | "start" | "note" | "complete")[];
+            allowed_actions: ("check_in" | "cancel" | "reschedule" | "start" | "note" | "complete")[];
         };
         /** StaffAppointmentList */
         StaffAppointmentList: {
@@ -4329,6 +4443,20 @@ export interface components {
             me: components["schemas"]["MeOut"] | null;
             /** Reset Token */
             reset_token: string | null;
+        };
+        /** VisitQueue */
+        VisitQueue: {
+            status: components["schemas"]["AppointmentStatus"];
+            /** Ahead */
+            ahead: number | null;
+            /** Room */
+            room: string;
+            /**
+             * Server Now
+             * Format: date-time
+             * @example 2026-12-23T09:00:00+07:00
+             */
+            server_now: string;
         };
         /** WeekDay */
         WeekDay: {
@@ -5579,6 +5707,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AppointmentDetail"];
+                };
+            };
+            /** @description Lỗi, xem ErrorOut */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    get_visit_queue_api_v1_appointments__code__queue_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitQueue"];
                 };
             };
             /** @description Lỗi, xem ErrorOut */
@@ -7220,6 +7379,35 @@ export interface operations {
             };
         };
     };
+    list_attention_api_v1_staff_attention_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffAppointmentList"];
+                };
+            };
+            /** @description Lỗi, xem ErrorOut */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
     search_appointments_api_v1_staff_appointments_search_post: {
         parameters: {
             query?: never;
@@ -7329,6 +7517,41 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["CancelVisitIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffAppointment"];
+                };
+            };
+            /** @description Lỗi, xem ErrorOut */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    reschedule_visit_api_v1_staff_appointments__code__reschedule_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RescheduleVisitIn"];
             };
         };
         responses: {
@@ -7535,6 +7758,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StaffPatientDetail"];
+                };
+            };
+            /** @description Lỗi, xem ErrorOut */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    reveal_phone_api_v1_staff_patients__patient_id__phone_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patient_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatientPhone"];
                 };
             };
             /** @description Lỗi, xem ErrorOut */

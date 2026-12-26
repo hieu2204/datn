@@ -18,6 +18,7 @@ import { formatDate } from "@/lib/format";
 import { personFacts } from "./cells";
 import { usePatientDetail, usePatientSearch } from "./queries";
 import { AppointmentTable } from "./reception-today";
+import { RevealPhone } from "./reveal-phone";
 
 export function PatientLookup({ patientId }: { patientId: string | null }) {
   const router = useRouter();
@@ -137,7 +138,7 @@ function PatientProfile({ id }: { id: string }) {
   const patient = detail.data;
   const facts = [
     { icon: Cake, label: "Ngày sinh", value: formatDate(patient.dob) },
-    { icon: Phone, label: "Điện thoại", value: patient.phone_masked ?? "Chưa có" },
+    { icon: Phone, label: "Điện thoại", value: <RevealPhone patient={patient} /> },
     { icon: CreditCard, label: "Thẻ BHYT", value: patient.bhyt_masked ?? "Chưa có" },
     { icon: IdCard, label: "Tài khoản web", value: patient.has_account ? "Đã liên kết" : "Chưa có" },
   ];

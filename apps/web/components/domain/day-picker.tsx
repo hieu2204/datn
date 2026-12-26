@@ -92,7 +92,7 @@ export function DayPicker({
       </div>
       <div ref={track} className="relative -mx-1 flex gap-2.5 overflow-x-auto px-1 py-1 scrollbar-none">
         {loading
-          ? Array.from({ length: 7 }, (_, index) => <Skeleton key={index} className="h-17 min-w-17 flex-1 rounded-md" />)
+          ? Array.from({ length: 7 }, (_, index) => <Skeleton key={index} className="h-17 min-w-21 flex-1 rounded-md" />)
           : days.map((day) => {
               const selected = day.date === value;
               const closed = day.status !== "open";
@@ -108,7 +108,7 @@ export function DayPicker({
                   title={closed ? reason : undefined}
                   onClick={() => onChange(day.date)}
                   className={cn(
-                    "flex min-h-17 min-w-17 flex-1 flex-col items-center justify-center rounded-md border px-1.5 py-2 transition-[background-color,border-color,box-shadow]",
+                    "flex min-h-17 min-w-21 flex-1 flex-col items-center justify-center rounded-md border px-1 py-2 transition-[background-color,border-color,box-shadow]",
                     selected
                       ? "border-primary-600 bg-primary-600 text-on-primary shadow-sm"
                       : "border-line bg-surface text-ink hover:border-primary-600 hover:bg-primary-50",
@@ -118,7 +118,7 @@ export function DayPicker({
                   <span className={cn("text-13", !selected && "text-ink-muted")}>{formatWeekdayNumber(day.weekday, "short")}</span>{" "}
                   <span className="font-semibold tabular-nums">{formatDayMonth(day.date)}</span>{" "}
                   {(closed || showCount) && (
-                    <span className={cn("text-xs whitespace-nowrap", !selected && "text-ink-muted")}>
+                    <span className={cn("text-center text-xs", !selected && "text-ink-muted")}>
                       {closed ? dayStatusShortLabels[day.status] : `${day.available_count} giờ`}
                     </span>
                   )}

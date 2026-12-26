@@ -17,14 +17,14 @@ import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { EmptyState } from "@/components/ui/states";
 import { toast } from "@/components/ui/toast";
-import { ConsentField } from "./consent-field";
+import { consentFields, HealthConsent, TermsConsent } from "./consent-field";
 import { fullNameField, normalizePhone, phoneField } from "./fields";
 import { useLeaveWhenSignedIn } from "./use-after-login";
 
 const schema = z.object({
   full_name: fullNameField,
   phone: phoneField,
-  consent: z.boolean().refine(Boolean, "Bạn cần đồng ý để tạo tài khoản"),
+  ...consentFields,
 });
 type Values = z.infer<typeof schema>;
 
@@ -38,19 +38,19 @@ export function GoogleSignupForm({ signup, next }: { signup: GoogleState["signup
   const [expired, setExpired] = useState(false);
   const { register, control, handleSubmit, setError, formState } = useForm<Values>({
     resolver: zodResolver(schema),
-    defaultValues: { full_name: signup?.full_name ?? "", phone: "", consent: false },
+    defaultValues: { full_name: signup?.full_name ?? "", phone: "", consent: false, health_consent: false },
   });
   const { errors, isSubmitting } = formState;
 
   async function submit({ full_name, phone }: Values) {
     setFormError(null);
     try {
-      const { me } = await api.post("/auth/google/complete", { body: { full_name, phone: normalizePhone(phone), consent: true } });
+      const { me } = await api.post("/auth/google/complete", { body: { full_name, phone: normalizePhone(phone), consent: true, health_consent: true } });
       toast.success("Tài khoản đã sẵn sàng", { description: `Chào mừng ${me.full_name} đến với An Tâm.` });
       setMe(me);
     } catch (error) {
       if (isApiError(error, "GOOGLE_EXPIRED")) setExpired(true);
-      else setFormError(applyFormError(error, setError, ["full_name", "phone", "consent"]));
+      else setFormError(applyFormError(error, setError, ["full_name", "phone", "consent", "health_consent"]));
     }
   }
 
@@ -86,7 +86,10 @@ export function GoogleSignupForm({ signup, next }: { signup: GoogleState["signup
       <Field label="Số điện thoại" required error={errors.phone?.message}>
         <Input type="tel" inputMode="tel" autoComplete="tel" placeholder="0901234567" icon={<Phone />} {...register("phone")} />
       </Field>
-      <Controller control={control} name="consent" render={({ field }) => <ConsentField checked={field.value} onChange={field.onChange} error={errors.consent?.message} />} />
+      <div className="flex flex-col gap-2">
+        <Controller control={control} name="consent" render={({ field }) => <TermsConsent checked={field.value} onChange={field.onChange} error={errors.consent?.message} />} />
+        <Controller control={control} name="health_consent" render={({ field }) => <HealthConsent checked={field.value} onChange={field.onChange} error={errors.health_consent?.message} />} />
+      </div>
       <Button type="submit" size="lg" fullWidth loading={isSubmitting || leaving}>
         Tạo tài khoản
       </Button>

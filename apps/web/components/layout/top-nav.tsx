@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { cn } from "@/lib/cn";
 import { useMe } from "@/lib/session";
-import { EMERGENCY_NUMBER, HOTLINE, isActivePath, mainNav, telHref } from "@/lib/site";
+import { EMERGENCY_CALLS, HOTLINE, isActivePath, mainNav, telHref } from "@/lib/site";
 import { Button } from "@/components/ui/button";
 import { Drawer } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -76,10 +76,12 @@ function MobileMenu({ pathname, isGuest }: { pathname: string; isGuest: boolean 
             <Phone aria-hidden className="size-4 text-primary-600" />
             Hotline {HOTLINE}
           </a>
-          <a href={telHref(EMERGENCY_NUMBER)} className="flex min-h-11 items-center gap-2 rounded-8 px-2 font-semibold text-danger">
-            <Phone aria-hidden className="size-4" />
-            Cấp cứu {EMERGENCY_NUMBER}
-          </a>
+          {EMERGENCY_CALLS.map((number) => (
+            <a key={number} href={telHref(number)} className="flex min-h-11 items-center gap-2 rounded-8 px-2 font-semibold text-danger">
+              <Phone aria-hidden className="size-4" />
+              Cấp cứu {number}
+            </a>
+          ))}
         </div>
       </div>
     </Drawer>

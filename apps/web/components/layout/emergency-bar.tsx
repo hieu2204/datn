@@ -1,5 +1,6 @@
 import { TriangleAlert } from "lucide-react";
-import { EMERGENCY_NUMBER, HOTLINE, HOTLINE_HOURS, telHref } from "@/lib/site";
+import { Fragment } from "react";
+import { EMERGENCY_CALLS, HOTLINE, HOTLINE_HOURS, telHref } from "@/lib/site";
 
 /** Thanh cấp cứu trên cùng mọi trang công khai. */
 export function EmergencyBar() {
@@ -10,9 +11,14 @@ export function EmergencyBar() {
         <span>
           Cấp cứu<span className="hidden sm:inline"> hoặc dấu hiệu nguy hiểm</span>: gọi
         </span>
-        <a href={telHref(EMERGENCY_NUMBER)} className="touch-target rounded-sm px-1 font-bold text-danger hover:underline">
-          {EMERGENCY_NUMBER}
-        </a>
+        {EMERGENCY_CALLS.map((number, index) => (
+          <Fragment key={number}>
+            {index > 0 && <span>hoặc</span>}
+            <a href={telHref(number)} className="touch-target rounded-sm px-1 font-bold text-danger hover:underline">
+              {number}
+            </a>
+          </Fragment>
+        ))}
         <span aria-hidden>·</span>
         <span>
           Hotline<span className="hidden sm:inline"> đặt lịch</span>{" "}

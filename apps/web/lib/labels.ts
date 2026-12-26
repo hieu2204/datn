@@ -1,4 +1,5 @@
 import type {
+  ActionReason,
   AiUse,
   AppointmentStatus,
   BhytCoverage,
@@ -43,6 +44,14 @@ export const appointmentStatusLabels: Record<AppointmentStatus, string> = {
   no_show: "Vắng mặt",
 };
 
+/** Vì sao lịch hẹn cần đổi giờ hoặc hủy. */
+export const actionReasonLabels: Record<ActionReason, string> = {
+  doctor_leave: "Bác sĩ nghỉ",
+  holiday: "Nghỉ lễ",
+  shift_removed: "Bác sĩ đổi ca",
+  doctor_inactive: "Bác sĩ ngừng nhận khám",
+};
+
 export const channelLabels: Record<Channel, string> = { web: "Web", ai_chat: "Trợ lý AI", counter: "Quầy" };
 
 export const relationLabels: Record<Relation, string> = {
@@ -81,7 +90,7 @@ export const dayStatusShortLabels: Record<DayStatus, string> = {
   leave: "Nghỉ",
   holiday: "Nghỉ lễ",
   full: "Kín lịch",
-  past: "Đã qua",
+  past: "Hết giờ",
   out_of_range: "Chưa mở",
 };
 
@@ -141,4 +150,5 @@ export const mailKindLabels: Record<MailKind, string> = {
   booking_cancelled: "Hủy lịch hẹn",
   remind_24h: "Nhắc trước 24 giờ",
   remind_2h: "Nhắc trước 2 giờ",
+  booking_affected: "Lịch cần đổi giờ",
 };

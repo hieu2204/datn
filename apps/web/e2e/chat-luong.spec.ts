@@ -64,7 +64,7 @@ async function pagesOf(who: Who | null, page: Page): Promise<string[]> {
       "/dat-lich?buoc=4&bac-si=le-minh",
     ];
   }
-  if (who === "acc-letan") return ["/le-tan", "/le-tan/hang-doi", "/le-tan/check-in", "/le-tan/dat-ho", "/le-tan/tra-cuu", "/le-tan/lich-bac-si"];
+  if (who === "acc-letan") return ["/le-tan", "/le-tan/can-xu-ly", "/le-tan/hang-doi", "/le-tan/check-in", "/le-tan/dat-ho", "/le-tan/tra-cuu", "/le-tan/lich-bac-si"];
   if (who === "acc-bs-minh") return ["/bs", "/bs/tuan"];
   return ["/quan-tri", "/quan-tri/bac-si", "/quan-tri/bang-gia", "/quan-tri/tai-khoan", "/quan-tri/nhat-ky", "/nhan-vien/doi-mat-khau", "/quan-tri/danh-gia", "/quan-tri/tri-thuc", "/quan-tri/log-ai", "/quan-tri/cai-dat"];
 }

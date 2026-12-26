@@ -1,7 +1,7 @@
 import { Clock, Mail, MapPin, MessageCircle, Phone, TriangleAlert } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { ADDRESS, EMERGENCY_NUMBER, footerNav, HOTLINE, HOTLINE_HOURS, SUPPORT_EMAIL, telHref } from "@/lib/site";
+import { ADDRESS, EMERGENCY_CALLS, EMERGENCY_TEXT, footerNav, HOTLINE, HOTLINE_HOURS, SUPPORT_EMAIL, telHref } from "@/lib/site";
 import { Button } from "@/components/ui/button";
 import { Logo } from "./logo";
 
@@ -50,7 +50,7 @@ export function Footer() {
             </p>
             <p className={factClasses}>
               <Phone aria-hidden />
-              Hotline {HOTLINE} · Cấp cứu {EMERGENCY_NUMBER}
+              Hotline {HOTLINE} · Cấp cứu {EMERGENCY_TEXT}
             </p>
             <p className={factClasses}>
               <Mail aria-hidden />
@@ -58,13 +58,18 @@ export function Footer() {
                 {SUPPORT_EMAIL}
               </a>
             </p>
-            <a
-              href={telHref(EMERGENCY_NUMBER)}
-              className="touch-target inline-flex h-7 w-fit items-center gap-2 rounded-full bg-warning-bg px-3.5 text-xs font-semibold text-ink hover:brightness-95"
-            >
-              <TriangleAlert aria-hidden className="size-3.5 text-warning" />
-              Cấp cứu 24/7 · gọi {EMERGENCY_NUMBER}
-            </a>
+            <p className="flex flex-wrap gap-2">
+              {EMERGENCY_CALLS.map((number) => (
+                <a
+                  key={number}
+                  href={telHref(number)}
+                  className="touch-target inline-flex h-7 w-fit items-center gap-2 rounded-full bg-warning-bg px-3.5 text-xs font-semibold text-ink hover:brightness-95"
+                >
+                  <TriangleAlert aria-hidden className="size-3.5 text-warning" />
+                  Cấp cứu 24/7 · gọi {number}
+                </a>
+              ))}
+            </p>
           </div>
           {footerNav.map((group) => (
             <nav key={group.title} aria-label={group.title}>

@@ -8,6 +8,7 @@ import { useCallback, useState } from "react";
 import { api, ApiError, isApiError } from "@/lib/api/client";
 import type { Appointment, Hold, SlotRef } from "@/lib/api/types";
 import { errorMessage } from "@/lib/errors";
+import { AffectedNotice } from "@/features/account/affected-notice";
 import { formatDateLong, formatTime } from "@/lib/format";
 import { HOTLINE, telHref } from "@/lib/site";
 import { patientLabel } from "@/components/domain/appointment";
@@ -104,6 +105,7 @@ function RescheduleForm({ appointment }: { appointment: Appointment }) {
   const moveError = isApiError(move.error, "HOLD_EXPIRED") ? null : move.error;
   const error = moveError ?? (isApiError(slotError, "UNAUTHENTICATED", "SESSION_EXPIRED") ? null : slotError);
   const remaining = appointment.max_reschedules - appointment.reschedule_count;
+  const affected = appointment.needs_action_reason !== null;
   const submit = () => hold && move.mutate(hold.hold_id);
 
   return (
@@ -111,9 +113,11 @@ function RescheduleForm({ appointment }: { appointment: Appointment }) {
       {hold && !submitting && <HoldAlarm hold={hold} onExpire={onExpire} />}
       <StepCard className="flex flex-col gap-6">
         <DoctorBanner doctor={doctor} />
-        <Alert tone="info">
-          Bạn còn đổi được {remaining} lần. Lịch cũ vẫn giữ nguyên tới khi bạn bấm Xác nhận đổi lịch.
-        </Alert>
+        {affected ? (
+          <AffectedNotice appointment={appointment} choosing />
+        ) : (
+          <Alert tone="info">Bạn còn đổi được {remaining} lần. Lịch cũ vẫn giữ nguyên tới khi bạn bấm Xác nhận đổi lịch.</Alert>
+        )}
         {Boolean(error) && <BookingError error={error} onPickSlot={(slot: SlotRef) => void requestHold({ doctorId: slot.doctor_id, startsAt: slot.starts_at }, hold !== null)} />}
         <SlotPicker
           doctorIds={[doctor.id]}
@@ -143,11 +147,11 @@ function RescheduleForm({ appointment }: { appointment: Appointment }) {
               Xác nhận đổi lịch
             </Button>
             <Button variant="ghost" asChild>
-              <Link href={`/tai-khoan/lich-hen/${code}`}>Giữ nguyên lịch cũ</Link>
+              <Link href={`/tai-khoan/lich-hen/${code}`}>{affected ? "Quay lại lịch hẹn" : "Giữ nguyên lịch cũ"}</Link>
             </Button>
           </>
         )}
-        {hospital && (
+        {hospital && !affected && (
           <p className="text-13 text-ink-muted">
             Đổi hoặc hủy được trước giờ khám ít nhất {hospital.policies.change_cancel_min_hours} tiếng, tối đa {hospital.policies.max_reschedules} lần.
           </p>
@@ -202,6 +206,7 @@ function RescheduleContent({ code }: { code: string }) {
   }
   if (!appointment) return <ErrorState error={error} onRetry={() => void refetch()} retrying={isFetching} />;
   if (!appointment.can_reschedule) {
+    if (appointment.needs_action_reason) return <AffectedNotice appointment={appointment} named />;
     // `blocked_reason` là mã lỗi như khi gọi đổi lịch thật, nên dùng chung bảng câu chữ.
     const reason = new ApiError(appointment.blocked_reason ?? "INVALID_STATE", "", 409);
     return (

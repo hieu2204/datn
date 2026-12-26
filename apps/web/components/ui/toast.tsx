@@ -14,9 +14,10 @@ export function toastError(error: unknown) {
 export function Toaster() {
   return (
     <Sonner
-      position="top-center"
-      offset={88}
-      mobileOffset={{ top: 72 }}
+      // Nằm dưới đáy để không che tiêu đề và ô tìm; điện thoại chừa chỗ cho thanh nút ghim ở đáy.
+      position="bottom-center"
+      offset={24}
+      mobileOffset={{ bottom: 120 }}
       containerAriaLabel="Thông báo"
       icons={{
         success: <CircleCheck className="size-5 text-success" />,

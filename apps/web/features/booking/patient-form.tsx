@@ -2,8 +2,8 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { useEffect, useRef, useState } from "react";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { api, isApiError } from "@/lib/api/client";
 import type { Gender, Patient, Relation } from "@/lib/api/types";
@@ -11,6 +11,7 @@ import { getServerNow } from "@/lib/clock";
 import { applyFormError } from "@/lib/errors";
 import { toDateStr } from "@/lib/format";
 import { genderLabels, relationLabels } from "@/lib/labels";
+import { useMe } from "@/lib/session";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { RadioGroup } from "@/components/ui/choice";
@@ -45,9 +46,14 @@ interface PatientFormProps {
   defaultName?: string;
   onSaved: (patient: Patient) => void;
   onCancel?: () => void;
+  /** Có thì biểu mẫu không vẽ nút: trang đặt nút gửi riêng bằng thuộc tính `form`. */
+  formId?: string;
+  onBusyChange?: (busy: boolean) => void;
 }
 
-export function PatientForm({ patient, hasSelf, defaultName = "", onSaved, onCancel }: PatientFormProps) {
+export function PatientForm({ patient, hasSelf, defaultName = "", onSaved, onCancel, formId, onBusyChange }: PatientFormProps) {
+  const { me } = useMe();
+  const formRef = useRef<HTMLFormElement>(null);
   const client = useQueryClient();
   const [formError, setFormError] = useState<string | null>(null);
   const startAsSelf = !patient && !hasSelf;
@@ -62,7 +68,13 @@ export function PatientForm({ patient, hasSelf, defaultName = "", onSaved, onCan
       bhyt_number: "",
     },
   });
-  const { errors, isSubmitting } = formState;
+  const { errors, isSubmitting, submitCount } = formState;
+  const relation = useWatch({ control, name: "relation" });
+
+  // Nút gửi có thể nằm xa ô bị lỗi (ghim ở đáy màn hình điện thoại): đưa lỗi đầu tiên vào tầm mắt.
+  useEffect(() => {
+    if (submitCount > 0) formRef.current?.querySelector('[aria-invalid="true"], [role="alert"]')?.scrollIntoView({ block: "center" });
+  }, [submitCount]);
 
   async function submit({ phone, bhyt_number: bhyt, ...values }: Values) {
     setFormError(null);
@@ -72,6 +84,7 @@ export function PatientForm({ patient, hasSelf, defaultName = "", onSaved, onCan
       ...((bhyt || !patient) && { bhyt_number: digits(bhyt).toUpperCase() || null }),
     };
     const body = { ...values, ...secret };
+    onBusyChange?.(true);
     try {
       const saved = patient
         ? await api.patch("/patients/{patient_id}", { params: { patient_id: patient.id }, body })
@@ -81,12 +94,22 @@ export function PatientForm({ patient, hasSelf, defaultName = "", onSaved, onCan
     } catch (error) {
       if (isApiError(error, "LIMIT_PROFILES", "NOT_FOUND")) void client.invalidateQueries({ queryKey: PATIENTS_KEY });
       setFormError(applyFormError(error, setError, fields));
+    } finally {
+      onBusyChange?.(false);
     }
+  }
+
+  function phoneHint(): string {
+    if (patient?.phone_masked) return `Đang lưu ${patient.phone_masked}. Để trống nếu không đổi.`;
+    if (!me?.phone_masked) return "Nên nhập để bệnh viện gọi được khi cần.";
+    return relation === "self" ? `Để trống thì dùng số của tài khoản: ${me.phone_masked}` : `Không bắt buộc. Để trống thì bệnh viện gọi số của tài khoản: ${me.phone_masked}`;
   }
 
   const relations = (Object.keys(relationLabels) as Relation[]).filter((relation) => relation !== "self" || !hasSelf || patient?.relation === "self");
   return (
     <form
+      ref={formRef}
+      id={formId}
       noValidate
       onSubmit={(event) => {
         event.stopPropagation();
@@ -137,7 +160,7 @@ export function PatientForm({ patient, hasSelf, defaultName = "", onSaved, onCan
       <Field
         label="Số điện thoại"
         error={errors.phone?.message}
-        hint={patient?.phone_masked ? `Đang lưu ${patient.phone_masked}. Để trống nếu không đổi.` : "Không bắt buộc"}
+        hint={phoneHint()}
       >
         <Input type="tel" inputMode="tel" autoComplete="off" placeholder="0901234567" {...register("phone")} />
       </Field>
@@ -148,21 +171,23 @@ export function PatientForm({ patient, hasSelf, defaultName = "", onSaved, onCan
       >
         <Input autoComplete="off" autoCapitalize="characters" placeholder="DN4010123456721" {...register("bhyt_number")} />
       </Field>
-      <div className="flex flex-col-reverse gap-2.5 sm:col-span-2 sm:flex-row sm:justify-end">
-        {onCancel && (
-          <Button variant="secondary" disabled={isSubmitting} onClick={onCancel}>
-            Quay lại
+      {!formId && (
+        <div className="flex flex-col-reverse gap-2.5 sm:col-span-2 sm:flex-row sm:justify-end">
+          {onCancel && (
+            <Button variant="secondary" disabled={isSubmitting} onClick={onCancel}>
+              Quay lại
+            </Button>
+          )}
+          <Button type="submit" loading={isSubmitting}>
+            {patient ? "Lưu thay đổi" : "Lưu người khám"}
           </Button>
-        )}
-        <Button type="submit" loading={isSubmitting}>
-          {patient ? "Lưu thay đổi" : "Lưu người khám"}
-        </Button>
-      </div>
+        </div>
+      )}
     </form>
   );
 }
 
-interface PatientDialogProps extends Omit<PatientFormProps, "onCancel"> {
+interface PatientDialogProps extends Omit<PatientFormProps, "onCancel" | "formId" | "onBusyChange"> {
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }

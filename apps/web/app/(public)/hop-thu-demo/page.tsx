@@ -5,13 +5,13 @@ import { Alert } from "@/components/ui/alert";
 import { Mailbox } from "@/features/public/mailbox";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Hộp thư giả" };
+export const metadata: Metadata = { title: "Hộp thư demo" };
 
 export default function MailboxPage() {
   return (
     <div className="container-page flex flex-col gap-5 py-6 lg:py-8">
-      <PageHeader title="Hộp thư giả" icon={Mail} size="lg" />
-      <Alert tone="info">Bản demo không gửi email thật. Mọi thư của hệ thống nằm ở đây và ai mở trang này cũng xem được.</Alert>
+      <PageHeader title="Hộp thư demo" icon={Mail} size="lg" />
+      <Alert tone="info">Trang này chỉ dành cho bản demo: giữ bản sao mọi thư hệ thống tạo ra, và ai mở trang cũng xem được. Đừng dùng thông tin thật.</Alert>
       <Mailbox />
     </div>
   );

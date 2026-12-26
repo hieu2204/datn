@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { StaffShell } from "@/components/layout/staff-shell";
+import { ReceptionShell } from "@/features/staff/reception-shell";
 
 export default function Layout({ children }: { children: ReactNode }) {
-  return <StaffShell role="receptionist">{children}</StaffShell>;
+  return <ReceptionShell>{children}</ReceptionShell>;
 }

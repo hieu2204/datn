@@ -71,7 +71,7 @@ export function AppointmentCard({ appointment, href = `/tai-khoan/lich-hen/${app
                 {doctor.display_name} · {doctor.department.name}
               </Link>
             </Heading>
-            <StatusBadge status={appointment.status} />
+            <StatusBadge status={appointment.status} affected={Boolean(appointment.needs_action_reason)} />
           </div>
           <p className="mt-1.5 flex items-start gap-2 text-sm text-ink-muted">
             <Clock aria-hidden className="mt-0.5 size-4 shrink-0" />
