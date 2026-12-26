@@ -1,0 +1,143 @@
+# Máy chủ thật. Chạy trong thư mục deploy, xem README.md:
+#   docker compose --env-file .env.production -f docker-compose.prod.yml <lệnh>
+name: antam-prod
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: 10m, max-file: "5" }
+
+x-hardening: &hardening
+  restart: unless-stopped
+  init: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  logging: *logging
+
+x-api: &api
+  <<: *hardening
+  image: antam-api
+  build:
+    context: ..
+    dockerfile: deploy/api.Dockerfile
+  read_only: true
+  tmpfs: [/tmp]
+  networks: [inside, outside]
+  environment:
+    APP_ENV: production
+    COOKIE_SECURE: "true"
+    WEB_ORIGIN: https://${SITE_DOMAIN:?Chưa điền SITE_DOMAIN}
+    # Mật khẩu nằm trong URL nên chỉ dùng chữ và số, xem README.
+    DATABASE_URL: postgresql+psycopg://antam:${POSTGRES_PASSWORD:?Chưa điền POSTGRES_PASSWORD}@db:5432/antam
+    APP_SECRET: ${APP_SECRET:?Chưa điền APP_SECRET}
+    MAIL_MODE: ${MAIL_MODE:-smtp}
+    SMTP_HOST: ${SMTP_HOST:-}
+    SMTP_PORT: ${SMTP_PORT:-587}
+    SMTP_SECURITY: ${SMTP_SECURITY:-starttls}
+    SMTP_USER: ${SMTP_USER:-}
+    SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+    SMTP_FROM: ${SMTP_FROM:-}
+    GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+    GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+    ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    AI_MODEL: ${AI_MODEL:-claude-opus-5-6}
+  depends_on:
+    db: { condition: service_healthy }
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    logging: *logging
+    networks: [inside]
+    environment:
+      POSTGRES_USER: antam
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Chưa điền POSTGRES_PASSWORD}
+      POSTGRES_DB: antam
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C.UTF-8"
+    # Hai dòng cuối: mặc định PostgreSQL chép cả dòng dữ liệu vi phạm ràng buộc và câu lệnh vào log.
+    command:
+      - postgres
+      - -c
+      - shared_buffers=128MB
+      - -c
+      - max_connections=50
+      - -c
+      - log_error_verbosity=terse
+      - -c
+      - log_min_error_statement=panic
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U antam -d antam"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    <<: *api
+    mem_limit: 512m
+    healthcheck:
+      # /health trả 503 khi CSDL hỏng, urlopen coi đó là lỗi.
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8010/api/v1/health', timeout=8)
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  worker:
+    <<: *api
+    command: ["python", "-m", "app.worker"]
+    mem_limit: 256m
+
+  web:
+    <<: *hardening
+    image: antam-web
+    build:
+      context: ..
+      dockerfile: deploy/web.Dockerfile
+      args:
+        API_INTERNAL_URL: http://api:8010
+        WEB_ORIGIN: https://${SITE_DOMAIN:?Chưa điền SITE_DOMAIN}
+    networks: [outside]
+    # Web không cần và không được nhận bí mật nào.
+    environment:
+      API_INTERNAL_URL: http://api:8010
+      WEB_ORIGIN: https://${SITE_DOMAIN:?Chưa điền SITE_DOMAIN}
+    mem_limit: 512m
+    depends_on:
+      api: { condition: service_healthy }
+
+  caddy:
+    <<: *hardening
+    image: caddy:2.11.9-alpine
+    cap_add: [NET_BIND_SERVICE]
+    networks: [outside]
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?Chưa điền SITE_DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    mem_limit: 128m
+    depends_on: [web]
+
+networks:
+  # CSDL chỉ ở mạng này, không ra được internet. api và worker cần thêm mạng ngoài để gửi thư.
+  inside:
+    internal: true
+  outside:
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:

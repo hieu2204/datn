@@ -13,7 +13,20 @@ services:
       POSTGRES_DB: antam
       # Cùng một thứ tự sắp xếp trên mọi máy; tìm kiếm tiếng Việt dùng cột đã bỏ dấu.
       POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C.UTF-8"
-    command: ["postgres", "-c", "shared_buffers=128MB", "-c", "max_connections=50"]
+    # Hai dòng cuối: mặc định PostgreSQL chép cả dòng dữ liệu vi phạm ràng buộc và câu lệnh vào log.
+    command:
+      - postgres
+      - -c
+      - shared_buffers=128MB
+      - -c
+      - max_connections=50
+      - -c
+      - log_error_verbosity=terse
+      - -c
+      - log_min_error_statement=panic
+    logging:
+      driver: json-file
+      options: { max-size: 10m, max-file: "3" }
     volumes:
       - antam_pgdata:/var/lib/postgresql/data
     mem_limit: 512m

@@ -1,0 +1,22 @@
+# Caddy tự xin và gia hạn chứng chỉ HTTPS cho tên miền này. Không bật log truy cập: địa chỉ có thể
+# chứa từ khóa tìm kiếm về bệnh.
+{$SITE_DOMAIN} {
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+	request_body {
+		max_size 1MB
+	}
+
+	# Nén sẽ gom các mẩu trả lời của trợ lý lại, nên chừa đường chat ra.
+	@compressible not path /api/v1/chat/*
+	encode @compressible zstd gzip
+
+	handle /api/* {
+		reverse_proxy api:8010
+	}
+	handle {
+		reverse_proxy web:3100
+	}
+}

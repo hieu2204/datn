@@ -1,0 +1,9 @@
+# Chỉ đưa vào những gì Dockerfile cần; .env và bản sao lưu không bao giờ vào image.
+*
+!apps/api/requirements.txt
+!apps/api/alembic.ini
+!apps/api/alembic
+!apps/api/app
+!an-tam-data
+**/__pycache__
+**/.env*

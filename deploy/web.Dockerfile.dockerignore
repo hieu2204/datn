@@ -1,0 +1,10 @@
+# Chỉ đưa vào những gì Dockerfile cần; .env không bao giờ vào image.
+*
+!apps/web
+apps/web/node_modules
+apps/web/.next
+apps/web/test-results
+apps/web/playwright-report
+apps/web/e2e
+**/*.tsbuildinfo
+**/.env*

@@ -2,6 +2,7 @@
 .env
 .env.*
 !.env.example
+!.env.production.example
 
 # Trạng thái chạy
 .heavy.lock
@@ -9,6 +10,10 @@
 .run/
 logs/
 *.log
+
+# Bản sao lưu có dữ liệu cá nhân
+backups/
+*.dump
 
 # Python
 .venv/

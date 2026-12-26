@@ -25,7 +25,20 @@ function Test-Port([int]$port) {
     try { $client.Connect('127.0.0.1', $port); return $true } catch { return $false } finally { $client.Close() }
 }
 
+# Start-Process overwrites its log files: move the previous run aside, keep the last 5 of each.
+function Save-OldLog([string]$file) {
+    $path = Join-Path $logDir $file
+    if (-not (Test-Path $path)) { return }
+    $old = Get-Item $path
+    if ($old.Length -eq 0) { return }
+    Move-Item $path (Join-Path $logDir ('{0}.{1:yyyyMMdd-HHmmss}.log' -f $old.BaseName, $old.LastWriteTime)) -Force
+    Get-ChildItem $logDir -Filter "$($old.BaseName).*-*.log" | Sort-Object Name -Descending |
+        Select-Object -Skip 5 | Remove-Item
+}
+
 function Start-Part([string]$name, [string]$exe, [string[]]$arguments, [string]$workDir) {
+    Save-OldLog "$name.out.log"
+    Save-OldLog "$name.err.log"
     $process = Start-Process -FilePath $exe -ArgumentList $arguments -WorkingDirectory $workDir `
         -WindowStyle Hidden -PassThru `
         -RedirectStandardOutput (Join-Path $logDir "$name.out.log") `

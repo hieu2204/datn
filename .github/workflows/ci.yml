@@ -1,0 +1,123 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# Không dùng bí mật nào: mật khẩu và khóa dưới đây chỉ sống trong máy chạy CI.
+env:
+  PYTHON_VERSION: "3.13.14"
+  NODE_VERSION: "24.22.0"
+
+jobs:
+  api-static:
+    name: API - ruff, hợp đồng, OpenAPI
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: apps/api
+    env:
+      # Các bước này chỉ nạp mã, không nối CSDL.
+      DATABASE_URL: postgresql+psycopg://antam:ci@127.0.0.1:15432/antam
+      APP_SECRET: chi-dung-trong-ci-khong-phai-bi-mat-that
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: apps/api/requirements.txt
+      - run: pip install -r requirements.txt
+      - run: python -m ruff check .
+      - run: python -m ruff format --check .
+      - name: Ứng dụng khớp docs/HOP-DONG-KY-THUAT.md
+        run: python -m tests.contract
+      - name: openapi.json còn mới
+        run: python -m app.openapi_export --check
+      - name: Dữ liệu mẫu hợp lệ
+        run: python ../../an-tam-data/tools/validate_seed.py
+
+  api-test:
+    name: API - pytest ${{ matrix.package }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [g0, g1, g2, g3, g7]
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: antam
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: antam
+          POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C.UTF-8"
+        ports:
+          - 15432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U antam -d antam"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    defaults:
+      run:
+        working-directory: apps/api
+    env:
+      # Test tự tạo CSDL antam_test_<gói> bằng tài khoản này, không đụng CSDL antam.
+      DATABASE_URL: postgresql+psycopg://antam:ci@127.0.0.1:15432/antam
+      APP_SECRET: chi-dung-trong-ci-khong-phai-bi-mat-that
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: apps/api/requirements.txt
+      - run: pip install -r requirements.txt
+      - run: python -m pytest tests/${{ matrix.package }} -q
+
+  web:
+    name: Web - kiểu, lint, test, build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: apps/web
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - run: npm ci
+      - name: schema.d.ts khớp openapi.json
+        run: |
+          npm run gen:api
+          git diff --exit-code -- lib/api/schema.d.ts
+      # next-env.d.ts và kiểu của route không nằm trong git, tsc cần chúng.
+      - run: npx --no-install next typegen
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run check:hex
+      - run: npm run test:unit
+      - run: npm run build

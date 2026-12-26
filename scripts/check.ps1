@@ -26,7 +26,7 @@ Write-Host '=== secrets'
 Push-Location $root
 try {
     $keyFiles = git grep --untracked -lE 'sk-ant-[A-Za-z0-9_-]{20,}'
-    $envFiles = git ls-files --cached --others --exclude-standard | Where-Object { $_ -match '(^|/)\.env($|\.)' -and $_ -notmatch '\.env\.example$' }
+    $envFiles = git ls-files --cached --others --exclude-standard | Where-Object { $_ -match '(^|/)\.env($|\.)' -and $_ -notmatch '\.env(\.production)?\.example$' }
     $keyFiles; $envFiles
     $results['secrets'] = [int][bool]($keyFiles -or $envFiles)
 } finally { Pop-Location }
@@ -45,6 +45,8 @@ if ($Web) {
     if (Test-Path (Join-Path $webDir 'node_modules')) {
         Invoke-Check 'tsc' $webDir @('npx', '--no-install', 'tsc', '--noEmit')
         Invoke-Check 'eslint' $webDir @('npx', '--no-install', 'eslint', '.')
+        Invoke-Check 'check:hex' $webDir @('npm', 'run', 'check:hex')
+        Invoke-Check 'test:unit' $webDir @('npm', 'run', 'test:unit')
     } else {
         Write-Warning 'apps\web has no node_modules, web checks did not run'
         $results['web'] = 1
