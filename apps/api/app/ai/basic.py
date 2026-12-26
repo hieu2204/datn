@@ -17,6 +17,7 @@ from app.ai.tools import ToolContext, ToolResult
 from app.ai.vn import Text
 from app.core import clock, settings_store
 from app.core.db import SessionLocal
+from app.core.emergency import CALL_EMERGENCY
 from app.enums import Relation, Session, TriageLevel
 from app.models import Department, Doctor, Holiday
 from app.schemas.chat import (
@@ -36,7 +37,7 @@ from app.schemas.common import DayOut, DoctorBrief, SlotOut, SlotRef
 
 HOTLINE = redflags.HOTLINE
 REMIND_115 = (
-    "Bạn từng mô tả dấu hiệu nguy hiểm: nếu còn các dấu hiệu đó, hãy gọi 115 hoặc đến khoa Cấp cứu "
+    f"Bạn từng mô tả dấu hiệu nguy hiểm: nếu còn các dấu hiệu đó, hãy gọi {CALL_EMERGENCY}, hoặc đến khoa Cấp cứu "
     "gần nhất ngay."
 )
 
@@ -174,7 +175,7 @@ _BARE_PRICE = (
 )
 # Luật cấp cứu dò theo mẫu câu nên không thể bắt hết mọi cách kể: câu gợi ý khoa luôn nhắc 115.
 _URGENT = (
-    "Nếu có dấu hiệu nặng lên nhanh như khó thở, đau dữ dội, lơ mơ, yếu liệt hay chảy máu nhiều, hãy gọi 115 ngay, "
+    f"Nếu có dấu hiệu nặng lên nhanh như khó thở, đau dữ dội, lơ mơ, yếu liệt hay chảy máu nhiều, hãy gọi {CALL_EMERGENCY} ngay, "
     "đừng chờ lịch khám."
 )
 _WHO_LABEL = {"female": " nữ", "male": " nam"}
@@ -221,7 +222,7 @@ _WHERE = "(ở đâu|tầng mấy|tầng nào|chỗ nào|phòng nào|nhà nào|k
 def reply(turn: Turn) -> Reply:
     engine = _Engine(turn)
     answer = engine.answer()
-    if turn.level == TriageLevel.red and "115" not in answer.text:
+    if turn.level == TriageLevel.red and CALL_EMERGENCY not in answer.text:
         answer.text = f"{answer.text}\n\n{REMIND_115}"
     return answer
 
@@ -333,7 +334,7 @@ class _Engine:
                 return answer
         return Reply(
             "Cuộc trò chuyện này có dấu hiệu khẩn cấp nên mình không đặt lịch ở đây. Nếu vẫn còn dấu hiệu "
-            f"nguy hiểm, hãy gọi 115 hoặc đến khoa Cấp cứu gần nhất ngay, đừng chờ lịch khám.\n\n"
+            f"nguy hiểm, hãy gọi {CALL_EMERGENCY}, hoặc đến khoa Cấp cứu gần nhất ngay, đừng chờ lịch khám.\n\n"
             "Khi tình trạng đã ổn và bạn muốn đặt khám thường, hãy mở cuộc trò chuyện mới, hoặc gọi "
             f"hotline {HOTLINE}."
         )
@@ -341,6 +342,8 @@ class _Engine:
     # --- Câu hỏi an toàn ---
 
     def ask_safety(self, lead: str) -> Reply:
+        if advice := redflags.first_aid(self.state.get("pending", [])):
+            lead = f"{lead}\n\n{advice}".strip()
         question = redflags.question(self.state.get("pending", []))
         options = [
             TriageOption(value="yes", label="Có, đang có dấu hiệu này"),
@@ -373,7 +376,7 @@ class _Engine:
             answer = self.show_doctors()
         else:
             answer = self.suggest()
-        answer.text = f"Cảm ơn bạn. {answer.text}\n\nNếu có lúc nào dấu hiệu nặng lên, hãy gọi 115 ngay, đừng chờ lịch khám."
+        answer.text = f"Cảm ơn bạn. {answer.text}\n\nNếu có lúc nào dấu hiệu nặng lên, hãy gọi {CALL_EMERGENCY} ngay, đừng chờ lịch khám."
         return answer
 
     # --- Chuyện phiếm, từ chối ---
@@ -388,7 +391,7 @@ class _Engine:
             )
         if text.has(_HUMAN):
             return Reply(
-                f"Bạn gọi hotline {HOTLINE} để gặp nhân viên nhé. Trường hợp khẩn cấp hãy gọi 115."
+                f"Bạn gọi hotline {HOTLINE} để gặp nhân viên nhé. Trường hợp khẩn cấp hãy gọi {CALL_EMERGENCY}."
             )
         busy = bool(
             self.when
@@ -558,25 +561,65 @@ class _Engine:
         self.state["department_id"] = self._department()
         if gender:
             return self.show_doctors()
-        result = self.tool("find_doctors", self._doctor_filter())
-        if not result.data:
+        found, day = self._open_doctors()
+        if not found:
             return self.show_doctors()
+        when = self._asked_time(day)
         name = self.departments[self.state["department_id"]].name
         who = _WHO_LABEL.get(self.state.get("gender"), "")
         if cheapest:
-            items = sorted(result.data, key=lambda item: item.fee)
+            items = sorted(found, key=lambda item: item.fee)
             low = [item.display_name for item in items if item.fee == items[0].fee]
             among = f" trong các bác sĩ{who}" if who else ""
-            lead = f"Phí khám thấp nhất{among} ở khoa {name} là {money(items[0].fee)}, với {' và '.join(low)}."
+            lead = f"Phí khám thấp nhất{among} ở khoa {name}{when} là {money(items[0].fee)}, với {' và '.join(low)}."
         else:
-            items = sorted(result.data, key=lambda item: -item.years_experience)
+            items = sorted(found, key=lambda item: -item.years_experience)
             lead = (
                 "Mình không xếp hạng bác sĩ giỏi hay kém. Để bạn tham khảo, ở khoa "
-                f"{name} {items[0].display_name} có nhiều năm kinh nghiệm nhất ({items[0].years_experience} năm). "
+                f"{name}{when} {items[0].display_name} có nhiều năm kinh nghiệm nhất ({items[0].years_experience} năm). "
                 "Bạn xem thêm hướng chuyên sâu và đánh giá trong hồ sơ từng bác sĩ."
             )
         self._remember_shown(items, topic=items[0].id)
         return Reply(f"{lead} Bạn chọn một giờ để giữ chỗ nhé.", cards=[DoctorsCard(items=items)])
+
+    def _open_doctors(self) -> tuple[list[Any], date | None]:
+        """Bác sĩ của khoa còn trống đúng ngày, buổi, giờ đã nêu; kèm ngày tìm thấy.
+
+        Khoảng nhiều ngày thì thử lần lượt tới ngày đầu tiên có bác sĩ, vì tool lọc theo một ngày.
+        """
+        if self._time("at") or self._time("after") or self._time("before"):
+            return self._doctors_free_at(), None
+        first, last = self._dates()
+        days = (
+            [first + timedelta(days=i) for i in range((last - first).days + 1)] if first else [None]
+        )
+        for day in days[:7]:
+            if day and day < self.today:
+                continue
+            found = self.tool(
+                "find_doctors",
+                {
+                    **self._doctor_filter(),
+                    "date": day and str(day),
+                    "session": self.state.get("session"),
+                },
+            ).data
+            if found:
+                return found, day
+        return [], None
+
+    def _asked_time(self, day: date | None) -> str:
+        """Phần ngày giờ chèn vào câu trả lời, để người đọc biết đã lọc theo gì."""
+        bounds = (("lúc", "at"), ("từ", "after"), ("trước", "before"))
+        parts = [f"{word} {value:%H:%M}" for word, key in bounds if (value := self._time(key))]
+        if not parts and (session := self.state.get("session")):
+            parts.append("buổi sáng" if session == Session.morning else "buổi chiều")
+        first, last = self._dates()
+        if day or (first and first == last):
+            parts.append(nlu.describe_day(day or first, self.today))
+        elif first and last:
+            parts.append(f"từ {first:%d/%m} đến {last:%d/%m}")
+        return "".join(f" {part}" for part in parts)
 
     def _doctor_filter(self) -> dict[str, Any]:
         return {
@@ -1107,24 +1150,12 @@ class _Engine:
             found := self._doctors_at(department.name, who)
         ):
             return found
-        # Tool lọc theo một ngày; khoảng nhiều ngày thì thử lần lượt tới ngày đầu tiên có bác sĩ.
-        days = (
-            [first + timedelta(days=i) for i in range((last - first).days + 1)] if first else [None]
-        )
-        result = None
-        for day in days[:7]:
-            if day and day < self.today:
-                continue
-            result = self.tool(
-                "find_doctors", {**arguments, "date": day and str(day), "session": session}
-            )
-            if result.data:
-                break
+        found, day = self._open_doctors()
         wanted = self._when_text()
-        if result and result.data:
+        if found:
             limited = bool(first or session)
-            self._remember_shown(result.data)
-            some = "các bác sĩ" if len(result.data) > 1 else "một bác sĩ"
+            self._remember_shown(found)
+            some = "các bác sĩ" if len(found) > 1 else "một bác sĩ"
             text = (
                 f"Khoa {department.name} có {some}{who} còn giờ trống"
                 + (f" {wanted}" if limited else "")
@@ -1134,7 +1165,7 @@ class _Engine:
                 text = f"Khoa {department.name}, gần nhất trong khoảng bạn chọn là {nlu.describe_day(day, self.today)}:"
             return Reply(
                 f"{text[:-1]}. Bạn chọn một giờ để giữ chỗ, hoặc xem thêm giờ của từng bác sĩ.",
-                cards=result.cards,
+                cards=[DoctorsCard(items=found)],
             )
         result = self.tool("find_doctors", arguments)
         if not result.data and who:
@@ -1158,8 +1189,8 @@ class _Engine:
             cards=result.cards,
         )
 
-    def _doctors_at(self, department: str, who: str) -> Reply | None:
-        """Bác sĩ trong khoa còn đúng giờ (hoặc khoảng giờ) người dùng nêu, thẻ chỉ hiện các giờ đó."""
+    def _doctors_free_at(self) -> list[Any]:
+        """Bác sĩ trong khoa còn đúng giờ (hoặc khoảng giờ) đã nêu, chỉ kèm các giờ đó."""
         first, last = self._dates()
         exact = self._time("at")
         items = []
@@ -1182,6 +1213,11 @@ class _Engine:
                         update={"next_slots": slots, "next_slots_date": fitting[0].date}
                     )
                 )
+        return items
+
+    def _doctors_at(self, department: str, who: str) -> Reply | None:
+        first, last = self._dates()
+        exact, items = self._time("at"), self._doctors_free_at()
         after, before = self._time("after"), self._time("before")
         bounds = (("lúc", exact), ("từ", after), ("trước", before))
         wanted = " ".join(f"{word} {value:%H:%M}" for word, value in bounds if value)

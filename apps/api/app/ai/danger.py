@@ -268,8 +268,8 @@ SIGNS: dict[str, dict[int, tuple[str, ...]]] = {
         CRITICAL: ("(tinh hoàn|bìu|hòn dái|trứng dái|!dái) ~8 (đau|sưng|thốn|đỏ)", "(đau|sưng|thốn|buốt) ~6 (tinh hoàn|bìu|hòn dái|trứng dái|!dái)", "(dương vật|!chim|cậu nhỏ) ~2 (cương|cứng) ~5 (tiếng|giờ|không xẹp|không xìu)", "cương ~5 (không (xẹp|xìu)|tiếng)"),
     },
     "keu_cuu": {
-        CRITICAL: ("không qua khỏi", "sắp (đi|mất) rồi", "gọi (ngay|giúp|giùm|gấp) 115"),
-        STRONG: ("115",),
+        CRITICAL: ("không qua khỏi", "sắp (đi|mất) rồi", "gọi (ngay|giúp|giùm|gấp) (115|113)"),
+        STRONG: ("115", "gọi 113"),
     },
     "chi": {
         STRONG: ("(chân|tay) ~2 (tím đen|đen dần|lạnh như đá)", "tím đen", "(bắp chân|bắp chuối|đùi|chân (trái|phải)|(một|1) (bên)? chân|bắp) ~3 sưng", "sưng ~3 (bắp chân|đùi|một chân|1 chân)"),
@@ -319,6 +319,8 @@ ELDER = "(ông|bà|!cụ|(bà|ông) cụ|<[6-9]\\d> tuổi|!nội|!ngoại)"
 
 # Lời than, thành ngữ, địa chỉ... bỏ đi trước khi tìm dấu hiệu.
 HARMLESS = (
+    "da ~2 chảy xệ", "(nấm ~1 kim|nấm kim châm|kim chi)", "nấm (rơm|hương|đùi gà|mỡ|bào ngư|linh chi|tuyết)",
+    "(!dằm|!giằm|dam (go|tre)|gai (tre|nhỏ|cây|nhọn|hoa hồng|xương rồng)) ~2 (đâm|ghim|cắm|găm|chích) ~1 (ngón|tay|chân|gan bàn)", "ngủ ~2 (đè|kê|gối) ~2 tay",
     "thuốc bổ máu", "đường # tháng #", "khám (tim|về tim)", "khám ~1 tim ~1 (tại|tai|ở|cho|mạch|định kỳ)", "!tìm", "tìm (bác sĩ|phòng|khoa|nhà)", "leo ~1 cầu thang", "giật ~1 (mí|cơ) mắt", "giật mí", "co cơ",
     "(mệt|đói|đợi|chờ|cười|buồn cười|ngon|đẹp|đông|nóng|run|sợ|hồi hộp|bận|vui|mắc cười|khát|!chán|rẻ|đắt|xinh|lâu) ~1 (muốn|gần|sắp|đến) (chết|xỉu|ngất|khóc)",
     "(mệt|đói|cười|ngon|đẹp|đông) (chết|xỉu|ngất)",
@@ -329,7 +331,15 @@ HARMLESS = (
     "(bị|bệnh) tiểu (buốt|rắt|đêm|nhiều|són)", "vết thương lòng", "(hỏi|xin) ~2 (bác sĩ|bs) ~1 (gọi)?",
 )  # fmt: skip
 # "Đau răng muốn chết": than đau, không phải muốn chết.
-ACCIDENTAL_CUT = "(kính|kiếng|kinh|máy|mảnh|thủy tinh|tôn) ~2 (cứa|cắt|rạch) ~3 tay"
+ACCIDENTAL_CUT = (
+    "((kính|kiếng|kinh|máy|mảnh|thủy tinh|tôn) ~2 (cứa|cắt|rạch) ~3 tay|bị ~2 (cứa|cắt|rạch) (vào|trúng)? tay|"
+    "(cứa|cắt|rạch) (vào|trúng) (tay|ngón))"
+)
+# "Ngủ li bì, gọi không dậy" là người bệnh lơ mơ, không phải "muốn ngủ một giấc không dậy nữa".
+UNROUSABLE = (
+    "((gọi|kêu|lay|đánh thức|réo|vỗ) ~4 (không|khó|chưa) ~3 (dậy|tỉnh|thức)|"
+    "ngủ ~1 (li bì|lịm|mê mệt) ~4 (không|khó) ~2 (dậy|tỉnh|thức))"
+)
 EXAGGERATION = "(đau|nhức|ê|buốt|ngứa|mỏi|rát|khó chịu|nóng|lạnh|tức) ~4 (muốn|gần) chết"
 # Không còn chuyện gì đáng ngại: xét riêng phần kể sau mốc này.
 SETTLED = (
@@ -506,7 +516,7 @@ def is_worrying_story(text: Text) -> bool:
 
 
 def self_harm(text: Text, hits: Finder) -> Score:
-    text = _strip(text, (*HARMLESS, ACCIDENTAL_CUT))
+    text = _strip(text, (*HARMLESS, ACCIDENTAL_CUT, UNROUSABLE))
     while match := text.find(EXAGGERATION):
         text = text.cut(match)
     levels = _levels(text, SELF_HARM, hits)

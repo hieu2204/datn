@@ -3,7 +3,7 @@
   "type": "Bệnh viện đa khoa (giả định cho đồ án)",
   "address": "Số 1 Đường Minh Họa, Quận Mẫu, TP. Đô Án",
   "hotline": "1900 0000",
-  "emergency": "115",
+  "emergency": "115 hoặc 113",
   "email": "hotro@antam.example",
   "hours": {
     "weekday": "Thứ Hai – Thứ Sáu: 7:00 – 17:00 (nghỉ trưa 11:30 – 13:00)",

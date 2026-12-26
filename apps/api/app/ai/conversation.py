@@ -21,6 +21,7 @@ from app.ai.privacy import redact
 from app.ai.tools import ToolContext
 from app.core import clock, rate_limit, settings_store
 from app.core.db import SessionLocal
+from app.core.emergency import CALL_EMERGENCY
 from app.core.errors import AppError, ErrorCode
 from app.core.security import Actor
 from app.enums import ChatEngine, MessageRole, Relation, TriageLevel
@@ -53,6 +54,11 @@ from app.services import booking
 logger = logging.getLogger("antam.ai")
 
 GUEST_LIMIT, ALL_GUESTS_LIMIT, ACCOUNT_LIMIT, HOUR = 10, 200, 30, 3600
+# Tin có dấu hiệu nguy hiểm không bị chặn, nhưng quá số này thì trả lời mà không ghi thêm tin nào,
+# để không ai làm đầy CSDL bằng câu cấp cứu giả.
+SAFETY_GUEST_LIMIT, SAFETY_ALL_GUESTS_LIMIT, SAFETY_ACCOUNT_LIMIT = 30, 1000, 60
+# Người đang nguy cấp không chờ khóa CSDL lâu hơn mức này.
+EMERGENCY_LOCK_TIMEOUT = "5s"
 PING_SECONDS = 15.0
 TITLE_LENGTH = 48
 _LEVELS = [TriageLevel.normal, TriageLevel.yellow, TriageLevel.red]
@@ -63,7 +69,8 @@ BOOKING_CARDS = {"departments", "doctors", "slots", "booking", "hold_exists", "t
 
 EMERGENCY_TEXT = (
     "Mình không thể chẩn đoán bệnh qua tin nhắn, nhưng điều bạn mô tả cần được giúp đỡ ngay. "
-    "Hãy gọi 115 hoặc đến khoa Cấp cứu gần nhất. Mình dừng việc đặt lịch trong cuộc trò chuyện này."
+    f"Hãy gọi {CALL_EMERGENCY}, hoặc đến khoa Cấp cứu gần nhất. "
+    "Mình dừng việc đặt lịch trong cuộc trò chuyện này."
 )
 
 _cards = TypeAdapter(list[Card])
@@ -102,6 +109,8 @@ class Prepared:
     cleared: bool = False
     # Đã trả lời tin này rồi (web gửi lại cùng client_message_id).
     stored: ChatMessage | None = None
+    # False: tin chưa vào CSDL (lỗi, hoặc vượt trần an toàn), câu trả lời cũng không lưu.
+    saved: bool = True
 
 
 # --- Đọc ------------------------------------------------------------------------
@@ -157,6 +166,8 @@ class _Triage:
     cleared: bool
     state: dict[str, Any]
     emergency: EmergencyData | None
+    # Tin mức vàng đang cần câu hỏi an toàn. Câu trả lời là mẫu cố định, không gọi model.
+    asks: bool = False
 
 
 def _triage(
@@ -193,7 +204,8 @@ def _triage(
         asked, pending = [*asked, *new], True
     state |= {"pending": asked, "cleared": cleared}
     level = max(level, result.level, key=_LEVELS.index)
-    return _Triage(level, pending, bool(new), just_cleared and not new, state, None)
+    asks = pending and result.level == TriageLevel.yellow
+    return _Triage(level, pending, bool(new), just_cleared and not new, state, None, asks)
 
 
 def _title(message: str) -> str:
@@ -228,98 +240,158 @@ def _find_reply(db: Session, sent: Message) -> Message | None:
 def prepare(owner: Owner, body: ChatMessageIn) -> Prepared:
     """Chạy trước khi mở luồng nên lỗi ở đây trả JSON bình thường.
 
-    Dấu hiệu nguy hiểm được xét và ghi lại trước mọi giới hạn: hết lượt hỏi vẫn thấy 115.
+    Dấu hiệu nguy hiểm được xét trước mọi giới hạn, và tin mức đỏ thì lỗi gì cũng vẫn thấy 115.
     """
     message = redact(body.text)
-    with SessionLocal() as db:
-        conversation = find_owned(db, owner, body.conversation_id) if body.conversation_id else None
-        sent = _find_sent(db, owner, body)
-        if sent and (reply := _find_reply(db, sent)):
-            return _replay(db, sent, reply, body, owner)
-        history = _user_texts(db, conversation, sent)
-        urgent = _triage(conversation, history, message, body).emergency is not None
-        guests_allowed = settings_store.get(db, "ai.allow_guest")
-    if not urgent:
-        if owner.actor is None and not guests_allowed:
-            raise AppError(ErrorCode.CHAT_GUEST_DISABLED)
-        _count(owner)
+    # Xét riêng tin này trước, để CSDL hỏng ngay từ truy vấn đầu vẫn biết là cấp cứu.
+    emergency = _triage(None, [], message, body).emergency
+    try:
+        with SessionLocal() as db:
+            conversation = (
+                find_owned(db, owner, body.conversation_id) if body.conversation_id else None
+            )
+            sent = _find_sent(db, owner, body)
+            if sent and (reply := _find_reply(db, sent)):
+                return _replay(db, sent, reply, body, owner)
+            found = _triage(conversation, _user_texts(db, conversation, sent), message, body)
+            guests_allowed = settings_store.get(db, "ai.allow_guest")
+        emergency = found.emergency
+        record = True
+        if emergency or found.asks:
+            record = _below_safety_limit(owner)
+        else:
+            if owner.actor is None and not guests_allowed:
+                raise AppError(ErrorCode.CHAT_GUEST_DISABLED)
+            _count(owner)
+        with SessionLocal() as db:
+            return booking.run_transaction(
+                db, lambda: _receive(db, owner, body, message, record, urgent=bool(emergency))
+            )
+    except Exception as error:
+        if emergency is None:
+            raise
+        if not isinstance(error, AppError):
+            # safe_logs chỉ ghi loại lỗi và vị trí mã, không có nội dung tin.
+            logger.exception("Không lưu được tin cấp cứu, vẫn trả hướng dẫn 115")
+        return _unsaved(owner, body, message, TriageLevel.red, emergency)
 
-    with SessionLocal.begin() as db:
-        # Hai yêu cầu trùng client_message_id gửi cùng lúc: cái sau chờ rồi thấy tin đã lưu.
+
+def _unsaved(
+    owner: Owner,
+    body: ChatMessageIn,
+    message: str,
+    level: TriageLevel,
+    emergency: EmergencyData | None,
+) -> Prepared:
+    return Prepared(
+        conversation_id=body.conversation_id or new_id(),
+        title=_title(message),
+        message_id=new_id(),
+        text=message,
+        body=body,
+        actor=owner.actor,
+        level=level,
+        emergency=emergency,
+        saved=False,
+    )
+
+
+def _receive(
+    db: Session, owner: Owner, body: ChatMessageIn, message: str, record: bool, *, urgent: bool
+) -> Prepared:
+    """Ghi tin và mức nguy hiểm trong một giao dịch; có thể chạy lại khi bị khóa chéo.
+
+    Thứ tự khóa giống lúc xác nhận lịch: tài khoản, hội thoại, giữ chỗ. Nhờ vậy tin cấp cứu và
+    nút Xác nhận bấm cùng lúc phải xếp hàng ở tài khoản, không chờ vòng.
+    """
+    if urgent:
         db.execute(
-            text("SELECT pg_advisory_xact_lock(hashtext(:key))"),
-            {"key": f"{owner.key}:{body.client_message_id}"},
+            text("SELECT set_config('lock_timeout', :value, true)"),
+            {"value": EMERGENCY_LOCK_TIMEOUT},
         )
-        now = clock.now(db)
-        sent = _find_sent(db, owner, body)
-        if sent and (reply := _find_reply(db, sent)):
-            return _replay(db, sent, reply, body, owner)
-        conversation_id = sent.conversation_id if sent else body.conversation_id
-        if conversation_id:
-            conversation = find_owned(db, owner, conversation_id, lock=True)
-        else:
-            conversation = Conversation(
-                id=new_id(),
-                account_id=owner.actor.id if owner.actor else None,
-                guest_id=None if owner.actor else owner.guest_id,
-                title=_title(message),
-                triage_level=TriageLevel.normal,
-                state={},
-                engine=ChatEngine.basic,
-                model=None,
-                prompt_version="",
+    # Hai yêu cầu trùng client_message_id gửi cùng lúc: cái sau chờ rồi thấy tin đã lưu.
+    db.execute(
+        text("SELECT pg_advisory_xact_lock(hashtext(:key))"),
+        {"key": f"{owner.key}:{body.client_message_id}"},
+    )
+    if owner.actor:
+        booking.lock_account(db, owner.actor.id)
+    now = clock.now(db)
+    sent = _find_sent(db, owner, body)
+    if sent and (reply := _find_reply(db, sent)):
+        return _replay(db, sent, reply, body, owner)
+    conversation_id = sent.conversation_id if sent else body.conversation_id
+    if conversation_id:
+        conversation = find_owned(db, owner, conversation_id, lock=True)
+    elif not record:
+        found = _triage(None, [], message, body)
+        return _unsaved(owner, body, message, found.level, found.emergency)
+    else:
+        conversation = Conversation(
+            id=new_id(),
+            account_id=owner.actor.id if owner.actor else None,
+            guest_id=None if owner.actor else owner.guest_id,
+            title=_title(message),
+            triage_level=TriageLevel.normal,
+            state={},
+            engine=ChatEngine.basic,
+            model=None,
+            prompt_version="",
+            created_at=now,
+            updated_at=now,
+        )
+        db.add(conversation)
+        db.flush()
+    if owner.actor and conversation.account_id is None:
+        # Khách vừa đăng nhập: hội thoại đi theo tài khoản để đặt lịch được.
+        conversation.account_id, conversation.guest_id = owner.actor.id, None
+    found = _triage(conversation, _user_texts(db, conversation, sent), message, body)
+    if sent:
+        # Gửi lại sau khi luồng đứt: trạng thái an toàn đã tính ở lần đầu.
+        pending = conversation.triage_pending
+        found = replace(
+            found,
+            pending=pending and found.emergency is None,
+            just_asked=pending,
+            cleared=bool(found.state.get("cleared"))
+            and not pending
+            and nlu.yes_or_no(message) is False,
+            level=max(conversation.triage_level, found.level, key=_LEVELS.index),
+        )
+    elif record:
+        db.add(
+            Message(
+                conversation_id=conversation.id,
+                seq=_next_seq(db, conversation.id),
+                role=MessageRole.user,
+                content=message,
+                payload={"action": body.action.model_dump(mode="json")} if body.action else {},
+                client_message_id=body.client_message_id,
                 created_at=now,
-                updated_at=now,
             )
-            db.add(conversation)
-            db.flush()
-        if owner.actor and conversation.account_id is None:
-            # Khách vừa đăng nhập: hội thoại đi theo tài khoản để đặt lịch được.
-            conversation.account_id, conversation.guest_id = owner.actor.id, None
-        found = _triage(conversation, _user_texts(db, conversation, sent), message, body)
-        if sent:
-            # Gửi lại sau khi luồng đứt: trạng thái an toàn đã tính ở lần đầu.
-            pending = conversation.triage_pending
-            found = replace(
-                found,
-                pending=pending and found.emergency is None,
-                just_asked=pending,
-                cleared=bool(found.state.get("cleared"))
-                and not pending
-                and nlu.yes_or_no(message) is False,
-                level=max(conversation.triage_level, found.level, key=_LEVELS.index),
-            )
-        else:
-            db.add(
-                Message(
-                    conversation_id=conversation.id,
-                    seq=_next_seq(db, conversation.id),
-                    role=MessageRole.user,
-                    content=message,
-                    payload={"action": body.action.model_dump(mode="json")} if body.action else {},
-                    client_message_id=body.client_message_id,
-                    created_at=now,
-                )
-            )
-        conversation.triage_level = found.level
-        if found.level == TriageLevel.red and conversation.account_id:
-            booking.release_chat_holds(db, conversation.id, conversation.account_id)
-        conversation.triage_pending = found.pending
-        conversation.state = found.state
-        conversation.updated_at = now
-        return Prepared(
-            conversation_id=conversation.id,
-            title=conversation.title,
-            message_id=new_id(),
-            text=message,
-            body=body,
-            actor=owner.actor,
-            level=found.level,
-            emergency=found.emergency,
-            pending=found.pending,
-            just_asked=found.just_asked,
-            cleared=found.cleared,
         )
+    # Mức nguy hiểm vẫn được ghi khi vượt trần: hội thoại đỏ phải khóa đặt lịch.
+    conversation.triage_level = found.level
+    if found.level == TriageLevel.red and conversation.account_id:
+        booking.release_chat_holds(db, conversation.id, conversation.account_id)
+    conversation.triage_pending = found.pending
+    conversation.state = found.state
+    if record:
+        conversation.updated_at = now
+    return Prepared(
+        conversation_id=conversation.id,
+        title=conversation.title,
+        message_id=new_id(),
+        text=message,
+        body=body,
+        actor=owner.actor,
+        level=found.level,
+        emergency=found.emergency,
+        pending=found.pending,
+        just_asked=found.just_asked,
+        cleared=found.cleared,
+        saved=record,
+    )
 
 
 def _user_texts(db: Session, conversation: Conversation | None, sent: Message | None) -> list[str]:
@@ -346,6 +418,26 @@ def _count(owner: Owner) -> None:
         return
     rate_limit.hit(f"chat:guest:{owner.guest_id}", GUEST_LIMIT, HOUR)
     rate_limit.hit("chat:guests", ALL_GUESTS_LIMIT, HOUR)
+
+
+def _below_safety_limit(owner: Owner) -> bool:
+    """Đếm một tin có dấu hiệu nguy hiểm. False: đã vượt trần, trả lời nhưng đừng ghi."""
+    if owner.actor:
+        limits = [(f"chat:safety:{owner.actor.id}", SAFETY_ACCOUNT_LIMIT)]
+    else:
+        limits = [
+            ("chat:safety:guests", SAFETY_ALL_GUESTS_LIMIT),
+            (f"chat:safety:guest:{owner.guest_id}", SAFETY_GUEST_LIMIT),
+        ]
+    try:
+        # Xem trước: đã vượt trần thì bộ đếm cũng không được ghi nữa.
+        for key, limit in limits:
+            rate_limit.check(key, limit, HOUR)
+        for key, limit in limits:
+            rate_limit.hit(key, limit, HOUR)
+    except AppError:
+        return False
+    return True
 
 
 def _replay(
@@ -483,11 +575,18 @@ class _Turn:
 
     async def answer(self) -> bool:
         prepared = self.prepared
+        if prepared.emergency:
+            # Không đọc CSDL ở nhánh này: CSDL hỏng vẫn phải thấy 115.
+            self.meta(ChatEngine.basic, None)
+            await self.finish(EMERGENCY_TEXT, _Plan(), emergency=prepared.emergency)
+            return True
+        if not prepared.saved:
+            # Mức vàng vượt trần an toàn: dặn 115, không hỏi lại vì câu hỏi không được lưu.
+            self.meta(ChatEngine.basic, None)
+            await self.finish(redflags.check(prepared.text).message or EMERGENCY_TEXT, _Plan())
+            return True
         plan = await run_in_threadpool(_plan, prepared)
         self.meta(ChatEngine.claude if plan.usage_id else ChatEngine.basic, plan.notice)
-        if prepared.emergency:
-            await self.finish(EMERGENCY_TEXT, plan, emergency=prepared.emergency)
-            return True
         if plan.usage_id:
             try:
                 outcome = await self.ask_claude(plan)
@@ -567,20 +666,32 @@ class _Turn:
         emergency: EmergencyData | None = None,
         raw: list[Any] | None = None,
     ) -> None:
-        """Lưu trước rồi mới phát, để `done` luôn ứng với một tin đã có trong lịch sử."""
+        """Lưu trước rồi mới phát, để `done` luôn ứng với một tin đã có trong lịch sử.
+
+        Riêng khối cấp cứu phát trước khi lưu: không được chờ, cũng không được mất vì lỗi CSDL.
+        """
         level = TriageLevel.red if emergency else self.prepared.level
+        if emergency:
+            self.emit(EmergencyEvent(data=emergency))
+        if self.prepared.saved:
+            try:
+                level = await run_in_threadpool(
+                    _save, self.prepared, plan, content, cards, sources, emergency, raw, level
+                )
+            except Exception:
+                if emergency is None:
+                    raise
+                logger.exception("Không lưu được câu trả lời cấp cứu")
         if level == TriageLevel.red:
             cards = [card for card in cards if card.type not in BOOKING_CARDS]
-        await run_in_threadpool(
-            _save, self.prepared, plan, content, cards, sources, emergency, raw, level
-        )
-        self.send(content, cards, sources, emergency)
+        self.send(content, cards, sources, None)
         self.done("emergency" if emergency else "end", level)
 
 
 @dataclass
 class _Plan:
-    state: dict[str, Any]
+    # None: lượt này không đụng tới trí nhớ của hội thoại.
+    state: dict[str, Any] | None = None
     notice: str | None = None
     # Có giá trị nghĩa là đã giữ tiền cho một lượt Claude.
     usage_id: str | None = None
@@ -595,8 +706,6 @@ def _plan(prepared: Prepared) -> _Plan:
         if conversation is None:
             raise AppError(ErrorCode.NOT_FOUND)
         plan = _Plan(state=dict(conversation.state))
-        if prepared.emergency:
-            return plan
         config = settings_store.get_group(db, "ai")
         model = conversation.model or config["model"]
         plan.notice = budget.why_basic(db, prepared.actor, model)
@@ -673,12 +782,26 @@ def _save(
     emergency: EmergencyData | None,
     raw: list[Any] | None,
     level: TriageLevel,
-) -> None:
+) -> TriageLevel:
+    """Lưu câu trả lời, trả mức cuối cùng của hội thoại.
+
+    Thẻ giữ chỗ được lưu cả khi hội thoại đỏ: `release_chat_holds` tìm giờ cần nhả qua thẻ, còn
+    `to_message` giấu thẻ đó khi đọc lại.
+    """
     used_claude = raw is not None
-    with SessionLocal.begin() as db:
-        conversation = db.get(Conversation, prepared.conversation_id, with_for_update=True)
+
+    def work() -> TriageLevel:
+        # Cùng thứ tự khóa với `_receive`. Tài khoản lấy từ hội thoại vì khách có thể vừa đăng nhập.
+        account_id = db.scalar(
+            select(Conversation.account_id).where(Conversation.id == prepared.conversation_id)
+        )
+        if account_id:
+            booking.lock_account(db, account_id)
+        conversation = db.get(
+            Conversation, prepared.conversation_id, with_for_update=True, populate_existing=True
+        )
         if conversation is None:
-            return  # người dùng xóa hội thoại trong lúc chờ
+            return level  # người dùng xóa hội thoại trong lúc chờ
         now = clock.now(db)
         payload: dict[str, Any] = {
             "cards": [card.model_dump(mode="json") for card in cards],
@@ -704,11 +827,21 @@ def _save(
                 created_at=now,
             )
         )
-        triage = {key: conversation.state[key] for key in _TRIAGE_KEYS if key in conversation.state}
-        conversation.state = {**plan.state, **triage}
+        if plan.state is not None:
+            triage = {
+                key: conversation.state[key] for key in _TRIAGE_KEYS if key in conversation.state
+            }
+            conversation.state = {**plan.state, **triage}
         conversation.engine = ChatEngine.claude if used_claude else ChatEngine.basic
         conversation.updated_at = now
-        if level == TriageLevel.red:
-            conversation.triage_level, conversation.triage_pending = level, False
+        # Tin cấp cứu có thể tới trong lúc lượt này đang giữ chỗ: giờ vừa giữ cũng phải nhả.
+        final = max(level, conversation.triage_level, key=_LEVELS.index)
+        if final == TriageLevel.red:
+            conversation.triage_level, conversation.triage_pending = final, False
             if conversation.account_id:
+                db.flush()
                 booking.release_chat_holds(db, conversation.id, conversation.account_id)
+        return final
+
+    with SessionLocal() as db:
+        return booking.run_transaction(db, work)

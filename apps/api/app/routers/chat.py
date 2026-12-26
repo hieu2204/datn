@@ -22,6 +22,7 @@ from app.schemas.chat import (
     TriageCheckIn,
     TriageCheckOut,
 )
+from app.services import booking
 
 router = APIRouter(tags=["chat"], route_class=DbRoute)
 
@@ -114,6 +115,9 @@ def delete_conversation(
     actor: GuestOrPatient, db: Db, request: Request, response: Response, conversation_id: str
 ) -> None:
     with db.begin():
+        if actor:
+            # Cùng thứ tự khóa với lúc xác nhận lịch: tài khoản trước, hội thoại sau.
+            booking.lock_account(db, actor.id)
         db.delete(conversation.find_owned(db, _owner(actor, request), conversation_id, lock=True))
 
 

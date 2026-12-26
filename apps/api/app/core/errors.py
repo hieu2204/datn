@@ -11,6 +11,7 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.core.clock import vn_iso
+from app.core.emergency import CALL_EMERGENCY
 
 
 class ErrorCode(StrEnum):
@@ -85,7 +86,8 @@ CATALOG: dict[ErrorCode, tuple[int, str]] = {
     ErrorCode.LEAVE_CONFLICT: (409, "Thay đổi này ảnh hưởng tới lịch hẹn đã đặt."),
     ErrorCode.CONVERSATION_LOCKED: (
         409,
-        "Cuộc trò chuyện có dấu hiệu khẩn cấp nên không thể đặt lịch. Hãy gọi 115 nếu nguy cấp.",
+        "Cuộc trò chuyện có dấu hiệu khẩn cấp nên không thể đặt lịch. "
+        f"Hãy gọi {CALL_EMERGENCY} nếu nguy cấp.",
     ),
     ErrorCode.CHAT_GUEST_DISABLED: (403, "Vui lòng đăng nhập để dùng trợ lý AI."),
     ErrorCode.RATE_LIMITED: (429, "Bạn thao tác quá nhanh. Vui lòng thử lại sau ít phút."),

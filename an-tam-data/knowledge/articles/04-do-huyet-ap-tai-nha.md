@@ -19,7 +19,7 @@ sources: ["Tổng hợp từ khuyến cáo phổ biến về đo huyết áp. C�
 
 ## Khi nào cần gặp bác sĩ
 - Nhiều lần đo cho kết quả cao (thường từ 135/85 mmHg trở lên khi đo tại nhà) hoặc dao động mạnh.
-- Kèm đau đầu dữ dội, đau ngực, khó thở, yếu liệt, nói khó: **gọi 115**.
+- Kèm đau đầu dữ dội, đau ngực, khó thở, yếu liệt, nói khó: **gọi 115 hoặc 113**.
 
 Mang sổ ghi huyết áp khi đi khám để bác sĩ đánh giá chính xác hơn.
 

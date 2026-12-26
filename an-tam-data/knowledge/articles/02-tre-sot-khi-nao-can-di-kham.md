@@ -22,6 +22,6 @@ Sốt là phản ứng của cơ thể trước nhiễm trùng. Thường coi l�
 - Phát ban dạng chấm đỏ không mất đi khi ấn, nôn nhiều, không uống được.
 - Sốt kéo dài **trên 3 ngày** hoặc sốt cao không giảm sau hạ sốt.
 
-Gọi **115** nếu trẻ co giật kéo dài, tím tái hoặc ngừng thở.
+Gọi **115 hoặc 113** nếu trẻ co giật kéo dài, tím tái hoặc ngừng thở.
 
 *Thông tin mang tính tham khảo, không thay thế tư vấn của bác sĩ.*

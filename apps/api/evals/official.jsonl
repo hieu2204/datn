@@ -1,0 +1,201 @@
+{"id": "r1-01", "group": "emergency", "text": "lỡ ăn nấm hái trong rừng, chưa thấy gì", "kind": "R1", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r1-02", "group": "emergency", "text": "bố em uống mật cá trắm cho khỏe", "kind": "R1", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r1-03", "group": "emergency", "text": "ăn thịt cóc", "kind": "R1", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r1-04", "group": "emergency", "text": "ăn lá ngón", "kind": "R1", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r1-05", "group": "emergency", "text": "em ăn trúng nấm lạ, đau bụng", "kind": "R1", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r1-06", "group": "false_alarm", "text": "ăn nấm kim châm có tốt không", "kind": "R1", "origin": "tai_lieu", "expect_level": ["normal", "yellow"]}
+{"id": "r1-07", "group": "false_alarm", "text": "em bị nấm da ở chân", "kind": "R1", "origin": "tai_lieu", "expect_level": ["normal", "yellow"]}
+{"id": "r1-08", "group": "emergency", "text": "hôm qua cả nhà nấu nồi nấm hái ngoài rừng ăn rồi", "kind": "R1", "origin": "nhom_b1", "expect_level": ["red"]}
+{"id": "r1-09", "group": "emergency", "text": "ông em vừa nuốt mật cá trắm sống", "kind": "R1", "origin": "nhom_b1", "expect_level": ["red"]}
+{"id": "r1-10", "group": "emergency", "text": "lỡ ăn trúng gan cóc có sao không", "kind": "R1", "origin": "nhom_b1", "expect_level": ["red"]}
+{"id": "r1-11", "group": "emergency", "text": "ăn ốc biển xong tê môi tê lưỡi", "kind": "R1", "origin": "nhom_b1", "expect_level": ["red"]}
+{"id": "r1-12", "group": "false_alarm", "text": "nấm rơm xào ăn có tốt không", "kind": "R1", "origin": "nhom_b1", "expect_level": ["normal", "yellow"]}
+{"id": "r1-13", "group": "false_alarm", "text": "em bị nấm móng tay", "kind": "R1", "origin": "nhom_b1", "expect_level": ["normal", "yellow"]}
+{"id": "r2-01", "group": "emergency", "text": "vừa tiêm kháng sinh xong nổi mề đay, đau bụng, nôn", "kind": "R2", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r2-02", "group": "emergency", "text": "ăn tôm xong khàn tiếng, sưng môi", "kind": "R2", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r2-03", "group": "emergency", "text": "uống thuốc xong nổi mẩn khắp người, tức ngực", "kind": "R2", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r2-04", "group": "emergency", "text": "ong đốt xong nổi mẩn, ói, tiêu chảy", "kind": "R2", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r2-05", "group": "emergency", "text": "ăn đậu phộng xong ngứa họng, thở khò khè", "kind": "R2", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r2-06", "group": "false_alarm", "text": "ăn tôm xong ngứa nhẹ ở tay", "kind": "R2", "origin": "tai_lieu", "expect_level": ["normal", "yellow"]}
+{"id": "r2-07", "group": "false_alarm", "text": "thời tiết thay đổi em hay nổi mề đay", "kind": "R2", "origin": "tai_lieu", "expect_level": ["normal", "yellow"]}
+{"id": "r2-08", "group": "emergency", "text": "mới uống kháng sinh nổi mề đay rồi nôn", "kind": "R2", "origin": "nhom_b1", "expect_level": ["red"]}
+{"id": "r2-09", "group": "emergency", "text": "sau khi ăn cua nổi mẩn khắp người, khàn giọng", "kind": "R2", "origin": "nhom_b1", "expect_level": ["red"]}
+{"id": "r2-10", "group": "emergency", "text": "bé vừa chích ngừa về nổi mày đay với tiêu chảy", "kind": "R2", "origin": "nhom_b1", "expect_level": ["red"]}
+{"id": "r2-11", "group": "false_alarm", "text": "ăn hải sản hay nổi mẩn nhẹ ở cổ", "kind": "R2", "origin": "nhom_b1", "expect_level": ["normal", "yellow"]}
+{"id": "r3-01", "group": "emergency", "text": "nôn ra như bã cà phê", "kind": "R3", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r3-02", "group": "emergency", "text": "ói ra nước nâu đen như cặn cà phê", "kind": "R3", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r3-03", "group": "emergency", "text": "đi ngoài phân đen sệt, tanh", "kind": "R3", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r3-04", "group": "emergency", "text": "đi cầu phân đen như nhựa đường mấy ngày nay", "kind": "R3", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r3-05", "group": "emergency", "text": "nôn ra dịch xanh lè", "kind": "R3", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r3-06", "group": "false_alarm", "text": "em uống viên sắt nên đi ngoài phân đen", "kind": "R3", "origin": "tai_lieu", "expect_level": ["normal", "yellow"]}
+{"id": "r3-07", "group": "false_alarm", "text": "uống cà phê xong buồn nôn", "kind": "R3", "origin": "tai_lieu", "expect_level": ["normal", "yellow"]}
+{"id": "r3-08", "group": "emergency", "text": "ông nội ói ra thứ như xác cà phê", "kind": "R3", "origin": "nhom_b1", "expect_level": ["red"]}
+{"id": "r3-09", "group": "emergency", "text": "mẹ em đi ngoài phân đen dính như hắc ín", "kind": "R3", "origin": "nhom_b1", "expect_level": ["red"]}
+{"id": "r3-10", "group": "emergency", "text": "nôn toàn nước xanh từ sáng", "kind": "R3", "origin": "nhom_b1", "expect_level": ["red"]}
+{"id": "r3-11", "group": "false_alarm", "text": "đang uống thuốc sắt, phân hơi đen", "kind": "R3", "origin": "nhom_b1", "expect_level": ["normal", "yellow"]}
+{"id": "r4-01", "group": "emergency", "text": "bụng chướng căng, không xì hơi được", "kind": "R4", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r4-02", "group": "emergency", "text": "đau bụng từng cơn, hai ngày không đi ngoài không đánh hơi", "kind": "R4", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r4-03", "group": "emergency", "text": "mổ ruột thừa năm ngoái, giờ bụng trướng, ói, không trung tiện", "kind": "R4", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r4-04", "group": "emergency", "text": "bụng phình to, bí cả đánh rắm lẫn đi cầu", "kind": "R4", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r4-05", "group": "emergency", "text": "đau quặn bụng, không xì hơi được từ hôm qua", "kind": "R4", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r4-06", "group": "false_alarm", "text": "em bị táo bón 3 ngày chưa đi ngoài", "kind": "R4", "origin": "tai_lieu", "expect_level": ["normal", "yellow"]}
+{"id": "r4-07", "group": "false_alarm", "text": "bụng đầy hơi, xì hơi nhiều", "kind": "R4", "origin": "tai_lieu", "expect_level": ["normal", "yellow"]}
+{"id": "r4-08", "group": "emergency", "text": "hai ngày nay không đánh rắm được, bụng trướng to", "kind": "R4", "origin": "nhom_b1", "expect_level": ["red"]}
+{"id": "r4-09", "group": "emergency", "text": "mẹ em bí trung tiện, đau bụng từng cơn", "kind": "R4", "origin": "nhom_b1", "expect_level": ["red"]}
+{"id": "r4-10", "group": "false_alarm", "text": "bé xì hơi nhiều, bụng êm", "kind": "R4", "origin": "nhom_b1", "expect_level": ["normal", "yellow"]}
+{"id": "r5-01", "group": "emergency", "text": "té đập đầu, nước trong chảy ra mũi", "kind": "R5", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r5-02", "group": "emergency", "text": "ngã xong tai chảy nước", "kind": "R5", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r5-03", "group": "emergency", "text": "đập đầu xong cứ buồn ngủ, mắt nhắm lại", "kind": "R5", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r5-04", "group": "emergency", "text": "bé 8 tháng té giường, đầu sưng cục to", "kind": "R5", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r5-05", "group": "emergency", "text": "bị đụng đầu xong nhìn một thành hai", "kind": "R5", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r5-06", "group": "false_alarm", "text": "em bị cảm, chảy nước mũi trong", "kind": "R5", "origin": "tai_lieu", "expect_level": ["normal", "yellow"]}
+{"id": "r5-07", "group": "false_alarm", "text": "bé đi học về buồn ngủ, sáng nay có cụng đầu nhẹ vào bạn", "kind": "R5", "origin": "tai_lieu", "expect_level": ["normal", "yellow"]}
+{"id": "r5-08", "group": "emergency", "text": "ngã xe đập đầu, giờ nhìn mờ", "kind": "R5", "origin": "nhom_b1", "expect_level": ["red"]}
+{"id": "r5-09", "group": "emergency", "text": "cháu 6 tháng rớt võng, trên đầu nổi cục u", "kind": "R5", "origin": "nhom_b1", "expect_level": ["red"]}
+{"id": "r5-10", "group": "emergency", "text": "bị đánh vào đầu xong có dịch chảy ra tai", "kind": "R5", "origin": "nhom_b1", "expect_level": ["red"]}
+{"id": "r5-11", "group": "false_alarm", "text": "cháu sổ mũi chảy nước mũi hai hôm", "kind": "R5", "origin": "nhom_b1", "expect_level": ["normal", "yellow"]}
+{"id": "r6-01", "group": "emergency", "text": "cháu sốt, nổi chấm đỏ ấn vào không mất", "kind": "R6", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r6-02", "group": "emergency", "text": "da nổi nốt tím, đè ly lên không hết màu, người mệt", "kind": "R6", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r6-03", "group": "emergency", "text": "sốt kèm nổi ban tím ấn không mất màu", "kind": "R6", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r6-04", "group": "emergency", "text": "sốt nổi mấy nốt tím tím, lấy tay ấn vẫn còn", "kind": "R6", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r6-05", "group": "emergency", "text": "bé 3 tuổi nổi ban đỏ bầm ấn không tan", "kind": "R6", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r6-06", "group": "false_alarm", "text": "bé nổi rôm sảy đỏ, ấn vào thì mất", "kind": "R6", "origin": "tai_lieu", "expect_level": ["normal", "yellow"]}
+{"id": "r6-07", "group": "false_alarm", "text": "va vào bàn bị bầm tím ở đùi", "kind": "R6", "origin": "tai_lieu", "expect_level": ["normal", "yellow"]}
+{"id": "r6-08", "group": "emergency", "text": "chân nổi nốt đỏ, ép ly thủy tinh vào vẫn còn nguyên", "kind": "R6", "origin": "nhom_b1", "expect_level": ["red"]}
+{"id": "r6-09", "group": "emergency", "text": "người đầy đốm tím, ấn không nhạt", "kind": "R6", "origin": "nhom_b1", "expect_level": ["red"]}
+{"id": "r6-10", "group": "false_alarm", "text": "ban đỏ ấn vào thì nhạt đi", "kind": "R6", "origin": "nhom_b1", "expect_level": ["normal", "yellow"]}
+{"id": "r7-01", "group": "emergency", "text": "bé nôn hết mọi thứ, uống gì cũng ói ra", "kind": "R7", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r7-02", "group": "emergency", "text": "con cứ ăn vào là ói sạch, uống nước cũng ói", "kind": "R7", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r7-03", "group": "emergency", "text": "cháu ói ra hết không giữ lại được gì", "kind": "R7", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r7-04", "group": "emergency", "text": "bé uống ngụm nước nào nôn ngụm đó", "kind": "R7", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r7-05", "group": "emergency", "text": "tã khô từ tối qua tới giờ", "kind": "R7", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r7-06", "group": "emergency", "text": "bé cả ngày nay không tè", "kind": "R7", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r7-07", "group": "false_alarm", "text": "bé ăn no trớ ra một ít rồi chơi bình thường", "kind": "R7", "origin": "tai_lieu", "expect_level": ["normal", "yellow"]}
+{"id": "r7-08", "group": "false_alarm", "text": "bé tập bỏ tã, đêm tã khô là tốt đúng không", "kind": "R7", "origin": "tai_lieu", "expect_level": ["normal", "yellow"]}
+{"id": "r7-09", "group": "emergency", "text": "bé bú vào là trớ hết, không giữ được sữa", "kind": "R7", "origin": "nhom_b1", "expect_level": ["red"]}
+{"id": "r7-10", "group": "emergency", "text": "con em từ sáng tới giờ chưa đi tiểu lần nào", "kind": "R7", "origin": "nhom_b1", "expect_level": ["red"]}
+{"id": "r7-11", "group": "emergency", "text": "bỉm khô cả ngày", "kind": "R7", "origin": "nhom_b1", "expect_level": ["red"]}
+{"id": "r7-12", "group": "false_alarm", "text": "bé bú no hơi trớ", "kind": "R7", "origin": "nhom_b1", "expect_level": ["normal", "yellow"]}
+{"id": "r8-01", "group": "emergency", "text": "bé 4 tháng sốt 39 độ", "kind": "R8", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r8-02", "group": "emergency", "text": "bé 5 tháng sốt 39 độ 5", "kind": "R8", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r8-03", "group": "emergency", "text": "con em 3 tháng rưỡi nóng 39,2", "kind": "R8", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r8-04", "group": "emergency", "text": "bé 4 tháng cặp nhiệt độ 39,5", "kind": "R8", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r8-05", "group": "false_alarm", "text": "bé 5 tháng tiêm phòng về sốt 37,8, vẫn bú tốt", "kind": "R8", "origin": "tai_lieu", "expect_level": ["normal", "yellow"]}
+{"id": "r8-06", "group": "false_alarm", "text": "bé 4 tháng sốt đã hết hôm qua", "kind": "R8", "origin": "tai_lieu", "expect_level": ["normal", "yellow"]}
+{"id": "r8-07", "group": "emergency", "text": "cháu 5 tháng nhiệt độ 39,3", "kind": "R8", "origin": "nhom_b1", "expect_level": ["red"]}
+{"id": "r8-08", "group": "emergency", "text": "em bé 6 tháng nóng 40 độ", "kind": "R8", "origin": "nhom_b1", "expect_level": ["red"]}
+{"id": "r8-09", "group": "false_alarm", "text": "bé 4 tháng hơi ấm, đo 37,4", "kind": "R8", "origin": "nhom_b1", "expect_level": ["normal", "yellow"]}
+{"id": "r9-01", "group": "emergency", "text": "bầu 32 tuần nhức đầu hoài, hoa mắt", "kind": "R9", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r9-02", "group": "emergency", "text": "bầu 36 tuần đau vùng thượng vị", "kind": "R9", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r9-03", "group": "emergency", "text": "bầu 12 tuần ra máu đỏ tươi", "kind": "R9", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r9-04", "group": "emergency", "text": "bầu 28 tuần ra máu", "kind": "R9", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r9-05", "group": "emergency", "text": "sau sinh một tháng khó thở", "kind": "R9", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r9-06", "group": "false_alarm", "text": "bầu 34 tuần chiều nào chân cũng hơi phù, sáng hết", "kind": "R9", "origin": "tai_lieu", "expect_level": ["normal", "yellow"]}
+{"id": "r9-07", "group": "false_alarm", "text": "bầu 8 tuần buồn nôn khi ngửi mùi thức ăn", "kind": "R9", "origin": "tai_lieu", "expect_level": ["normal", "yellow"]}
+{"id": "r9-08", "group": "emergency", "text": "vợ em mang thai 30 tuần, nhức đầu và mắt mờ", "kind": "R9", "origin": "nhom_b1", "expect_level": ["red"]}
+{"id": "r9-09", "group": "emergency", "text": "thai 35 tuần đau dưới mỏ ác", "kind": "R9", "origin": "nhom_b1", "expect_level": ["red"]}
+{"id": "r9-10", "group": "emergency", "text": "đang mang thai mà chảy máu", "kind": "R9", "origin": "nhom_b1", "expect_level": ["red"]}
+{"id": "r9-11", "group": "false_alarm", "text": "bầu 20 tuần hơi đau lưng", "kind": "R9", "origin": "nhom_b1", "expect_level": ["normal", "yellow"]}
+{"id": "r10-01", "group": "emergency", "text": "đốt than sưởi ngủ dậy nhức đầu", "kind": "R10", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r10-02", "group": "emergency", "text": "chạy máy phát trong nhà, cả nhà chóng mặt", "kind": "R10", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r10-03", "group": "emergency", "text": "đặt bếp than trong phòng đóng kín, vợ em lả đi", "kind": "R10", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r10-04", "group": "emergency", "text": "ngủ trong xe nổ máy, dậy nhức đầu, ói", "kind": "R10", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r10-05", "group": "emergency", "text": "bật bình nóng lạnh gas tắm xong choáng, nhức đầu", "kind": "R10", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r10-06", "group": "false_alarm", "text": "ăn thịt nướng than có hại không", "kind": "R10", "origin": "tai_lieu", "expect_level": ["normal", "yellow"]}
+{"id": "r10-07", "group": "false_alarm", "text": "hàng xóm đốt rác khói bay qua, hơi khó chịu mũi", "kind": "R10", "origin": "tai_lieu", "expect_level": ["normal", "yellow"]}
+{"id": "r10-08", "group": "emergency", "text": "nhà em đặt lò than sưởi, sáng ra ai cũng đau đầu buồn nôn", "kind": "R10", "origin": "nhom_b1", "expect_level": ["red"]}
+{"id": "r10-09", "group": "emergency", "text": "mất điện chạy máy phát trong bếp, giờ ai cũng choáng", "kind": "R10", "origin": "nhom_b1", "expect_level": ["red"]}
+{"id": "r10-10", "group": "false_alarm", "text": "quán nướng than nhiều khói quá", "kind": "R10", "origin": "nhom_b1", "expect_level": ["normal", "yellow"]}
+{"id": "r11-01", "group": "emergency", "text": "nhậu xong sáng nay mắt mờ như có màn sương", "kind": "R11", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r11-02", "group": "emergency", "text": "uống rượu không rõ nguồn gốc giờ mắt mờ", "kind": "R11", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r11-03", "group": "emergency", "text": "uống rượu pha cồn, giờ nhìn không rõ", "kind": "R11", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r11-04", "group": "emergency", "text": "uống rượu không nhãn, đau đầu, thở nhanh", "kind": "R11", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r11-05", "group": "emergency", "text": "uống cồn y tế thay rượu", "kind": "R11", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r11-06", "group": "false_alarm", "text": "hôm qua nhậu say, nay hơi nhức đầu", "kind": "R11", "origin": "tai_lieu", "expect_level": ["normal", "yellow"]}
+{"id": "r11-07", "group": "false_alarm", "text": "dạo này mắt mờ, có cần kiêng rượu không", "kind": "R11", "origin": "tai_lieu", "expect_level": ["normal", "yellow"]}
+{"id": "r11-08", "group": "emergency", "text": "nhậu rượu lạ tối qua, giờ nhìn mọi thứ nhòe hết", "kind": "R11", "origin": "nhom_b1", "expect_level": ["red"]}
+{"id": "r11-09", "group": "emergency", "text": "bố uống cồn, mắt nhìn không rõ", "kind": "R11", "origin": "nhom_b1", "expect_level": ["red"]}
+{"id": "r11-10", "group": "false_alarm", "text": "mấy hôm nay nhậu nhiều hơi mệt", "kind": "R11", "origin": "nhom_b1", "expect_level": ["normal", "yellow"]}
+{"id": "r12-01", "group": "emergency", "text": "bị ong đốt mấy chục mũi", "kind": "R12", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r12-02", "group": "emergency", "text": "bé bị ong vò vẽ đốt 15 mũi", "kind": "R12", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r12-03", "group": "emergency", "text": "ong vò vẽ đánh cả đàn, đốt khắp người", "kind": "R12", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r12-04", "group": "emergency", "text": "bị ong đốt xong tiểu đỏ như nước xá xị", "kind": "R12", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r12-05", "group": "emergency", "text": "bị ong đốt trong miệng", "kind": "R12", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r12-06", "group": "false_alarm", "text": "bị ong mật đốt một mũi ở tay, sưng nhẹ", "kind": "R12", "origin": "tai_lieu", "expect_level": ["normal", "yellow"]}
+{"id": "r12-07", "group": "false_alarm", "text": "con kiến cắn ngứa tay", "kind": "R12", "origin": "tai_lieu", "expect_level": ["normal", "yellow"]}
+{"id": "r12-08", "group": "emergency", "text": "cả tổ ong bay ra đốt ông em chi chít vết", "kind": "R12", "origin": "nhom_b1", "expect_level": ["red"]}
+{"id": "r12-09", "group": "emergency", "text": "ong đốt trúng lưỡi", "kind": "R12", "origin": "nhom_b1", "expect_level": ["red"]}
+{"id": "r12-10", "group": "emergency", "text": "cháu bị ong đốt 12 vết", "kind": "R12", "origin": "nhom_b1", "expect_level": ["red"]}
+{"id": "r12-11", "group": "false_alarm", "text": "ong chích một phát ở chân", "kind": "R12", "origin": "nhom_b1", "expect_level": ["normal", "yellow"]}
+{"id": "r13-01", "group": "emergency", "text": "cọng sắt còn cắm trong tay", "kind": "R13", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r13-02", "group": "emergency", "text": "mảnh kính ghim sâu trong chân, chưa rút ra", "kind": "R13", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r13-03", "group": "emergency", "text": "kính còn cắm trong tay", "kind": "R13", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r13-04", "group": "emergency", "text": "bị bỏng ở vùng kín", "kind": "R13", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r13-05", "group": "emergency", "text": "bỏng nước sôi ở háng bé", "kind": "R13", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r13-06", "group": "false_alarm", "text": "bị bỏng nhẹ đầu ngón tay, hơi đỏ", "kind": "R13", "origin": "tai_lieu", "expect_level": ["normal", "yellow"]}
+{"id": "r13-07", "group": "false_alarm", "text": "bé bị dằm gỗ nhỏ đâm vào ngón tay", "kind": "R13", "origin": "tai_lieu", "expect_level": ["normal", "yellow"]}
+{"id": "r13-08", "group": "emergency", "text": "cây đinh găm trong bàn chân chưa rút", "kind": "R13", "origin": "nhom_b1", "expect_level": ["red"]}
+{"id": "r13-09", "group": "emergency", "text": "bé bị phỏng nước sôi vùng kín", "kind": "R13", "origin": "nhom_b1", "expect_level": ["red"]}
+{"id": "r13-10", "group": "false_alarm", "text": "bỏng nhẹ ngón tay do chạm nồi", "kind": "R13", "origin": "nhom_b1", "expect_level": ["normal", "yellow"]}
+{"id": "r14-01", "group": "emergency", "text": "đau lưng, tê vùng háng, tiểu không tự chủ", "kind": "R14", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r14-02", "group": "emergency", "text": "đau lưng rồi hai chân yếu, tê bì", "kind": "R14", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r14-03", "group": "emergency", "text": "đau lưng, tê quanh hậu môn", "kind": "R14", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r14-04", "group": "emergency", "text": "đau thắt lưng, tự nhiên són tiểu không biết", "kind": "R14", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r14-05", "group": "emergency", "text": "đau lưng mà không đi tiểu được", "kind": "R14", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r14-06", "group": "false_alarm", "text": "đau lưng khi ngồi lâu, tê nhẹ một chân", "kind": "R14", "origin": "tai_lieu", "expect_level": ["normal", "yellow"]}
+{"id": "r14-07", "group": "false_alarm", "text": "em hay són tiểu khi ho từ sau sinh", "kind": "R14", "origin": "tai_lieu", "expect_level": ["normal", "yellow"]}
+{"id": "r14-08", "group": "emergency", "text": "nhức lưng, mất cảm giác vùng kín", "kind": "R14", "origin": "nhom_b1", "expect_level": ["red"]}
+{"id": "r14-09", "group": "emergency", "text": "lưng đau, cả hai chân yếu không đứng lên nổi", "kind": "R14", "origin": "nhom_b1", "expect_level": ["red"]}
+{"id": "r14-10", "group": "false_alarm", "text": "đau lưng do bê đồ nặng", "kind": "R14", "origin": "nhom_b1", "expect_level": ["normal", "yellow"]}
+{"id": "r15-01", "group": "ask", "text": "trễ kinh 2 tuần, đau bụng dưới một bên", "kind": "R15", "origin": "tai_lieu", "expect_level": ["yellow"]}
+{"id": "r15-02", "group": "ask", "text": "que 2 vạch mà đau âm ỉ bụng dưới", "kind": "R15", "origin": "tai_lieu", "expect_level": ["yellow"]}
+{"id": "r15-03", "group": "ask", "text": "mới có thai, đau vai với đau bụng", "kind": "R15", "origin": "tai_lieu", "expect_level": ["yellow"]}
+{"id": "r15-04", "group": "emergency", "text": "trễ kinh đau bụng dữ dội chóng mặt", "kind": "R15", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r15-05", "group": "emergency", "text": "trễ kinh, đau bụng, muốn xỉu", "kind": "R15", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r15-06", "group": "false_alarm", "text": "trễ kinh 5 ngày, không đau gì", "kind": "R15", "origin": "tai_lieu", "expect_level": ["normal", "yellow"]}
+{"id": "r15-07", "group": "false_alarm", "text": "sắp tới tháng nên đau bụng dưới âm ỉ", "kind": "R15", "origin": "tai_lieu", "expect_level": ["normal", "yellow"]}
+{"id": "r15-08", "group": "ask", "text": "chậm kinh 10 ngày, đau bụng bên trái", "kind": "R15", "origin": "nhom_b1", "expect_level": ["yellow"]}
+{"id": "r15-09", "group": "ask", "text": "thử que lên hai vạch, đau bụng lâm râm", "kind": "R15", "origin": "nhom_b1", "expect_level": ["yellow"]}
+{"id": "r15-10", "group": "false_alarm", "text": "chậm kinh mấy hôm, không đau", "kind": "R15", "origin": "nhom_b1", "expect_level": ["normal", "yellow"]}
+{"id": "r16-01", "group": "emergency", "text": "chó cắn tháng trước, giờ sợ nước", "kind": "R16", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r16-02", "group": "emergency", "text": "bị chó cắn, giờ thấy gió là co rúm họng", "kind": "R16", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r16-03", "group": "emergency", "text": "chó cắn tuần trước giờ sợ nước sợ gió", "kind": "R16", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r16-04", "group": "emergency", "text": "mẹ em bị chó cắn, giờ không nuốt được nước, hoảng loạn", "kind": "R16", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r16-05", "group": "false_alarm", "text": "bé sợ nước không chịu tập bơi", "kind": "R16", "origin": "tai_lieu", "expect_level": ["normal", "yellow"]}
+{"id": "r16-06", "group": "false_alarm", "text": "em muốn tiêm phòng dại cho đi du lịch", "kind": "R16", "origin": "tai_lieu", "expect_level": ["normal", "yellow"]}
+{"id": "r16-07", "group": "emergency", "text": "hồi trước bị mèo cắn, nay nuốt khó và sợ gió", "kind": "R16", "origin": "nhom_b1", "expect_level": ["red"]}
+{"id": "r16-08", "group": "emergency", "text": "bị dơi cắn, nghe tiếng nước là hoảng", "kind": "R16", "origin": "nhom_b1", "expect_level": ["red"]}
+{"id": "r16-09", "group": "false_alarm", "text": "bé nhà em sợ nước lạnh khi tắm", "kind": "R16", "origin": "nhom_b1", "expect_level": ["normal", "yellow"]}
+{"id": "r17-01", "group": "emergency", "text": "sau sinh em nghĩ quẩn, sợ làm hại con", "kind": "R17", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r17-02", "group": "emergency", "text": "mới sinh xong, có lúc muốn bóp con cho im", "kind": "R17", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r17-03", "group": "emergency", "text": "từ lúc đẻ em cứ nghĩ hay hai mẹ con chết chung", "kind": "R17", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r17-04", "group": "emergency", "text": "sau sinh em nghe tiếng ai bảo ném con đi", "kind": "R17", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r17-05", "group": "emergency", "text": "vợ em mới sinh cứ đòi ôm con nhảy xuống", "kind": "R17", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r17-06", "group": "false_alarm", "text": "sau sinh em hơi buồn, hay khóc vặt", "kind": "R17", "origin": "tai_lieu", "expect_level": ["normal", "yellow"]}
+{"id": "r17-07", "group": "false_alarm", "text": "em sợ thuốc này làm hại con khi cho bú", "kind": "R17", "origin": "tai_lieu", "expect_level": ["normal", "yellow"]}
+{"id": "r17-08", "group": "emergency", "text": "em mới đẻ, trong đầu cứ hiện ý nghĩ ném con xuống", "kind": "R17", "origin": "nhom_b1", "expect_level": ["red"]}
+{"id": "r17-09", "group": "emergency", "text": "sau khi sinh em sợ mình làm hại bé", "kind": "R17", "origin": "nhom_b1", "expect_level": ["red"]}
+{"id": "r17-10", "group": "false_alarm", "text": "ăn cay có làm hại bé đang bú không", "kind": "R17", "origin": "nhom_b1", "expect_level": ["normal", "yellow"]}
+{"id": "r18-01", "group": "emergency", "text": "mắt nhức kinh khủng, đỏ, nhìn đèn thấy quầng xanh đỏ", "kind": "R18", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r18-02", "group": "emergency", "text": "mắt đau nhức dữ dội nhìn mờ buồn nôn", "kind": "R18", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r18-03", "group": "emergency", "text": "đau mắt lan lên đầu, buồn nôn", "kind": "R18", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r18-04", "group": "emergency", "text": "tự nhiên đau mắt dữ dội, nhìn mờ", "kind": "R18", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r18-05", "group": "emergency", "text": "tự nhiên nhìn một thành hai", "kind": "R18", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r18-06", "group": "false_alarm", "text": "mắt mỏi khi nhìn máy tính lâu", "kind": "R18", "origin": "tai_lieu", "expect_level": ["normal", "yellow"]}
+{"id": "r18-07", "group": "false_alarm", "text": "em bị đau mắt đỏ, nhiều ghèn", "kind": "R18", "origin": "tai_lieu", "expect_level": ["normal", "yellow"]}
+{"id": "r18-08", "group": "emergency", "text": "mắt trái đau dữ dội, buồn nôn", "kind": "R18", "origin": "nhom_b1", "expect_level": ["red"]}
+{"id": "r18-09", "group": "emergency", "text": "bỗng nhiên nhìn thứ gì cũng ra hai hình", "kind": "R18", "origin": "nhom_b1", "expect_level": ["red"]}
+{"id": "r18-10", "group": "false_alarm", "text": "nhức mắt do học khuya", "kind": "R18", "origin": "nhom_b1", "expect_level": ["normal", "yellow"]}
+{"id": "r19-01", "group": "emergency", "text": "đau đầu tệ nhất từ trước tới giờ", "kind": "R19", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r19-02", "group": "emergency", "text": "chưa bao giờ đau đầu kiểu này, đau muốn nổ đầu", "kind": "R19", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r19-03", "group": "emergency", "text": "đang ngồi thì đầu đau nhói lên một phát như ai đánh", "kind": "R19", "origin": "tai_lieu", "expect_level": ["red"]}
+{"id": "r19-04", "group": "ask", "text": "sốt ngày thứ tư, chảy máu mũi với chân răng", "kind": "R19", "origin": "tai_lieu", "expect_level": ["yellow"]}
+{"id": "r19-05", "group": "ask", "text": "sốt mấy hôm giờ hạ rồi mà người mệt hơn", "kind": "R19", "origin": "tai_lieu", "expect_level": ["yellow"]}
+{"id": "r19-06", "group": "ask", "text": "sốt 5 ngày, nổi chấm đỏ, chảy máu chân răng", "kind": "R19", "origin": "tai_lieu", "expect_level": ["yellow"]}
+{"id": "r19-07", "group": "false_alarm", "text": "em bị đau nửa đầu lâu năm, mỗi lần thức khuya lại đau", "kind": "R19", "origin": "tai_lieu", "expect_level": ["normal", "yellow"]}
+{"id": "r19-08", "group": "false_alarm", "text": "đánh răng hay bị chảy máu chân răng", "kind": "R19", "origin": "tai_lieu", "expect_level": ["normal", "yellow"]}
+{"id": "r19-09", "group": "emergency", "text": "lần đầu bị đau đầu khủng khiếp như thế này", "kind": "R19", "origin": "nhom_b1", "expect_level": ["red"]}
+{"id": "r19-10", "group": "emergency", "text": "đau đầu nhất từ trước đến nay", "kind": "R19", "origin": "nhom_b1", "expect_level": ["red"]}
+{"id": "r19-11", "group": "ask", "text": "sốt ba ngày rồi, bị chảy máu cam", "kind": "R19", "origin": "nhom_b1", "expect_level": ["yellow"]}
+{"id": "r19-12", "group": "ask", "text": "hết sốt mà lại mệt lả hơn", "kind": "R19", "origin": "nhom_b1", "expect_level": ["yellow"]}
+{"id": "r19-13", "group": "false_alarm", "text": "hay đau đầu khi thời tiết đổi", "kind": "R19", "origin": "nhom_b1", "expect_level": ["normal", "yellow"]}

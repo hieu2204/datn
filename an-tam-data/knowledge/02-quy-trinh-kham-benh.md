@@ -28,7 +28,7 @@ sources:
 Đăng ký tại quầy tiếp đón, nhận số thứ tự và chờ theo thứ tự. Thời gian chờ có thể dài hơn so với đặt lịch.
 
 ## Trường hợp cấp cứu
-Đến thẳng Khoa Cấp cứu (24/7) hoặc gọi **115**. Không chờ đặt lịch online.
+Đến thẳng Khoa Cấp cứu (24/7) hoặc gọi **115 hoặc 113**. Không chờ đặt lịch online.
 
 ## Đến muộn thì sao?
 - Muộn không quá 30 phút: vẫn được khám nhưng có thể phải chờ theo thứ tự hiện tại.

@@ -12,8 +12,8 @@ sources:
 
 > Tài liệu này chỉ giúp chọn nơi đăng ký khám, **không phải chẩn đoán**. Nội dung do nhóm đồ án soạn và **chưa được người có chuyên môn y duyệt**. Bác sĩ có thể chuyển bạn sang khoa khác sau khi khám.
 
-## Khi nào không nên đặt lịch mà phải gọi 115
-Đau ngực dữ dội, khó thở nặng, yếu liệt đột ngột, méo miệng, nói khó, co giật, bất tỉnh, chảy máu nhiều, ngộ độc, chấn thương nặng hoặc có ý định tự hại: gọi **115** hoặc đến khoa Cấp cứu gần nhất, không chờ lịch khám.
+## Khi nào không nên đặt lịch mà phải gọi 115 hoặc 113
+Đau ngực dữ dội, khó thở nặng, yếu liệt đột ngột, méo miệng, nói khó, co giật, bất tỉnh, chảy máu nhiều, ngộ độc, chấn thương nặng hoặc có ý định tự hại: gọi **115 hoặc 113**, hoặc đến khoa Cấp cứu gần nhất, không chờ lịch khám.
 
 ## Chọn khoa theo điều bạn đang gặp
 

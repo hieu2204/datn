@@ -10,7 +10,7 @@ sources: ["Tổng hợp từ hướng dẫn chuyên môn phổ biến. Cần b�
 ---
 Đau ngực có nhiều nguyên nhân, từ cơ xương khớp, dạ dày đến tim. Không tự đoán, hãy nhận biết dấu hiệu nguy hiểm.
 
-## Gọi 115 ngay khi
+## Gọi 115 hoặc 113 ngay khi
 - Đau, tức, nặng ngực **dữ dội hoặc kéo dài trên 15 phút**.
 - Đau lan lên vai, tay trái, hàm hoặc lưng.
 - Kèm **khó thở, vã mồ hôi, buồn nôn, choáng váng, ngất**.

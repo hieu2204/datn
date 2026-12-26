@@ -4,6 +4,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field, StringConstraints
 
+from app.core.emergency import EMERGENCY_NUMBERS
 from app.enums import ChatEngine, MessageRole, TriageLevel
 from app.schemas.base import Iso, RequestModel, ResponseModel
 from app.schemas.booking import AppointmentOut, HoldOut
@@ -145,6 +146,8 @@ class EmergencyData(ResponseModel):
     steps: list[str]
     hotline: str
     call: str
+    # Mọi số gọi được, mỗi số một nút. Tin lưu trước khi có trường này vẫn đọc lại được.
+    calls: list[str] = Field(default_factory=lambda: list(EMERGENCY_NUMBERS))
 
 
 # --- Hội thoại ---------------------------------------------------------------
