@@ -22,6 +22,13 @@ def audited(db):
     return [(log.action, log.entity_id) for log in db.scalars(select(AuditLog))]
 
 
+def details(db):
+    """`detail` mới nhất theo đối tượng."""
+    db.rollback()
+    logs = db.scalars(select(AuditLog).order_by(AuditLog.created_at))
+    return {log.entity_id: log.detail for log in logs}
+
+
 # --- Cài đặt ---
 
 
@@ -46,6 +53,35 @@ def test_update_settings_applies_at_once(admin, client, db):
     assert settings_store.get(db, "booking.hold_minutes") == 5
     assert client.get("/api/v1/hospital").json()["policies"]["hold_minutes"] == 5
     assert ("settings.update", "booking.hold_minutes") in audited(db)
+    assert details(db)["booking.hold_minutes"] == {"booking.hold_minutes": {"old": 10, "new": 5}}
+
+
+def test_settings_audit_skips_unchanged_and_hides_emails(admin, db):
+    body = {
+        "booking": {"hold_minutes": 10, "max_upcoming": 4},
+        "email": {"reply_to": "rieng@antam.example"},
+    }
+    assert admin.put(f"{API}/settings", json=body).status_code == 200
+    assert details(db) == {
+        "booking.max_upcoming": {"booking.max_upcoming": {"old": 3, "new": 4}},
+        "email.reply_to": None,
+    }
+
+
+def test_price_changes_are_audited(admin, make_doctor, db):
+    make_doctor()
+    service = {"code": "KB-MOI", "group_name": "Khám", "name": "Khám", "price": 100, "bhyt": "no"}
+    assert admin.post(f"{API}/services", json=service).status_code == 201
+    assert details(db)["KB-MOI"]["price"] == {"old": None, "new": 100}
+    admin.patch(f"{API}/services/KB-MOI", json={"price": 200, "name": "Khám", "bhyt": "yes"})
+    assert details(db)["KB-MOI"] == {
+        "price": {"old": 100, "new": 200},
+        "bhyt": {"old": "no", "new": "yes"},
+    }
+    admin.delete(f"{API}/services/KB-MOI")
+    assert details(db)["KB-MOI"]["price"] == {"old": 200, "new": None}
+    admin.patch(f"{API}/doctors/le-minh", json={"fee": 350000, "bio": "Tiểu sử mới"})
+    assert details(db)["le-minh"] == {"fee": {"old": 300000, "new": 350000}}
 
 
 @pytest.mark.parametrize(
@@ -231,7 +267,7 @@ def test_outbox_never_leaks_otp(admin, client, db):
         "/api/v1/auth/register",
         json={
             "full_name": "Người Mới", "email": email, "phone": "0912345678",
-            "password": "matkhau123", "consent": True,
+            "password": "matkhau123", "consent": True, "health_consent": True,
         },
     )  # fmt: skip
     answer = admin.get(f"{API}/outbox")

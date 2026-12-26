@@ -7,6 +7,7 @@ from typing import Any
 from sqlalchemy import delete, func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session, joinedload
+from sqlalchemy.sql.elements import ColumnElement
 
 from app.core import audit, clock, settings_store
 from app.core.config import settings as env
@@ -14,7 +15,6 @@ from app.core.errors import AppError, ErrorCode
 from app.core.masking import mask_phone
 from app.core.security import Actor
 from app.enums import AppointmentStatus, Channel, LeaveSession, OutboxStatus
-from app.enums import Session as Shift
 from app.models import (
     AiUsage,
     Appointment,
@@ -62,11 +62,16 @@ from app.schemas.admin import (
 from app.schemas.base import PageParams
 from app.schemas.common import AffectedAppointment, DoctorBrief, LeaveOut
 from app.schemas.common import Shift as ShiftItem
+from app.services import booking
 from app.services.booking import day_bounds
 from app.services.catalog import count_rows, invalid, matches_words
+from app.services.patients import contact_phones
 
 MODEL_OPTIONS = ["claude-opus-5-6", "claude-opus-5-5", "claude-sonnet-5-6", "claude-haiku-5-5"]
 RECENT_TOOLS = 10
+# Có thể là email riêng của một người: nhật ký chỉ ghi là đã đổi.
+PERSONAL_SETTINGS = {"email.reply_to"}
+DOCTOR_FIELDS_LOGGED = {"fee", "accepts_bhyt", "active"}
 # Lịch chưa khám xong; đổi ca hay thêm ngày nghỉ phải báo cho những người này.
 WAITING = (AppointmentStatus.confirmed, AppointmentStatus.checked_in)
 
@@ -118,8 +123,12 @@ def update_settings(db: Session, actor: Actor, body: SettingsUpdate) -> Settings
     if changes.get("ai.model", MODEL_OPTIONS[0]) not in MODEL_OPTIONS:
         raise invalid("ai.model", "Model này không nằm trong danh sách cho phép")
     for key, value in changes.items():
+        # Đọc trước khi ghi để nhật ký có giá trị cũ.
+        detail = audit.changes({key: settings_store.get(db, key)}, {key: value})
         settings_store.set_value(db, key, value, actor.id)
-        audit.log(db, actor, "settings.update", "setting", key)
+        if detail:
+            shown = None if key in PERSONAL_SETTINGS else detail
+            audit.log(db, actor, "settings.update", "setting", key, shown)
     return get_settings(db)
 
 
@@ -290,7 +299,9 @@ def list_doctors(
 
 
 def _lock_doctor(db: Session, doctor_id: str) -> Doctor:
-    """Khóa FOR UPDATE: đặt lịch giữ khóa FOR SHARE nên không lịch nào lọt vào giữa chừng."""
+    """Gọi sau `booking.lock_owners` nếu có thể đổi dấu lịch hẹn: tài khoản khóa trước bác sĩ.
+
+    Khóa FOR UPDATE: đặt lịch giữ khóa FOR SHARE nên không lịch nào lọt vào giữa chừng."""
     doctor = db.scalar(select(Doctor).where(Doctor.id == doctor_id).with_for_update())
     if doctor is None:
         raise AppError(ErrorCode.NOT_FOUND)
@@ -298,41 +309,49 @@ def _lock_doctor(db: Session, doctor_id: str) -> Doctor:
 
 
 def update_doctor(db: Session, actor: Actor, doctor_id: str, body: DoctorUpdate) -> AdminDoctor:
+    his = Appointment.doctor_id == doctor_id
+    if body.active is not None:
+        booking.lock_owners(db, his)
     doctor = _lock_doctor(db, doctor_id)
-    if body.active is False and doctor.active:
-        waiting = _waiting_appointments(db, Appointment.doctor_id == doctor_id)
-        _reject_conflict(_affected(waiting), body.force)
-    for name, value in body.model_dump(exclude_unset=True, exclude={"force"}).items():
+    was_active = doctor.active
+    if body.active is False and was_active:
+        _reject_conflict(_affected(db, _waiting_appointments(db, his)), body.force)
+    values = body.model_dump(exclude_unset=True, exclude={"force"})
+    logged = values.keys() & DOCTOR_FIELDS_LOGGED
+    detail = audit.changes(
+        {name: getattr(doctor, name) for name in logged}, {name: values[name] for name in logged}
+    )
+    for name, value in values.items():
         setattr(doctor, name, value)
-    audit.log(db, actor, "doctor.update", "doctor", doctor_id)
+    audit.log(db, actor, "doctor.update", "doctor", doctor_id, detail)
     db.flush()
+    if doctor.active != was_active:
+        change = booking.unmark_resolved if doctor.active else booking.mark_affected
+        change(db, clock.now(db), his)
     return _admin_doctors(db, [doctor])[0]
 
 
-def _session_of(starts_at: datetime) -> Shift:
-    return Shift.morning if clock.to_vn(starts_at).hour < 12 else Shift.afternoon
-
-
 def _waiting_appointments(db: Session, *conditions: Any) -> list[Appointment]:
+    # Kể cả người đang trễ mà chưa bị tính vắng mặt, giống phạm vi đặt dấu.
+    since = clock.now(db) - booking.no_show_wait(db)
     return list(
         db.scalars(
             select(Appointment)
             .options(joinedload(Appointment.patient))
-            .where(
-                Appointment.status.in_(WAITING), Appointment.starts_at > clock.now(db), *conditions
-            )
+            .where(Appointment.status.in_(WAITING), Appointment.starts_at > since, *conditions)
             .order_by(Appointment.starts_at)
         )
     )
 
 
-def _affected(appointments: Sequence[Appointment]) -> list[AffectedAppointment]:
+def _affected(db: Session, appointments: Sequence[Appointment]) -> list[AffectedAppointment]:
+    phones = contact_phones(db, (item.patient for item in appointments))
     return [
         AffectedAppointment(
             code=item.code,
             starts_at=item.starts_at,
             patient_name=item.patient.full_name,
-            phone_masked=mask_phone(item.patient.phone),
+            phone_masked=mask_phone(phones[item.patient_id]),
         )
         for item in appointments
     ]
@@ -344,6 +363,8 @@ def _reject_conflict(affected: Collection[AffectedAppointment], force: bool) -> 
 
 
 def update_shifts(db: Session, actor: Actor, doctor_id: str, body: ShiftsUpdate) -> AdminDoctor:
+    his = Appointment.doctor_id == doctor_id
+    booking.lock_owners(db, his)
     doctor = _lock_doctor(db, doctor_id)
     wanted = {(shift.weekday, shift.session) for shift in body.shifts}
     current = {
@@ -351,14 +372,12 @@ def update_shifts(db: Session, actor: Actor, doctor_id: str, body: ShiftsUpdate)
         for shift in db.scalars(select(DoctorShift).where(DoctorShift.doctor_id == doctor_id))
     }
     removed = current.keys() - wanted
-    if removed:
-        waiting = _waiting_appointments(db, Appointment.doctor_id == doctor_id)
-        in_removed = [
-            item
-            for item in waiting
-            if (clock.to_vn(item.starts_at).isoweekday(), _session_of(item.starts_at)) in removed
-        ]
-        _reject_conflict(_affected(in_removed), body.force)
+    in_removed = [
+        item
+        for item in (_waiting_appointments(db, his) if removed else [])
+        if (clock.to_vn(item.starts_at).isoweekday(), booking.session_of(item.starts_at)) in removed
+    ]
+    _reject_conflict(_affected(db, in_removed), body.force)
     for key in removed:
         db.delete(current[key])
     db.add_all(
@@ -367,6 +386,9 @@ def update_shifts(db: Session, actor: Actor, doctor_id: str, body: ShiftsUpdate)
     )
     audit.log(db, actor, "doctor.shifts", "doctor", doctor_id)
     db.flush()
+    now = clock.now(db)
+    booking.mark_affected(db, now, Appointment.id.in_([item.id for item in in_removed]))
+    booking.unmark_resolved(db, now, his)
     return _admin_doctors(db, [doctor])[0]
 
 
@@ -375,23 +397,27 @@ def leave_affects(
 ) -> list[AffectedAppointment]:
     if db.get(Doctor, doctor_id) is None:
         raise AppError(ErrorCode.NOT_FOUND)
-    start, end = day_bounds(day)
-    waiting = _waiting_appointments(
-        db,
-        Appointment.doctor_id == doctor_id,
-        Appointment.starts_at >= start,
-        Appointment.starts_at < end,
-    )
+    waiting = _waiting_appointments(db, *_visits_on(day, doctor_id))
     return _affected(
+        db,
         [
             item
             for item in waiting
-            if session == LeaveSession.full or _session_of(item.starts_at).value == session.value
-        ]
+            if session == LeaveSession.full
+            or booking.session_of(item.starts_at).value == session.value
+        ],
     )
 
 
+def _visits_on(day: date, doctor_id: str | None = None) -> list[ColumnElement[bool]]:
+    start, end = day_bounds(day)
+    conditions = [Appointment.starts_at >= start, Appointment.starts_at < end]
+    return [*conditions, Appointment.doctor_id == doctor_id] if doctor_id else conditions
+
+
 def create_leave(db: Session, actor: Actor, doctor_id: str, body: LeaveCreate) -> LeaveOut:
+    visits = _visits_on(body.date, doctor_id)
+    booking.lock_owners(db, *visits)
     _lock_doctor(db, doctor_id)
     if body.date < clock.today(db):
         raise invalid("date", "Không thêm được ngày nghỉ trong quá khứ")
@@ -415,18 +441,22 @@ def create_leave(db: Session, actor: Actor, doctor_id: str, body: LeaveCreate) -
     db.add(leave)
     audit.log(db, actor, "doctor.leave_create", "doctor", doctor_id)
     db.flush()
+    booking.mark_affected(db, clock.now(db), *visits)
     return LeaveOut.model_validate(leave)
 
 
 def delete_leave(db: Session, actor: Actor, doctor_id: str, leave_id: str) -> None:
-    deleted = db.scalar(
-        delete(DoctorLeave)
-        .where(DoctorLeave.id == leave_id, DoctorLeave.doctor_id == doctor_id)
-        .returning(DoctorLeave.id)
-    )
-    if deleted is None:
+    mine = DoctorLeave.id == leave_id, DoctorLeave.doctor_id == doctor_id
+    day = db.scalar(select(DoctorLeave.date).where(*mine))
+    if day is None:
         raise AppError(ErrorCode.NOT_FOUND)
+    visits = _visits_on(day, doctor_id)
+    booking.lock_owners(db, *visits)
+    _lock_doctor(db, doctor_id)
+    if db.scalar(delete(DoctorLeave).where(*mine).returning(DoctorLeave.id)) is None:
+        raise AppError(ErrorCode.NOT_FOUND)  # Vừa bị xóa ở nơi khác.
     audit.log(db, actor, "doctor.leave_delete", "doctor", doctor_id)
+    booking.unmark_resolved(db, clock.now(db), *visits)
 
 
 # --- Bảng giá dịch vụ --------------------------------------------------------
@@ -455,7 +485,8 @@ def create_service(db: Session, actor: Actor, body: ServiceCreate) -> AdminServi
     )
     if added is None:
         raise invalid("code", "Mã dịch vụ này đã có")
-    audit.log(db, actor, "service.create", "service", body.code)
+    detail = audit.changes({}, body.model_dump(mode="json", exclude={"code"}))
+    audit.log(db, actor, "service.create", "service", body.code, detail)
     return AdminService.model_validate(db.get_one(Service, body.code))
 
 
@@ -463,17 +494,22 @@ def update_service(db: Session, actor: Actor, code: str, body: ServiceUpdate) ->
     service = db.get(Service, code, with_for_update=True)
     if service is None:
         raise AppError(ErrorCode.NOT_FOUND)
-    for name, value in body.model_dump(exclude_unset=True).items():
+    values = body.model_dump(exclude_unset=True)
+    detail = audit.changes({name: getattr(service, name) for name in values}, values)
+    for name, value in values.items():
         setattr(service, name, value)
-    audit.log(db, actor, "service.update", "service", code)
+    audit.log(db, actor, "service.update", "service", code, detail)
     db.flush()
     return AdminService.model_validate(service)
 
 
 def delete_service(db: Session, actor: Actor, code: str) -> None:
-    if db.scalar(delete(Service).where(Service.code == code).returning(Service.code)) is None:
+    service = db.get(Service, code, with_for_update=True)
+    if service is None:
         raise AppError(ErrorCode.NOT_FOUND)
-    audit.log(db, actor, "service.delete", "service", code)
+    detail = audit.changes({"name": service.name, "price": service.price}, {})
+    db.delete(service)
+    audit.log(db, actor, "service.delete", "service", code, detail)
 
 
 # --- Ngày lễ, hộp thư đi -----------------------------------------------------
@@ -484,8 +520,16 @@ def list_holidays(db: Session) -> HolidayList:
     return HolidayList(items=[HolidayOut.model_validate(row) for row in rows])
 
 
+def _lock_all_doctors(db: Session) -> None:
+    # Ngày lễ áp cho mọi bác sĩ: chờ các lượt đặt đang dở để không lịch nào lọt qua lúc đặt dấu.
+    db.execute(select(Doctor.id).order_by(Doctor.id).with_for_update())
+
+
 def create_holiday(db: Session, actor: Actor, body: HolidayIn) -> HolidayCreated:
-    """Không tự hủy lịch đã đặt; `affected_count` để admin biết còn bao nhiêu người cần báo."""
+    """Không tự hủy lịch đã đặt mà đặt dấu cần xử lý; `affected_count` là số lịch như vậy."""
+    visits = _visits_on(body.date)
+    booking.lock_owners(db, *visits)
+    _lock_all_doctors(db)
     added = db.scalar(
         insert(Holiday)
         .values(date=body.date, name=body.name)
@@ -496,19 +540,19 @@ def create_holiday(db: Session, actor: Actor, body: HolidayIn) -> HolidayCreated
         raise invalid("date", "Ngày này đã có trong danh sách nghỉ lễ")
     audit.log(db, actor, "holiday.create", "holiday", body.date.isoformat())
     db.flush()
-    start, end = day_bounds(body.date)
-    affected = _waiting_appointments(
-        db, Appointment.starts_at >= start, Appointment.starts_at < end
-    )
+    affected = _waiting_appointments(db, *visits)
+    booking.mark_affected(db, clock.now(db), *visits)
     return HolidayCreated(date=body.date, name=body.name, affected_count=len(affected))
 
 
 def delete_holiday(db: Session, actor: Actor, day: date) -> None:
-    holiday = db.get(Holiday, day)
-    if holiday is None:
+    visits = _visits_on(day)
+    booking.lock_owners(db, *visits)
+    _lock_all_doctors(db)
+    if db.scalar(delete(Holiday).where(Holiday.date == day).returning(Holiday.date)) is None:
         raise AppError(ErrorCode.NOT_FOUND)
-    db.delete(holiday)
     audit.log(db, actor, "holiday.delete", "holiday", day.isoformat())
+    booking.unmark_resolved(db, clock.now(db), *visits)
 
 
 def list_outbox(db: Session, paging: PageParams) -> OutboxPage:

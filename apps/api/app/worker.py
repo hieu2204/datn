@@ -8,7 +8,7 @@ from datetime import datetime, timedelta
 from sqlalchemy import delete, func, select
 
 from app import mail
-from app.core import clock, safe_logs, settings_store
+from app.core import clock, heartbeat, safe_logs, settings_store
 from app.core.db import SessionLocal, engine
 from app.enums import AppointmentStatus, EventType, MailKind
 from app.mail import outbox
@@ -38,6 +38,7 @@ REMINDER_TITLES = {
 def tick() -> None:
     """Một vòng quét: vắng mặt và khóa đặt lịch, nhắc hẹn, gửi thư, xóa dữ liệu quá hạn."""
     steps: tuple[Callable[[], int], ...] = (
+        heartbeat.beat,
         mark_no_shows,
         queue_reminders,
         outbox.send_due,
@@ -58,11 +59,12 @@ def tick() -> None:
 def mark_no_shows() -> int:
     """Lịch đã xác nhận mà quá giờ hẹn cộng thời gian chờ thì thành vắng mặt."""
     with SessionLocal() as db:
-        wait = timedelta(minutes=settings_store.get(db, "booking.no_show_after_minutes"))
+        wait = booking.no_show_wait(db)
         overdue = db.scalars(
             select(Appointment.id)
             .where(
                 Appointment.status == AppointmentStatus.confirmed,
+                Appointment.needs_action_reason.is_(None),
                 Appointment.starts_at < clock.now(db) - wait,
             )
             .order_by(Appointment.starts_at)
@@ -77,6 +79,8 @@ def mark_no_shows() -> int:
                 continue  # Vừa được check-in hoặc hủy.
             if now <= appointment.starts_at + wait:
                 continue
+            if booking.mark_if_doctor_away(db, appointment, now):
+                continue  # Lỗi của bệnh viện, không tính vắng cho người bệnh.
             appointment.status = AppointmentStatus.no_show
             appointment.updated_at = now
             booking.add_event(
@@ -142,6 +146,7 @@ def _remind(kind: MailKind) -> int:
             select(Appointment).where(
                 Appointment.status == AppointmentStatus.confirmed,
                 Appointment.account_id.is_not(None),
+                Appointment.needs_action_reason.is_(None),
                 Appointment.starts_at > now + until,
                 Appointment.starts_at <= now + before,
                 Appointment.scheduled_at <= Appointment.starts_at - before,
@@ -167,6 +172,8 @@ def _remind_one(kind: MailKind, appointment_id: str) -> int:
             or not booking.reminder_applies(kind, appointment, now)
         ):
             return 0  # Vừa bị hủy hoặc đổi giờ.
+        if booking.mark_if_doctor_away(db, appointment, now):
+            return 0  # Nhắc người bệnh đến lúc bác sĩ nghỉ thì họ đi về không.
         account = db.get_one(Account, appointment.account_id)
         key = booking.reminder_key(kind, appointment)
         if appointment.remind_email:

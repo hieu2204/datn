@@ -1,4 +1,8 @@
-"""python -m app.seed load | demo-reset (hợp đồng mục 12)."""
+"""python -m app.seed catalog | load | demo-reset (hợp đồng mục 12).
+
+`catalog` nạp khoa, bác sĩ, bảng giá, ngày lễ, tri thức; không có tài khoản nên chạy được ở
+production. Bác sĩ trong danh mục là dữ liệu minh họa.
+"""
 
 import sys
 
@@ -14,12 +18,20 @@ class Refused(Exception):
     """Lệnh không được phép chạy ở môi trường này."""
 
 
+def _report(counts: dict[str, int]) -> None:
+    print("Đã nạp " + ", ".join(f"{count} {name}" for name, count in counts.items()))
+
+
+def catalog() -> None:
+    with SessionLocal.begin() as db:
+        _report(loader.load_catalog(db))
+
+
 def load() -> None:
     if settings.app_env == "production":
         raise Refused("Không nạp tài khoản mẫu ở production")
     with SessionLocal.begin() as db:
-        counts = loader.load(db)
-    print("Đã nạp " + ", ".join(f"{count} {name}" for name, count in counts.items()))
+        _report(loader.load(db))
 
 
 def demo_reset() -> None:
@@ -32,12 +44,12 @@ def demo_reset() -> None:
     print(f"Đồng hồ demo: {clock.to_vn(now):%H:%M %d/%m/%Y}. Mật khẩu: xem accounts.json")
 
 
-COMMANDS = {"load": load, "demo-reset": demo_reset}
+COMMANDS = {"catalog": catalog, "load": load, "demo-reset": demo_reset}
 
 
 def main() -> int:
     if len(sys.argv) != 2 or sys.argv[1] not in COMMANDS:
-        print("Dùng: python -m app.seed load | demo-reset", file=sys.stderr)
+        print("Dùng: python -m app.seed catalog | load | demo-reset", file=sys.stderr)
         return 2
     try:
         COMMANDS[sys.argv[1]]()

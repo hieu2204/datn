@@ -4,7 +4,16 @@ from datetime import timedelta
 import pytest
 from sqlalchemy import select
 
-from app.models import Account, Conversation, Message, Notification, Patient, Review, new_id
+from app.models import (
+    Account,
+    Consent,
+    Conversation,
+    Message,
+    Notification,
+    Patient,
+    Review,
+    new_id,
+)
 from tests.g1.helpers import add_appointment, vn
 
 NOW = vn("2026-12-23 08:00")
@@ -56,9 +65,24 @@ def test_update_me(me):
     assert me.patch("/api/v1/me", json={"role": "admin"}).status_code == 400
 
 
-def test_ai_consent(me, login):
+def test_ai_consent_history_has_only_real_changes(me, db):
+    """Từ chối khi chưa từng đồng ý không phải là rút lại; bấm hai lần chỉ là một lần đồng ý."""
+    for accepted in (False, True, True, False, False):
+        me.post("/api/v1/me/ai-consent", json={"accepted": accepted})
+    rows = db.scalars(select(Consent).order_by(Consent.granted.desc())).all()
+    assert [row.granted for row in rows] == [True, False]
+    assert {row.created_at for row in rows} == {NOW}
+
+
+def test_ai_consent(me, login, freeze_clock):
     assert me.post("/api/v1/me/ai-consent", json={"accepted": True}).json()["me"]["ai_consent"]
+    freeze_clock(NOW + timedelta(minutes=1))
     assert not me.post("/api/v1/me/ai-consent", json={"accepted": False}).json()["me"]["ai_consent"]
+    history = me.get("/api/v1/me/export").json()["consents"]
+    assert [(row["purpose"], row["granted"]) for row in history] == [
+        ("ai_claude", True),
+        ("ai_claude", False),
+    ]
     staff = login("admin")
     assert staff.post("/api/v1/me/ai-consent", json={"accepted": True}).status_code == 403
 

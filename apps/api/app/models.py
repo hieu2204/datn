@@ -32,11 +32,13 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 from app.enums import (
     AccountStatus,
+    ActionReason,
     AiUse,
     AppointmentStatus,
     BhytCoverage,
     Channel,
     ChatEngine,
+    ConsentPurpose,
     EventType,
     Gender,
     KbKind,
@@ -95,11 +97,13 @@ class Base(DeclarativeBase):
         enum: enum_type(enum)
         for enum in (
             AccountStatus,
+            ActionReason,
             AiUse,
             AppointmentStatus,
             BhytCoverage,
             Channel,
             ChatEngine,
+            ConsentPurpose,
             EventType,
             Gender,
             KbKind,
@@ -152,6 +156,22 @@ class Account(Base):
     # Mật khẩu do quản trị viên cấp: phải đổi trước khi dùng chức năng khác.
     must_change_password: Mapped[bool] = mapped_column(default=False, server_default=text("false"))
     last_login_at: Mapped[dt.datetime | None]
+    # Mật khẩu tạm quá hạn này thì không đăng nhập được nữa, phải cấp lại.
+    temporary_password_expires_at: Mapped[dt.datetime | None]
+    created_at: Mapped[dt.datetime]
+
+
+class Consent(Base):
+    """Lịch sử đồng ý và rút đồng ý, mỗi lần một dòng, không sửa dòng cũ."""
+
+    __tablename__ = "consents"
+    __table_args__ = (Index(None, "account_id", "purpose", "created_at"),)
+
+    id: Mapped[StrPk]
+    account_id: Mapped[str] = fk("accounts.id", "CASCADE")
+    purpose: Mapped[ConsentPurpose]
+    granted: Mapped[bool]
+    version: Mapped[str]
     created_at: Mapped[dt.datetime]
 
 
@@ -319,6 +339,8 @@ class AppClock(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=False)
     offset_seconds: Mapped[int] = mapped_column(BigInteger)
+    # Giờ thật của vòng quét gần nhất, để biết tiến trình nền còn sống.
+    worker_seen_at: Mapped[dt.datetime | None]
 
 
 # --- Đặt lịch ----------------------------------------------------------------
@@ -350,6 +372,12 @@ class Appointment(Base):
         Index(None, "account_id", "starts_at"),
         Index(None, "status", "starts_at"),
         Index(None, "starts_at"),
+        Index(None, "patient_id", "starts_at"),
+        Index(
+            "ix_appointments_needs_action",
+            "starts_at",
+            postgresql_where=text("needs_action_reason IS NOT NULL"),
+        ),
         CheckConstraint("fee >= 0", name="fee_not_negative"),
         CheckConstraint("ends_at > starts_at", name="ends_after_start"),
     )
@@ -382,6 +410,10 @@ class Appointment(Base):
     started_at: Mapped[dt.datetime | None]
     completed_at: Mapped[dt.datetime | None]
     cancelled_at: Mapped[dt.datetime | None]
+    # Khác null: bác sĩ nghỉ, ngày lễ, bỏ ca hoặc ngừng nhận khám sau khi lịch đã đặt. Lịch này
+    # không bị tính vắng mặt, và người bệnh đổi hay hủy không vướng hạn giờ, số lần đổi.
+    needs_action_reason: Mapped[ActionReason | None]
+    needs_action_at: Mapped[dt.datetime | None]
 
     doctor: Mapped[Doctor] = relationship()
     patient: Mapped[Patient] = relationship()
@@ -622,4 +654,6 @@ class AuditLog(Base):
     action: Mapped[str]
     entity: Mapped[str]
     entity_id: Mapped[str]
+    # Tên trường và giá trị cũ, mới của cấu hình. Không ghi dữ liệu cá nhân.
+    detail: Mapped[dict[str, Any] | None]
     created_at: Mapped[dt.datetime]

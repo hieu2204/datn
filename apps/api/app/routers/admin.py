@@ -34,6 +34,7 @@ from app.schemas.base import DateStr, Paging, SearchQuery
 from app.schemas.common import LeaveOut
 from app.services import admin as service
 from app.services import reviews
+from app.services.booking import run_transaction
 
 router = APIRouter(prefix="/admin", tags=["admin"], route_class=DbRoute)
 
@@ -84,14 +85,12 @@ def list_admin_doctors(
 
 @router.patch("/doctors/{doctor_id}")
 def update_doctor(actor: AdminActor, db: Db, doctor_id: str, body: DoctorUpdate) -> AdminDoctor:
-    with db.begin():
-        return service.update_doctor(db, actor, doctor_id, body)
+    return run_transaction(db, lambda: service.update_doctor(db, actor, doctor_id, body))
 
 
 @router.put("/doctors/{doctor_id}/shifts")
 def update_shifts(actor: AdminActor, db: Db, doctor_id: str, body: ShiftsUpdate) -> AdminDoctor:
-    with db.begin():
-        return service.update_shifts(db, actor, doctor_id, body)
+    return run_transaction(db, lambda: service.update_shifts(db, actor, doctor_id, body))
 
 
 @router.post("/doctors/{doctor_id}/leaves/preview")
@@ -104,14 +103,12 @@ def preview_leave(
 
 @router.post("/doctors/{doctor_id}/leaves", status_code=201)
 def create_leave(actor: AdminActor, db: Db, doctor_id: str, body: LeaveCreate) -> LeaveOut:
-    with db.begin():
-        return service.create_leave(db, actor, doctor_id, body)
+    return run_transaction(db, lambda: service.create_leave(db, actor, doctor_id, body))
 
 
 @router.delete("/doctors/{doctor_id}/leaves/{leave_id}", status_code=204)
 def delete_leave(actor: AdminActor, db: Db, doctor_id: str, leave_id: str) -> None:
-    with db.begin():
-        service.delete_leave(db, actor, doctor_id, leave_id)
+    run_transaction(db, lambda: service.delete_leave(db, actor, doctor_id, leave_id))
 
 
 @router.get("/services")
@@ -144,14 +141,12 @@ def list_holidays(actor: AdminActor, db: Db) -> HolidayList:
 
 @router.post("/holidays", status_code=201)
 def create_holiday(actor: AdminActor, db: Db, body: HolidayIn) -> HolidayCreated:
-    with db.begin():
-        return service.create_holiday(db, actor, body)
+    return run_transaction(db, lambda: service.create_holiday(db, actor, body))
 
 
 @router.delete("/holidays/{date}", status_code=204)
 def delete_holiday(actor: AdminActor, db: Db, date: DateStr) -> None:
-    with db.begin():
-        service.delete_holiday(db, actor, date)
+    run_transaction(db, lambda: service.delete_holiday(db, actor, date))
 
 
 @router.get("/outbox")

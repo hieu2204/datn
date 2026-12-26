@@ -112,8 +112,11 @@ def create_session(db: Session, account: Account, *, remember: bool = False) -> 
     return token
 
 
-def resolve_session(token: str) -> Actor | None:
-    """Đọc phiên bằng kết nối riêng để route còn tự mở `with db.begin():`."""
+def resolve_session(token: str, *, touch: bool = True) -> Actor | None:
+    """Đọc phiên bằng kết nối riêng để route còn tự mở `with db.begin():`.
+
+    `touch=False`: yêu cầu do trang tự gửi khi không có ai thao tác, không gia hạn phiên.
+    """
     now = clock.real_now()
     token_hash = hash_token(token)
     with SessionLocal.begin() as db:
@@ -127,7 +130,7 @@ def resolve_session(token: str) -> Actor | None:
         session, account = row
         if not _is_alive(session, account, now):
             return None
-        if now - session.last_seen_at >= TOUCH_EVERY:
+        if touch and now - session.last_seen_at >= TOUCH_EVERY:
             db.execute(
                 update(AuthSession)
                 .where(AuthSession.token_hash == token_hash)

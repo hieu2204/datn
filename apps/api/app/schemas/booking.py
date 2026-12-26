@@ -3,7 +3,7 @@
 from enum import StrEnum
 from typing import Literal
 
-from app.enums import AppointmentStatus, Channel
+from app.enums import ActionReason, AppointmentStatus, Channel
 from app.schemas.account import PatientOut
 from app.schemas.base import Iso, Page, Rating, Reason, RequestModel, ResponseModel
 from app.schemas.common import Criteria, DoctorBrief, ReviewOut
@@ -82,12 +82,22 @@ class AppointmentOut(ResponseModel):
     can_cancel: bool
     can_reschedule: bool
     blocked_reason: str | None
+    # Khác null: bệnh viện đổi lịch làm việc sau khi đã nhận đặt.
+    needs_action_reason: ActionReason | None
     can_review: bool
     review: ReviewOut | None
     timeline: list[TimelineItem]
 
 
 class AppointmentDetail(AppointmentOut):
+    server_now: Iso
+
+
+class VisitQueue(ResponseModel):
+    status: AppointmentStatus
+    # Người đang khám cộng người đã đến có giờ hẹn sớm hơn; null khi chưa check-in.
+    ahead: int | None
+    room: str
     server_now: Iso
 
 

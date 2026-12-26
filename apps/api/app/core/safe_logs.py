@@ -7,6 +7,11 @@ bị từ chối. Cả hai có thể là lý do khám, số điện thoại hay 
 import logging
 import traceback
 
+# Có múi giờ vì container chạy giờ UTC còn máy cá nhân chạy giờ Việt Nam.
+LINE_FORMAT = logging.Formatter(
+    "%(asctime)s %(levelname)s %(name)s %(message)s", "%Y-%m-%dT%H:%M:%S%z"
+)
+
 LOGGERS = ("antam", "antam.ai", "antam.mail", "antam.worker")
 
 
@@ -40,3 +45,14 @@ def install() -> None:
         logger = logging.getLogger(name)
         if not any(isinstance(item, _HideErrorText) for item in logger.filters):
             logger.addFilter(_HideErrorText())
+
+
+def add_time() -> None:
+    """Thêm giờ vào log của API. Uvicorn đã gắn handler của nó trước khi nạp ứng dụng."""
+    root = logging.getLogger()
+    if not root.handlers:
+        handler = logging.StreamHandler()
+        handler.setFormatter(LINE_FORMAT)
+        root.addHandler(handler)
+    for handler in logging.getLogger("uvicorn").handlers:
+        handler.setFormatter(LINE_FORMAT)

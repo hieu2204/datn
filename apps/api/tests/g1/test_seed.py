@@ -8,6 +8,7 @@ from sqlalchemy import func, select
 from app.core import clock
 from app.core.config import ROOT_DIR
 from app.enums import AppointmentStatus
+from app.main import reject_demo_accounts
 from app.models import (
     Account,
     AiUsage,
@@ -51,6 +52,23 @@ def test_load_twice_changes_nothing(db):
     assert (first["departments"], first["doctors"], first["accounts"]) == (15, 37, 8)
     loader.load(db)
     db.commit()
+    assert counts(db) == first
+
+
+def test_catalog_has_no_people_and_runs_in_production(db, monkeypatch, capsys):
+    monkeypatch.setattr(cli.settings, "app_env", "production")
+    monkeypatch.setattr(sys, "argv", ["app.seed", "catalog"])
+    assert cli.main() == 0
+    assert "37 bác sĩ" in capsys.readouterr().out
+    first = counts(db)
+    assert (first["departments"], first["doctors"]) == (15, 37)
+    assert min(first[name] for name in ("services", "holidays", "kb_documents", "kb_chunks")) > 0
+    assert [first[name] for name in ("accounts", "patients", "reviews", "consents")] == [0] * 4
+    # Không có đánh giá nào thì bác sĩ không được mang điểm của đánh giá mẫu.
+    assert db.scalar(select(func.sum(Doctor.review_count + Doctor.rating))) == 0
+    reject_demo_accounts()
+    db.rollback()
+    assert cli.main() == 0
     assert counts(db) == first
 
 

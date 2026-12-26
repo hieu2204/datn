@@ -27,6 +27,7 @@ from app.core.masking import mask_phone
 from app.core.security import Actor
 from app.core.settings_store import SLOT_MINUTES
 from app.enums import (
+    ActionReason,
     AppointmentStatus,
     Channel,
     DayStatus,
@@ -64,6 +65,7 @@ from app.schemas.booking import (
     HoldOut,
     TimelineItem,
     TimelineKey,
+    VisitQueue,
 )
 from app.schemas.common import DayOut, DoctorBrief, ReviewOut, SlotOut, SlotRef
 from app.services import notifications
@@ -133,6 +135,14 @@ _SHIFT_LABELS = {Shift.morning: "buổi sáng", Shift.afternoon: "buổi chiều
 
 def slot_time(value: datetime) -> str:
     return f"{clock.to_vn(value):%H:%M}"
+
+
+def session_of(starts_at: datetime) -> Shift:
+    return Shift.morning if clock.to_vn(starts_at).hour < 12 else Shift.afternoon
+
+
+def no_show_wait(db: Session) -> timedelta:
+    return timedelta(minutes=settings_store.get(db, "booking.no_show_after_minutes"))
 
 
 def day_bounds(day: date) -> tuple[datetime, datetime]:
@@ -522,6 +532,11 @@ def _require_below_limit(db: Session, account_id: str, now: datetime) -> None:
             Appointment.account_id == account_id,
             Appointment.status == AppointmentStatus.confirmed,
             Appointment.starts_at > now,
+            # Bác sĩ ngừng khám: lịch cũ không dùng được, đừng để nó chặn đặt bác sĩ khác.
+            or_(
+                Appointment.needs_action_reason.is_(None),
+                Appointment.needs_action_reason != ActionReason.doctor_inactive,
+            ),
         )
     )
     if upcoming >= limit:
@@ -894,6 +909,8 @@ def _change_error(
     """Vì sao bệnh nhân không hủy được lịch này; None là hủy được."""
     if appointment.status != AppointmentStatus.confirmed:
         return AppError(ErrorCode.INVALID_STATE, details={"status": appointment.status})
+    if appointment.needs_action_reason:
+        return None  # Bệnh viện đổi lịch làm việc, không bắt người bệnh theo hạn giờ.
     hours = policy["change_cancel_min_hours"]
     if appointment.starts_at - now < timedelta(hours=hours):
         return AppError(ErrorCode.TOO_LATE, details={"min_hours": hours})
@@ -904,10 +921,19 @@ def _reschedule_error(
     appointment: Appointment, now: datetime, policy: dict[str, Any]
 ) -> AppError | None:
     error = _change_error(appointment, now, policy)
+    if error is None and appointment.needs_action_reason:
+        if can_keep_doctor(appointment):
+            return None
+        # Đổi lịch phải giữ nguyên bác sĩ, mà bác sĩ này không còn giờ nào.
+        return AppError(ErrorCode.SLOT_UNAVAILABLE, details={"day_status": DayStatus.no_shift})
     limit = policy["max_reschedules"]
     if error is None and appointment.reschedule_count >= limit:
         return AppError(ErrorCode.MAX_RESCHEDULES, details={"limit": limit})
     return error
+
+
+def can_keep_doctor(appointment: Appointment) -> bool:
+    return appointment.needs_action_reason != ActionReason.doctor_inactive
 
 
 def _require_reschedulable(db: Session, appointment: Appointment, now: datetime) -> None:
@@ -920,17 +946,12 @@ def apply_cancel(
     db: Session, actor: Actor, appointment: Appointment, reason: str | None, now: datetime
 ) -> None:
     """Ghi trạng thái hủy và trả ô giờ. Nơi gọi đã khóa lịch và kiểm điều kiện."""
+    from_status = appointment.status
     appointment.status = AppointmentStatus.cancelled
     appointment.cancel_reason = reason or None
     appointment.cancelled_at = appointment.updated_at = now
-    add_event(
-        db,
-        appointment,
-        EventType.cancelled,
-        now,
-        actor=actor,
-        from_status=AppointmentStatus.confirmed,
-    )
+    appointment.needs_action_reason = appointment.needs_action_at = None
+    add_event(db, appointment, EventType.cancelled, now, actor=actor, from_status=from_status)
     # Trả ô giờ, bỏ luôn giữ chỗ để đổi lịch này nếu có.
     db.execute(
         delete(SlotClaim).where(
@@ -980,20 +1001,94 @@ def reschedule_appointment(db: Session, actor: Actor, code: str, hold_id: str) -
         raise _field_error("hold_id", "Giữ chỗ này không dùng để đổi lịch hẹn đang chọn")
     _require_reschedulable(db, appointment, now)
     _require_open_slot(db, doctor.id, claim.starts_at, now)
+    old_starts_at = appointment.starts_at
+    # Đổi vì bệnh viện thay lịch làm việc thì không trừ vào số lần đổi của người bệnh.
+    counted = appointment.needs_action_reason is None
+    _move(db, actor, appointment, claim, now, counted=counted)
+    return announce(
+        db,
+        account,
+        appointment,
+        MailKind.booking_rescheduled,
+        now,
+        old_starts_at=old_starts_at,
+        move_id=hold_id,
+    )
+
+
+def reschedule_directly(
+    db: Session, actor: Actor, code: str, starts_at: datetime, reason: str
+) -> tuple[Appointment, datetime, bool]:
+    """Lễ tân đổi hộ: cùng bác sĩ, không qua giữ chỗ, không xét hạn 4 giờ và số lần đổi.
+
+    Trả lịch, giờ hiện tại, và True nếu có đổi (False: giờ mới trùng giờ cũ).
+    """
+    found = db.execute(
+        select(Appointment.id, Appointment.account_id, Appointment.doctor_id).where(
+            Appointment.code == code.strip().upper()
+        )
+    ).one_or_none()
+    if found is None:
+        raise AppError(ErrorCode.NOT_FOUND)
+    account = lock_account(db, found.account_id) if found.account_id else None
+    doctor = _lock_doctor(db, found.doctor_id)
+    appointment = lock_appointment(db, Appointment.id == found.id)
+    now = clock.now(db)
+    if appointment.status != AppointmentStatus.confirmed:
+        raise AppError(ErrorCode.INVALID_STATE, details={"status": appointment.status})
+    old_starts_at = appointment.starts_at
+    if old_starts_at == starts_at:
+        return appointment, now, False
+    _require_open_slot(db, doctor.id, starts_at, now)
+    # Người bệnh có thể đang giữ chính giờ này để tự đổi lịch này: nhả ra rồi mới chiếm.
+    db.execute(delete(SlotClaim).where(SlotClaim.for_appointment_id == appointment.id))
+    hold_id = new_id()
+    if not _claim_slot(
+        db, doctor.id, starts_at, now, hold_id=hold_id, account_id=appointment.account_id
+    ):
+        raise _slot_taken(db, doctor.id, starts_at, now)
+    claim = _lock_claim(db, hold_id)
+    _move(db, actor, appointment, claim, now, counted=False, data={"reason": reason})
+    if account:
+        announce(
+            db,
+            account,
+            appointment,
+            MailKind.booking_rescheduled,
+            now,
+            old_starts_at=old_starts_at,
+            move_id=hold_id,
+        )
+    return appointment, now, True
+
+
+def _move(
+    db: Session,
+    actor: Actor,
+    appointment: Appointment,
+    claim: SlotClaim,
+    now: datetime,
+    *,
+    counted: bool,
+    data: dict[str, Any] | None = None,
+) -> None:
+    """Chuyển lịch sang ô giờ của `claim` và trả ô cũ. Nơi gọi đã khóa và kiểm điều kiện."""
     if _busy_code(db, appointment.patient_id, claim.starts_at, appointment.id):
         raise _patient_busy(db, appointment.patient_id, claim.starts_at, appointment.id)
 
     old_starts_at, new_starts_at = appointment.starts_at, claim.starts_at
+    doctor_id = appointment.doctor_id
     conflicts = {
         "uq_appointments_patient_slot": lambda: _patient_busy(
             db, appointment.patient_id, new_starts_at, appointment.id
         ),
-        "uq_appointments_doctor_slot": lambda: _slot_taken(db, doctor.id, new_starts_at, now),
+        "uq_appointments_doctor_slot": lambda: _slot_taken(db, doctor_id, new_starts_at, now),
     }
     with _unique_conflicts(conflicts), db.begin_nested():
         appointment.starts_at = new_starts_at
         appointment.ends_at = new_starts_at + SLOT
-        appointment.reschedule_count += 1
+        appointment.reschedule_count += counted
+        appointment.needs_action_reason = appointment.needs_action_at = None
         appointment.scheduled_at = appointment.updated_at = now
     db.execute(delete(SlotClaim).where(SlotClaim.appointment_id == appointment.id))
     claim.expires_at, claim.for_appointment_id = None, None
@@ -1005,13 +1100,150 @@ def reschedule_appointment(db: Session, actor: Actor, code: str, hold_id: str) -
         now,
         actor=actor,
         from_status=AppointmentStatus.confirmed,
-        hold_id=hold_id,
-        data={"from": clock.vn_iso(old_starts_at), "to": clock.vn_iso(new_starts_at)},
+        hold_id=claim.hold_id,
+        data={"from": clock.vn_iso(old_starts_at), "to": clock.vn_iso(new_starts_at)}
+        | (data or {}),
     )
     db.flush()
-    return announce(
-        db, account, appointment, MailKind.booking_rescheduled, now, old_starts_at=old_starts_at
+
+
+# --- Lịch cần xử lý ----------------------------------------------------------
+#
+# Nơi gọi khóa tài khoản của các lịch liên quan, rồi khóa bác sĩ, rồi mới gọi các hàm này.
+
+
+def lock_owners(db: Session, *conditions: ColumnElement[bool]) -> None:
+    """Khóa tài khoản của các lịch chưa khám: ghi thư, thông báo sau khi khóa bác sĩ cũng chạm
+    dòng tài khoản, không khóa trước thì khóa chéo với người bệnh đang đặt lịch."""
+    owners = select(Appointment.account_id).where(
+        Appointment.status == AppointmentStatus.confirmed, *conditions
     )
+    db.execute(
+        select(Account.id).where(Account.id.in_(owners)).order_by(Account.id).with_for_update()
+    )
+
+
+def mark_affected(db: Session, now: datetime, *conditions: ColumnElement[bool]) -> None:
+    """Đặt dấu cho lịch không còn khám được theo lịch làm việc vừa lưu và báo người bệnh."""
+    # Tính cả người đang trễ vài phút: họ chưa bị tính vắng mặt nên vẫn có thể đang chờ.
+    still_waiting = Appointment.starts_at > now - no_show_wait(db)
+    _recheck(db, _lock_confirmed(db, still_waiting, *conditions), now)
+
+
+def unmark_resolved(db: Session, now: datetime, *conditions: ColumnElement[bool]) -> None:
+    """Gỡ dấu cho lịch khám lại được; còn lý do khác thì giữ dấu và đổi lý do."""
+    marked = Appointment.needs_action_reason.is_not(None)
+    _recheck(db, _lock_confirmed(db, marked, *conditions), now)
+
+
+def mark_if_doctor_away(db: Session, appointment: Appointment, now: datetime) -> bool:
+    """Worker gọi trước khi tính vắng hoặc nhắc hẹn, cho lịch lọt qua lúc lưu ngày nghỉ.
+
+    Chỉ xét lý do gắn với đúng ngày khám. Ca theo tuần có thể đã đổi sau buổi khám.
+    """
+    if appointment.needs_action_reason:
+        return True
+    reasons = _reasons(db, [appointment], now)[appointment.id]
+    if all(reason == ActionReason.shift_removed for reason in reasons):
+        return False
+    _recheck(db, [appointment], now)
+    return True
+
+
+def _lock_confirmed(db: Session, *conditions: ColumnElement[bool]) -> Sequence[Appointment]:
+    return db.scalars(
+        select(Appointment)
+        .options(*WITH_PEOPLE)
+        .where(Appointment.status == AppointmentStatus.confirmed, *conditions)
+        .order_by(Appointment.starts_at, Appointment.id)
+        .with_for_update(of=Appointment)
+        .execution_options(populate_existing=True)
+    ).all()
+
+
+def _reasons(
+    db: Session, appointments: Sequence[Appointment], now: datetime
+) -> dict[str, list[ActionReason]]:
+    """Mọi lý do khiến từng lịch không khám được, theo lịch làm việc hiện tại."""
+    days = [clock.to_vn(item.starts_at).date() for item in appointments]
+    doctor_ids = list({item.doctor_id for item in appointments})
+    calendar = _load_calendar(db, doctor_ids, min(days), max(days), now)
+    result = {}
+    for item, day in zip(appointments, days, strict=True):
+        part = session_of(item.starts_at)
+        active = item.doctor.active
+        checks = {
+            ActionReason.doctor_inactive: not active,
+            ActionReason.holiday: day in calendar.holidays,
+            ActionReason.doctor_leave: part in calendar.leaves.get((item.doctor_id, day), set()),
+            # Bác sĩ ngừng nhận khám thì `calendar` không nạp ca của họ.
+            ActionReason.shift_removed: active
+            and part not in calendar.shifts_on(item.doctor_id, day),
+        }
+        result[item.id] = [reason for reason, applies in checks.items() if applies]
+    return result
+
+
+def _recheck(db: Session, appointments: Sequence[Appointment], now: datetime) -> None:
+    if not appointments:
+        return
+    reasons_of = _reasons(db, appointments, now)
+    added, freed = [], []
+    for item in appointments:
+        reasons, current = reasons_of[item.id], item.needs_action_reason
+        if current in reasons:
+            continue
+        if reasons:
+            # Chỉ đổi lý do thì không báo lại, người bệnh đã được báo từ lần đặt dấu.
+            if current is None:
+                item.needs_action_at = now
+                added.append(item)
+            item.needs_action_reason = reasons[0]
+        elif current and item.starts_at > now:
+            # Giờ khám đã qua thì giữ dấu, gỡ ra là worker tính vắng mặt oan.
+            freed.append((item, item.needs_action_at))
+            item.needs_action_reason = item.needs_action_at = None
+    db.flush()
+    _announce_affected(db, added, now)
+    for item, marked_at in freed:
+        if item.account_id:
+            notifications.notify(
+                db,
+                item.account_id,
+                "booking_restored",
+                "Lịch khám giữ nguyên như cũ",
+                f"Bác sĩ khám lại bình thường. {summary_line(item)}",
+                appointment_link(item.code),
+                f"restored:{item.id}:{marked_at.isoformat()}",
+            )
+
+
+def _announce_affected(db: Session, appointments: Sequence[Appointment], now: datetime) -> None:
+    owned = [item for item in appointments if item.account_id]
+    accounts = {
+        account.id: account
+        for account in db.scalars(
+            select(Account).where(Account.id.in_({item.account_id for item in owned}))
+        )
+    }
+    for item, out in zip(owned, to_appointment_outs(db, owned, now), strict=True):
+        link = appointment_link(item.code)
+        todo = (
+            "Mời bạn chọn giờ khác."
+            if can_keep_doctor(item)
+            else "Mời bạn đặt bác sĩ khác. Lịch cũ hủy lúc nào cũng được, không mất phí."
+        )
+        _tell(
+            db,
+            accounts[item.account_id],
+            item,
+            MailKind.booking_affected,
+            "Lịch khám cần đổi giờ" if can_keep_doctor(item) else "Bác sĩ ngừng nhận khám",
+            f"{link}/doi-lich" if can_keep_doctor(item) else link,
+            f"affected:{item.id}:{item.needs_action_at.isoformat()}",
+            {"appointment": out},
+            body=f"{summary_line(item)} {todo}",
+        )
 
 
 def appointment_link(code: str) -> str:
@@ -1026,26 +1258,45 @@ def announce(
     now: datetime,
     *,
     old_starts_at: datetime | None = None,
+    move_id: str | None = None,
 ) -> AppointmentOut:
-    """Xếp hàng email và ghi thông báo cho chủ tài khoản, trả về lịch đã cập nhật."""
+    """Xếp hàng email và ghi thông báo cho chủ tài khoản, trả về lịch đã cập nhật.
+
+    `move_id` phân biệt các lần đổi, vì đổi do bệnh viện không tăng `reschedule_count`.
+    """
     dedupe_key, title = {
         MailKind.booking_confirmed: (f"confirmed:{appointment.id}", "Đặt lịch thành công"),
         MailKind.booking_rescheduled: (
-            f"rescheduled:{appointment.id}:{appointment.reschedule_count}",
+            f"rescheduled:{appointment.id}:{move_id}",
             "Đã đổi lịch hẹn",
         ),
         MailKind.booking_cancelled: (f"cancelled:{appointment.id}", "Đã hủy lịch hẹn"),
     }[kind]
     context = {
         "appointment": to_appointment_out(db, appointment, now),
-        "full_name": account.full_name,
         "old_starts_at": old_starts_at,
     }
+    link = appointment_link(appointment.code)
+    _tell(db, account, appointment, kind, title, link, dedupe_key, context)
+    return to_appointment_out(db, appointment, now)
+
+
+def _tell(
+    db: Session,
+    account: Account,
+    appointment: Appointment,
+    kind: MailKind,
+    title: str,
+    link: str,
+    dedupe_key: str,
+    context: dict[str, Any],
+    body: str | None = None,
+) -> None:
     mail.enqueue(
         db,
         kind,
         account.email,
-        context,
+        context | {"full_name": account.full_name},
         dedupe_key,
         account_id=account.id,
         appointment_id=appointment.id,
@@ -1055,11 +1306,10 @@ def announce(
         account.id,
         kind,
         title,
-        summary_line(appointment),
-        appointment_link(appointment.code),
+        body or summary_line(appointment),
+        link,
         dedupe_key,
     )
-    return to_appointment_out(db, appointment, now)
 
 
 def summary_line(appointment: Appointment) -> str:
@@ -1111,6 +1361,29 @@ def get_my_appointment(db: Session, actor: Actor, code: str) -> tuple[Appointmen
     if appointment is None:
         raise AppError(ErrorCode.NOT_FOUND)
     return to_appointment_out(db, appointment, now), now
+
+
+def get_my_queue(db: Session, actor: Actor, code: str) -> VisitQueue:
+    """Số người trước mình, đếm đúng thứ tự hàng đợi của lễ tân (theo giờ hẹn)."""
+    now = clock.now(db)
+    mine = db.scalars(select(Appointment).where(*_own_appointment(actor, code))).one_or_none()
+    if mine is None:
+        raise AppError(ErrorCode.NOT_FOUND)
+    ahead = None
+    if mine.status == AppointmentStatus.checked_in:
+        start, _ = day_bounds(clock.to_vn(mine.starts_at).date())
+        waiting_before = and_(
+            Appointment.status == AppointmentStatus.checked_in,
+            Appointment.starts_at >= start,
+            Appointment.starts_at < mine.starts_at,
+        )
+        ahead = db.scalar(
+            select(func.count()).where(
+                Appointment.doctor_id == mine.doctor_id,
+                or_(Appointment.status == AppointmentStatus.in_progress, waiting_before),
+            )
+        )
+    return VisitQueue(status=mine.status, ahead=ahead, room=mine.doctor.room, server_now=now)
 
 
 def list_my_appointments(
@@ -1223,6 +1496,7 @@ def to_appointment_outs(
                 can_cancel=cancel_error is None,
                 can_reschedule=error is None,
                 blocked_reason=error.code if error else None,
+                needs_action_reason=item.needs_action_reason,
                 can_review=review is None
                 and _in_review_window(item, today, policy["review_window_days"]),
                 review=ReviewOut.model_validate(review) if review else None,
@@ -1264,7 +1538,12 @@ def _timeline(
         (MailKind.remind_24h, TimelineKey.remind_24h),
         (MailKind.remind_2h, TimelineKey.remind_2h),
     ):
-        planned = waiting and appointment.remind_email and reminder_applies(kind, appointment, now)
+        planned = (
+            waiting
+            and appointment.remind_email
+            and not appointment.needs_action_reason
+            and reminder_applies(kind, appointment, now)
+        )
         at = appointment.starts_at - REMINDERS[kind][0]
         add_mail(
             key,

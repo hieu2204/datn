@@ -143,7 +143,9 @@ def list_ai_logs(
     result: AiLogResult = AiLogResult.all,
     days: Annotated[int, Query(ge=1, le=90)] = 7,
 ) -> AiLogPage:
-    return logs.list_logs(db, q, result, days, paging)
+    with db.begin():
+        audit.log_view(db, actor, "list_ai_logs", "conversation", "list")
+        return logs.list_logs(db, q, result, days, paging)
 
 
 @router.get("/ai-logs/{conversation_id}")

@@ -14,14 +14,19 @@ from sqlalchemy import func, select
 
 from app.core import clock
 from app.core.config import settings
-from app.models import Account, AuthSession
+from app.models import Account, AuthSession, Consent
 from app.services import google
 from tests.g1.helpers import last_code
 
 WEB = "http://localhost:3100"
 EMAIL = "nguoi.moi@gmail.com"
 CLIENT_ID = "ma-ung-dung.apps.googleusercontent.com"
-PROFILE = {"full_name": "Nguyễn Mới", "phone": "0912345678", "consent": True}
+PROFILE = {
+    "full_name": "Nguyễn Mới",
+    "phone": "0912345678",
+    "consent": True,
+    "health_consent": True,
+}
 
 
 class FakeGoogle:
@@ -125,11 +130,17 @@ def test_new_user_consents_then_signs_in(client, fake, db):
     assert account.full_name == PROFILE["full_name"]
     assert account.consent_at and account.consent_version and account.email_verified_at
     assert get(client, "").json()["signup"] is None
+    rows = db.scalars(select(Consent)).all()
+    assert sorted((row.purpose, row.granted) for row in rows) == [
+        ("health_data", True),
+        ("terms", True),
+    ]
 
 
 def test_consent_is_required(client, fake, db):
     sign_in(client, fake)
-    assert complete(client, consent=False).status_code == 400
+    for field in ("consent", "health_consent"):
+        assert complete(client, **{field: False}).status_code == 400
     assert count(db) == 0
 
 
@@ -182,13 +193,14 @@ def test_stranger_pending_signup_is_overwritten(client, new_client, fake, db):
     """Người lạ đăng ký trước bằng email của nạn nhân không giữ được mật khẩu của mình."""
     stranger = new_client()
     trap = {"full_name": "Kẻ Lạ", "email": EMAIL, "phone": "0900000000", "password": "cuakela123"}
-    stranger.post("/api/v1/auth/register", json=trap | {"consent": True})
+    stranger.post("/api/v1/auth/register", json=trap | {"consent": True, "health_consent": True})
     code = last_code(db, EMAIL)
 
     assert "/dang-ky/google" in sign_in(client, fake).headers["location"]
     assert complete(client).status_code == 200
     account = account_of(db)
     assert (account.full_name, account.phone) == (PROFILE["full_name"], PROFILE["phone"])
+    assert count(db, Consent) == 2, "còn lời đồng ý của người lạ"
     login = {"email": EMAIL, "password": trap["password"], "remember": False}
     assert stranger.post("/api/v1/auth/login", json=login).status_code == 401
     body = {"email": EMAIL, "purpose": "register", "code": code}

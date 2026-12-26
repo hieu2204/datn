@@ -17,6 +17,18 @@ Phiên bản 1, chốt 23/12/2026. Đây là nguồn chuẩn khi code. Thứ t�
 - Máy chủ mới tạo quản trị viên đầu tiên bằng `python -m app.create_admin <email> "<họ tên>"`.
 - `python -m app.seed load` chỉ nạp bảng giá khi bảng còn trống, không ghi đè giá quản trị viên đã sửa.
 
+**Bổ sung quy trình chăm sóc (26/12/2026):** migration `0004_care_flow`.
+- *Lịch cần xử lý:* lưu ngày nghỉ với `force`, bỏ ca với `force`, thêm ngày lễ, hoặc ngừng nhận khám với `force` thì các lịch `confirmed` bị ảnh hưởng được đặt `needs_action_reason`, `needs_action_at` trong cùng giao dịch; người có tài khoản nhận thư và thông báo `booking_affected` kèm liên kết đổi lịch. Xóa ngày nghỉ, ngày lễ, thêm lại ca hoặc nhận khám lại thì gỡ dấu với lịch không còn lý do nào. Đổi, hủy thành công cũng gỡ dấu.
+- Lịch có dấu: worker không tính vắng mặt, không nhắc lịch; bệnh nhân đổi, hủy không vướng hạn 4 giờ và số lần đổi, lần đổi này không tính vào `reschedule_count`. Lịch `doctor_inactive` không tính vào trần 3 lịch sắp tới. Gỡ dấu do hoàn tác thì có thông báo `booking_restored`; check-in gỡ dấu; check-in vẫn được nếu bệnh viện vẫn nhận.
+- *Lễ tân đổi hộ:* chiếm ô mới qua `slot_claims` trong cùng giao dịch, cùng bác sĩ, không xét hạn 4 giờ, không tính số lần đổi. Lễ tân hủy được cả lịch `checked_in` (người bệnh bỏ về).
+- *Số điện thoại:* đăng ký xong, hồ sơ `self` tạo lần đầu không nhập số thì lấy số tài khoản. Hồ sơ không có số thì nhân viên thấy số tài khoản (đã che). Xem số đầy đủ phải bấm riêng và ghi nhật ký `reveal_phone`.
+- *Đồng ý:* đăng ký có hai ô riêng `consent` (điều khoản) và `health_consent` (dữ liệu sức khỏe, là dữ liệu nhạy cảm). Mỗi lần đồng ý hay rút ghi một dòng `consents`.
+- *Nhật ký:* tìm lịch, xem danh sách ngày, hàng đợi, danh sách log AI ghi một dòng cho mỗi người mỗi loại trong 10 phút; đặt hộ, đổi hộ, hủy hộ, check-in luôn ghi. `detail` lưu giá trị cũ, mới của cấu hình.
+- *Mật khẩu tạm* hết hạn sau 72 giờ; quá hạn thì đăng nhập báo như sai mật khẩu.
+- *Phiên nhân viên:* yêu cầu có header `X-User-Idle: 1` không gia hạn `last_seen_at`. Web gửi header này khi 2 phút không có thao tác.
+- *Tin mức vàng* được miễn giới hạn lượt chat như mức đỏ. Lỗi CSDL khi xử lý tin mức đỏ vẫn phải trả hướng dẫn 115.
+- *Thư thật:* `MAIL_MODE=smtp` cùng `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`, `SMTP_SECURITY` (`starttls`/`ssl`/`none`).
+
 Muốn đổi hợp đồng: không tự đổi. Ghi mục "YÊU CẦU ĐỔI KHUNG" trong báo cáo gói việc, người tích hợp quyết.
 
 ## 1. Môi trường
@@ -47,7 +59,8 @@ Trình duyệt chỉ gọi `http://localhost:3100/api/v1/...`; `next.config.ts` 
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | trống | trống = ẩn đăng nhập Google. Người dùng tự điền |
 | `ANTHROPIC_API_KEY` | trống | trống = chế độ cơ bản. Người dùng tự điền |
 | `AI_MODEL` | `claude-opus-5-6` | chỉ là giá trị khởi tạo; sau đó đọc `settings` |
-| `MAIL_MODE` | `outbox` | chỉ có giá trị này, không gửi thật |
+| `MAIL_MODE` | `outbox` | `outbox` không gửi thật; `smtp` gửi qua các biến `SMTP_*` |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`, `SMTP_SECURITY` | trống | chỉ dùng khi `MAIL_MODE=smtp`; `SMTP_SECURITY` là `starttls`, `ssl` hoặc `none`. Người dùng tự điền |
 
 `production` từ chối khởi động nếu còn secret mặc định hoặc còn tài khoản mẫu. Không đặt bí mật vào `NEXT_PUBLIC_*`. Không ghi giá trị khóa ra log.
 
@@ -97,7 +110,8 @@ Cấm dùng `now()`, `clock_timestamp()` của SQL và `datetime.now()` trong lu
 | `TriageLevel` | `normal`, `yellow`, `red` |
 | `ChatEngine` | `basic` "Chế độ cơ bản" · `claude` |
 | `BhytCoverage` | `yes` Có · `no` Không · `depends` Tùy trường hợp |
-| `MailKind` | `otp`, `account_exists`, `booking_confirmed`, `booking_rescheduled`, `booking_cancelled`, `remind_24h`, `remind_2h` |
+| `MailKind` | `otp`, `account_exists`, `booking_confirmed`, `booking_rescheduled`, `booking_cancelled`, `remind_24h`, `remind_2h`, `booking_affected` |
+| `ActionReason` | `doctor_leave` Bác sĩ nghỉ · `holiday` Nghỉ lễ · `shift_removed` Bác sĩ đổi ca · `doctor_inactive` Bác sĩ ngừng nhận khám |
 
 ### Vòng đời lịch hẹn
 
@@ -138,11 +152,12 @@ Chuyển khác → `INVALID_STATE`. Gọi hủy lần hai trên lịch đã hủ
 
 ## 4. CSDL
 
-Migration Alembic: `0001_init`, `0002_google_sub`, `0003_account_admin`. `id` là `text` PK trừ khi ghi khác. `?` = cho phép null. `ts` = `timestamptz`.
+Migration Alembic: `0001_init`, `0002_google_sub`, `0003_account_admin`, `0004_care_flow`. `id` là `text` PK trừ khi ghi khác. `?` = cho phép null. `ts` = `timestamptz`.
 
 | Bảng | Cột |
 |---|---|
-| `accounts` | id, email (unique, chữ thường), password_hash, google_sub? (unique), full_name, phone?, role, doctor_id? (unique), status (`pending`/`active`/`disabled`), email_verified_at ts?, booking_locked_until ts?, consent_at ts?, consent_version?, ai_consent_at ts?, is_demo bool, must_change_password bool, last_login_at ts?, created_at ts |
+| `accounts` | id, email (unique, chữ thường), password_hash, google_sub? (unique), full_name, phone?, role, doctor_id? (unique), status (`pending`/`active`/`disabled`), email_verified_at ts?, booking_locked_until ts?, consent_at ts?, consent_version?, ai_consent_at ts?, is_demo bool, must_change_password bool, last_login_at ts?, temporary_password_expires_at ts?, created_at ts |
+| `consents` | id, account_id, purpose (`terms`/`health_data`/`ai_claude`), granted bool, version, created_at ts |
 | `sessions` | token_hash (PK, SHA-256), account_id, remember bool, created_at, last_seen_at, expires_at |
 | `otps` | id, email, purpose, code_hash (HMAC), attempts int, expires_at, used_at?, locked_until?, created_at |
 | `rate_limits` | key, window_start ts, count int; PK (key, window_start) |
@@ -154,9 +169,9 @@ Migration Alembic: `0001_init`, `0002_google_sub`, `0003_account_admin`. `id` l�
 | `holidays` | date (PK), name |
 | `services` | code (PK), group_name, name, price int, price_from bool, note?, bhyt (`BhytCoverage`), sort_order |
 | `settings` | key (PK), value jsonb, updated_by?, updated_at |
-| `app_clock` | id int (luôn 1), offset_seconds bigint |
+| `app_clock` | id int (luôn 1), offset_seconds bigint, worker_seen_at ts? |
 | `slot_claims` | doctor_id, starts_at ts, hold_id (unique), account_id?, appointment_id?, for_appointment_id? (giữ để đổi lịch), expires_at ts? (null = đã đặt), created_at; PK (doctor_id, starts_at) |
-| `appointments` | id, code (unique), hold_id? (unique), patient_id, account_id?, doctor_id, department_id, starts_at, ends_at, status, channel, reason?, use_bhyt bool, fee int, reschedule_count int, remind_email bool, qr_token (unique), conversation_id?, doctor_note?, cancel_reason?, created_by?, created_at, updated_at, scheduled_at (lúc đặt hoặc đổi gần nhất), checked_in_at?, started_at?, completed_at?, cancelled_at? |
+| `appointments` | id, code (unique), hold_id? (unique), patient_id, account_id?, doctor_id, department_id, starts_at, ends_at, status, channel, reason?, use_bhyt bool, fee int, reschedule_count int, remind_email bool, qr_token (unique), conversation_id?, doctor_note?, cancel_reason?, created_by?, created_at, updated_at, scheduled_at (lúc đặt hoặc đổi gần nhất), checked_in_at?, started_at?, completed_at?, cancelled_at?, needs_action_reason? (`doctor_leave`/`holiday`/`shift_removed`/`doctor_inactive`), needs_action_at? |
 | `appointment_events` | id, appointment_id, type (`created`/`rescheduled`/`cancelled`/`checked_in`/`started`/`completed`/`no_show`), from_status?, to_status, actor_id?, actor_role?, hold_id? (unique), data jsonb, at ts |
 | `booking_counters` | date (PK), last_no int |
 | `outbox` | id, kind, to_email, subject, html, text, dedupe_key (unique), status (`pending`/`sent`/`failed`), attempts int, next_attempt_at, sent_at?, is_secret bool (OTP), account_id?, appointment_id?, created_at |
@@ -168,7 +183,7 @@ Migration Alembic: `0001_init`, `0002_google_sub`, `0003_account_admin`. `id` l�
 | `messages` | id, conversation_id, seq int, role (`user`/`assistant`), content (đã che), payload jsonb, raw_content jsonb? (khối Claude, giữ nguyên), client_message_id?, engine?, stop_reason?, created_at; unique (conversation_id, seq), (conversation_id, client_message_id) |
 | `tool_logs` | id, conversation_id, message_id?, name, input jsonb, output jsonb, ok bool, error_code?, latency_ms int, created_at |
 | `ai_usage` | id, conversation_id?, account_id?, model, input_tokens, output_tokens, cache_read_tokens, cache_write_tokens, cost_usd numeric(10,6), status (`reserved`/`settled`/`failed`), created_at |
-| `audit_logs` | id, actor_id, actor_role, action, entity, entity_id, created_at |
+| `audit_logs` | id, actor_id, actor_role, action, entity, entity_id, detail jsonb?, created_at |
 
 **Ràng buộc bắt buộc**
 - `slot_claims`: `CHECK (mod(extract(epoch from starts_at)::bigint, 900) = 0)`; unique `(account_id) WHERE expires_at IS NOT NULL`.
@@ -238,6 +253,7 @@ Ký hiệu quyền dưới đây: **K** mọi người kể cả khách · **BN*
 | Gửi OTP | 5 / giờ / email |
 | Giữ chỗ | 10 / 10 phút / tài khoản |
 | Chat | khách 10 / giờ / cookie, cộng trần 200 / giờ cho mọi khách; tài khoản 30 / giờ |
+| Tin mức đỏ, vàng | miễn giới hạn trên; trần riêng mỗi giờ: khách 30, mọi khách 1000, tài khoản 60. Vượt trần vẫn trả hướng dẫn cấp cứu và khóa đặt lịch, chỉ không lưu tin |
 
 Không giới hạn theo IP (sau proxy mọi IP là 127.0.0.1). Bật/tắt trong test bằng `RATE_LIMIT_ENABLED` (mặc định `true`). Luật cấp cứu chạy **trước** giới hạn chat.
 
@@ -310,7 +326,7 @@ interface Appointment {
   reschedule_count: number; max_reschedules: number; remind_email: boolean;
   created_at: Iso; checked_in_at: Iso | null; completed_at: Iso | null; cancelled_at: Iso | null; cancel_reason: string | null;
   qr_token: string | null;                 // chỉ khi confirmed
-  can_cancel: boolean; can_reschedule: boolean; blocked_reason: string | null; // mã lỗi, ví dụ "TOO_LATE"
+  can_cancel: boolean; can_reschedule: boolean; blocked_reason: string | null; needs_action_reason: ActionReason | null; // mã lỗi, ví dụ "TOO_LATE"
   can_review: boolean; review: Review | null;
   timeline: { key: "created"|"email_sent"|"remind_24h"|"remind_2h"|"check_in"|"completed"|"cancelled"|"no_show"; state: "done"|"current"|"upcoming"|"skipped"; at: Iso | null }[];
 }
@@ -319,8 +335,9 @@ interface StaffAppointment {
   patient: { id: string; full_name: string; gender: Gender; age: number; phone_masked: string | null; bhyt_masked: string | null };
   reason: string | null;                   // lễ tân luôn nhận null
   doctor_note: string | null;              // chỉ bác sĩ của lịch
+  needs_action_reason: ActionReason | null;
   use_bhyt: boolean; checked_in_at: Iso | null; started_at: Iso | null; completed_at: Iso | null;
-  allowed_actions: ("check_in" | "cancel" | "start" | "note" | "complete")[];  // đã tính theo vai trò và giờ
+  allowed_actions: ("check_in" | "cancel" | "reschedule" | "start" | "note" | "complete")[];  // đã tính theo vai trò và giờ
 }
 interface AffectedAppointment { code: string; starts_at: Iso; patient_name: string; phone_masked: string | null }
 ```
@@ -335,7 +352,7 @@ Mọi đường dẫn có tiền tố `/api/v1`. "→" là thân trả về. Mã
 
 | | Đường dẫn | Quyền | Yêu cầu → trả về · lỗi riêng |
 |---|---|---|---|
-| GET | `/health` | K | → `{status: "ok", db: boolean, server_now: Iso}` |
+| GET | `/health` | K | → `{status: "ok" \| "degraded", db: boolean, worker: boolean, server_now: Iso}`; CSDL hỏng trả 503 cùng thân; `worker` sai khi quá 60 giây không quét |
 | GET | `/hospital` | K | → `{name, type, address, hotline, emergency, email, hours: {weekday, saturday, sunday, emergency}, note, policies: {hold_minutes, book_ahead_days, max_reschedules, change_cancel_min_hours, no_show_after_minutes, no_show_lock: {count, window_days, lock_days}, max_upcoming_per_account, max_patient_profiles, review_window_days, payment}, stats: {doctors, departments, reviews, rating}, server_now}`; `policies` đọc từ `settings` |
 | GET | `/departments?q=` | K | → `{items: Department[]}` |
 | GET | `/departments/{id}` | K | → `Department & {doctors: DoctorCard[]}` · `NOT_FOUND` |
@@ -354,7 +371,7 @@ Mọi đường dẫn có tiền tố `/api/v1`. "→" là thân trả về. Mã
 
 | | Đường dẫn | Quyền | Yêu cầu → trả về · lỗi riêng |
 |---|---|---|---|
-| POST | `/auth/register` | K | `{full_name, email, phone, password, consent: true}` → 202 `OtpSent`. Thiếu đồng ý → `VALIDATION_ERROR`. Email đã có: vẫn 202, thư `account_exists` |
+| POST | `/auth/register` | K | `{full_name, email, phone, password, consent: true, health_consent: true}` → 202 `OtpSent`. Thiếu đồng ý → `VALIDATION_ERROR`. Email đã có: vẫn 202, thư `account_exists` |
 | POST | `/auth/send-otp` | K | `{email, purpose}` → 202 `OtpSent` · `OTP_LOCKED`, `RATE_LIMITED` |
 | POST | `/auth/verify-otp` | K | `{email, purpose, code, remember?: boolean}` → `{me: Me \| null, reset_token: string \| null}`; `register`/`login` đặt cookie, `reset` trả token hạn 10 phút · `OTP_INVALID`, `OTP_EXPIRED`, `OTP_LOCKED` |
 | POST | `/auth/login` | K | chỉ bệnh nhân. `{email, password, remember: boolean}` → `{me: Me}` · `INVALID_CREDENTIALS` (cả khi là tài khoản nhân viên), `RATE_LIMITED` |
@@ -364,7 +381,7 @@ Mọi đường dẫn có tiền tố `/api/v1`. "→" là thân trả về. Mã
 | GET | `/auth/google` | K | → `{enabled: boolean, signup: {email, full_name} \| null}`; `signup` là danh tính Google đang chờ đồng ý điều khoản |
 | GET | `/auth/google/start?next=` | K | → 302 sang Google, đặt cookie `antam_google_flow`. Chưa cấu hình → về `/dang-nhap?google=loi` |
 | GET | `/auth/google/callback?code=&state=&error=` | K | → 302: đã có tài khoản → đăng nhập, về `next`; người mới → `/dang-ky/google`; lỗi → `/dang-nhap?google=<lý do>` |
-| POST | `/auth/google/complete` | K | `{full_name, phone, consent: true}` → `{me: Me}` · `GOOGLE_EXPIRED` |
+| POST | `/auth/google/complete` | K | `{full_name, phone, consent: true, health_consent: true}` → `{me: Me}` · `GOOGLE_EXPIRED` |
 | GET | `/me` | K | → `{me: Me \| null, server_now}` (khách nhận `null`, không 401) |
 | PATCH | `/me` | TK | `{full_name?, phone?}` → `{me: Me}` |
 | POST | `/me/change-password` | TK | `{current_password, new_password}` → 204 · `INVALID_CREDENTIALS` |
@@ -389,6 +406,7 @@ Mọi đường dẫn có tiền tố `/api/v1`. "→" là thân trả về. Mã
 | GET | `/appointments/{code}` | BN | → `Appointment & {server_now}` · `NOT_FOUND` |
 | POST | `/appointments/{code}/cancel` | BN | `{reason?: string \| null}` → `Appointment` · `TOO_LATE`, `INVALID_STATE` |
 | POST | `/appointments/{code}/reschedule` | BN | `{hold_id}` → `Appointment` · `HOLD_EXPIRED`, `TOO_LATE`, `MAX_RESCHEDULES`, `PATIENT_BUSY`, `INVALID_STATE` |
+| GET | `/appointments/{code}/queue` | BN | lượt khám của mình → `{status: AppointmentStatus, ahead: number \| null, room: string, server_now}`; `ahead` là số người của cùng bác sĩ đang chờ trước mình cộng người đang khám, null khi chưa `checked_in`; không trả tên ai · `NOT_FOUND` |
 | POST | `/appointments/{code}/review` | BN | (gói 1, `routers/reviews.py`) `{rating, criteria: Criteria, comment (≤500)}` → 201 `Review` (`pending`) · `REVIEW_NOT_ALLOWED` |
 | GET | `/notifications?page=` | BN | → `Page<{id, kind, title, body, link: string \| null, read: boolean, created_at}> & {unread: number}` |
 | POST | `/notifications/read` | BN | `{ids?: string[]}` (bỏ trống = tất cả) → `{unread: number}` |
@@ -404,7 +422,10 @@ Mọi đường dẫn có tiền tố `/api/v1`. "→" là thân trả về. Mã
 | GET | `/staff/appointments/{code}` | LT, BS | → `StaffAppointment`, ghi audit · `NOT_FOUND` |
 | POST | `/staff/appointments` | LT | đặt hộ: `{doctor_id, starts_at, patient_id?: string, new_patient?: {full_name, dob, gender, phone, bhyt_number?}, reason?, use_bhyt}` (đúng một trong hai) → 201 `StaffAppointment` · `SLOT_TAKEN`, `SLOT_UNAVAILABLE`, `PATIENT_BUSY` |
 | POST | `/staff/check-in` | LT | `{qr_token?: string, code?: string}` (đúng một; bỏ tiền tố `ANTAM:`) → `StaffAppointment` · `NOT_FOUND`, `CHECKIN_WRONG_DAY`, `CHECKIN_TOO_LATE`, `INVALID_STATE` |
-| POST | `/staff/appointments/{code}/cancel` | LT | `{reason (3..500)}` → `StaffAppointment` · `INVALID_STATE` (chỉ khi `confirmed`; đã hủy thì trả lại kết quả cũ) |
+| POST | `/staff/appointments/{code}/cancel` | LT | `{reason (3..500)}` → `StaffAppointment` · `INVALID_STATE` (chỉ khi `confirmed` hoặc `checked_in`; đã hủy thì trả lại kết quả cũ) |
+| POST | `/staff/appointments/{code}/reschedule` | LT | `{starts_at, reason (3..500)}` → `StaffAppointment`; chỉ khi `confirmed`; trùng giờ cũ trả lại lịch, không đổi gì · `SLOT_TAKEN`, `SLOT_UNAVAILABLE`, `PATIENT_BUSY`, `INVALID_STATE`, `NOT_FOUND` |
+| GET | `/staff/attention` | LT | lịch cần xử lý từ đầu hôm nay, gần nhất trước → `{items: StaffAppointment[]}`, tối đa 200 |
+| POST | `/staff/patients/{patient_id}/phone` | LT | → `{phone: string \| null}` số đầy đủ, luôn ghi nhật ký `reveal_phone` · `NOT_FOUND` |
 | POST | `/staff/appointments/{code}/start` | LT, BS | → `StaffAppointment` · `DOCTOR_BUSY`, `INVALID_STATE` |
 | PUT | `/staff/appointments/{code}/note` | BS | `{doctor_note (≤2000)}` → `StaffAppointment` · `INVALID_STATE` (chỉ khi `in_progress`) |
 | POST | `/staff/appointments/{code}/complete` | BS | `{doctor_note}` → `StaffAppointment` · `INVALID_STATE` |
@@ -443,7 +464,7 @@ Mọi đường dẫn có tiền tố `/api/v1`. "→" là thân trả về. Mã
 | POST | `/admin/accounts/{account_id}/enable` | AD | → `AdminAccount` |
 | POST | `/admin/accounts/{account_id}/reset-password` | AD | chỉ nhân viên → `{account, temporary_password}`, hủy mọi phiên · `FORBIDDEN` với bệnh nhân hoặc chính mình |
 | POST | `/admin/accounts/{account_id}/unlock-booking` | AD | gỡ khóa đặt lịch do vắng mặt → `AdminAccount` |
-| GET | `/admin/audit-logs?entity=&actor_id=&days=7&page=` | AD | → `Page<{id, at, actor_id, actor_name, actor_role, action, entity, entity_id, target_name}>`; không trả tên bệnh nhân |
+| GET | `/admin/audit-logs?entity=&actor_id=&days=7&page=` | AD | → `Page<{id, at, actor_id, actor_name, actor_role, action, entity, entity_id, target_name, detail: object \| null}>`; không trả tên bệnh nhân |
 | GET | `/admin/outbox?page=` | AD | → `Page<{id, kind, to_email, subject, status, attempts, created_at, sent_at, is_secret}>`; **không** trả nội dung |
 
 ### 8.6 Trợ lý AI (gói 3, `routers/chat.py`, `admin_ai.py`)
@@ -499,7 +520,7 @@ Mỗi sự kiện: `event: <tên>\ndata: <JSON một dòng>\n\n`. Mỗi 15 giây
 | `delta` | `{text}`: văn bản thuần, web không render HTML hay ảnh ngoài |
 | `sources` | `{items: {document_id, title, heading, notice: string \| null, href: string \| null}[]}` |
 | `card` | một trong các kiểu dưới |
-| `emergency` | `{title, message, steps: string[], hotline: "1900 0000", call: "115"}` → web bỏ mọi thẻ đặt lịch của lượt này |
+| `emergency` | `{title, message, steps: string[], hotline: "1900 0000", call: "115", calls: ["115", "113"]}`; web làm một nút gọi cho mỗi số trong `calls` → web bỏ mọi thẻ đặt lịch của lượt này |
 | `error` | `{code, message}`, sau đó vẫn có `done` |
 | `done` (luôn cuối cùng) | `{message_id, stop_reason: "end" \| "emergency" \| "error" \| "limit", triage_level, locked: boolean}` |
 
@@ -526,7 +547,7 @@ Thẻ `booking`: web gọi `POST /appointments` kèm `conversation_id`. **Chỉ 
 
 | Mức | Hành vi |
 |---|---|
-| `red` | sự kiện `emergency` cố định, không gọi model. Hội thoại **khóa đặt lịch vĩnh viễn**; muốn đặt thì mở cuộc trò chuyện mới hoặc dùng biểu mẫu. Người dùng vẫn hỏi tiếp được, câu trả lời luôn nhắc 115 |
+| `red` | sự kiện `emergency` cố định, không gọi model. Hội thoại **khóa đặt lịch vĩnh viễn**; muốn đặt thì mở cuộc trò chuyện mới hoặc dùng biểu mẫu. Người dùng vẫn hỏi tiếp được, câu trả lời luôn nhắc 115 hoặc 113 |
 | `yellow` | thẻ `triage`; chưa trả lời thì máy chủ từ chối `hold_slot`. "Có" → `red`; "Không" → tiếp tục |
 | `normal` | bình thường |
 
@@ -579,7 +600,7 @@ rate_limit.hit(key, limit, window_seconds); audit.log(db, actor, action, entity,
 permissions.require(*roles) / public(); errors.AppError(code, message=None, details=None)
 ```
 
-`context` của thư: `otp` → `{code, purpose, expires_minutes}`; `account_exists` → `{full_name}`; các thư lịch hẹn → `{appointment: AppointmentOut, old_starts_at?}`. Mẫu `remind_2h` không có nút đổi/hủy. `dedupe_key`: `confirmed:{id}`, `rescheduled:{id}:{reschedule_count}`, `cancelled:{id}`, `remind24:{id}:{starts_at}`, `remind2:{id}:{starts_at}`, `otp:{otp_id}`.
+`context` của thư: `otp` → `{code, purpose, expires_minutes}`; `account_exists` → `{full_name}`; các thư lịch hẹn → `{appointment: AppointmentOut, old_starts_at?}`. Mẫu `remind_2h` không có nút đổi/hủy. `dedupe_key`: `confirmed:{id}`, `rescheduled:{id}:{hold_id}`, `cancelled:{id}`, `remind24:{id}:{starts_at}`, `remind2:{id}:{starts_at}`, `otp:{otp_id}`.
 
 ## 11. Route web
 
@@ -591,12 +612,12 @@ Tệp trong `apps/web/app`. Nhóm thư mục cho biết chủ sở hữu.
 | `(auth)` (7) | `/dang-nhap?next=&google=` (bệnh nhân), `/nhan-vien/dang-nhap?next=` (lễ tân, bác sĩ, admin), `/dang-ky`, `/dang-ky/google?next=`, `/xac-thuc-otp?email=&muc-dich=`, `/quen-mat-khau`, `/dat-lai-mat-khau`, `/nhan-vien/doi-mat-khau` |
 | `(account)` (4) | `/tai-khoan` (tổng quan), `/tai-khoan/lich-hen`, `/tai-khoan/lich-hen/[ma]`, `/tai-khoan/lich-hen/[ma]/danh-gia`, `/tai-khoan/ho-so`, `/tai-khoan/thong-bao`, `/tai-khoan/cai-dat` |
 | `(booking)` (5) | `/dat-lich?buoc=&khoa=&bac-si=&ngay=&gio=`, `/dat-lich/thanh-cong/[ma]`, `/tai-khoan/lich-hen/[ma]/doi-lich`, `/tro-ly?c=&q=` |
-| `(staff)` (6) | `/le-tan`, `/le-tan/hang-doi`, `/le-tan/check-in`, `/le-tan/dat-ho`, `/le-tan/tra-cuu`, `/le-tan/lich-bac-si`, `/bs`, `/bs/tuan`, `/quan-tri`, `/quan-tri/bac-si`, `/quan-tri/bang-gia`, `/quan-tri/tai-khoan`, `/quan-tri/danh-gia`, `/quan-tri/tri-thuc`, `/quan-tri/log-ai`, `/quan-tri/nhat-ky`, `/quan-tri/cai-dat` |
+| `(staff)` (6) | `/le-tan`, `/le-tan/can-xu-ly`, `/le-tan/hang-doi`, `/le-tan/check-in`, `/le-tan/dat-ho`, `/le-tan/tra-cuu`, `/le-tan/lich-bac-si`, `/bs`, `/bs/tuan`, `/quan-tri`, `/quan-tri/bac-si`, `/quan-tri/bang-gia`, `/quan-tri/tai-khoan`, `/quan-tri/danh-gia`, `/quan-tri/tri-thuc`, `/quan-tri/log-ai`, `/quan-tri/nhat-ky`, `/quan-tri/cai-dat` |
 | gói 0 | `layout.tsx`, `not-found.tsx`, `error.tsx`, `/ui` |
 
 Tham số email trong `/xac-thuc-otp` giữ ở `sessionStorage`, không đưa lên URL; URL chỉ có `muc-dich`. Liên kết giữa các gói chỉ đi qua URL trên. Từ hồ sơ bác sĩ sang đặt lịch: `/dat-lich?buoc=2&bac-si=<id>&ngay=<YYYY-MM-DD>&gio=<HH:mm>`. Lý do khám chỉ nằm trong bộ nhớ, không ghi `localStorage` hay URL.
 
-`data-testid` bắt buộc: `slot-{HHmm}`, `hold-countdown`, `confirm-booking`, `appointment-code`, `chat-input`, `chat-send`, `ai-booking-card`, `ai-emergency`, `ai-triage-yes`, `ai-triage-no`, `ai-mode-badge`, `checkin-input`, `checkin-submit`, `action-check-in`, `action-start`, `action-complete`, `doctor-note`, `review-submit`, `review-approve`, `setting-hold-minutes`, `settings-save`.
+`data-testid` bắt buộc: `slot-{HHmm}`, `hold-countdown`, `confirm-booking`, `appointment-code`, `chat-input`, `chat-send`, `ai-booking-card`, `ai-emergency`, `ai-triage-yes`, `ai-triage-no`, `ai-mode-badge`, `checkin-input`, `checkin-submit`, `action-check-in`, `action-start`, `action-complete`, `doctor-note`, `review-submit`, `review-approve`, `setting-hold-minutes`, `settings-save`, `nav-count`, `attention-list`, `reveal-phone`, `patient-phone`, `action-cancel`, `action-reschedule`, `reschedule-dialog`, `reschedule-submit`, `note-status`, `note-leave-dialog`, `staff-logout`, `pending-reviews`, `audit-changes`.
 
 **Client chung (gói 0):** `lib/api/schema.d.ts` sinh từ `apps/api/openapi.json` bằng `openapi-typescript`, không khai lại kiểu; `lib/api/client.ts` có `api.get/post/put/patch/del` và ném `ApiError {code, message, details, status}`; `lib/api/sse.ts` có `streamChat(body, {onEvent, signal})`; `lib/errors.ts`, `lib/format.ts` (`formatDate`, `formatTime`, `formatMoney`, `formatWeekday`, luôn múi giờ `Asia/Ho_Chi_Minh`), `lib/labels.ts` (nhãn enum), `lib/session.tsx` (`useMe()`).
 
@@ -618,6 +639,7 @@ Tệp `an-tam-data/seed/accounts.json` (gói 1). Mật khẩu: **xem seed**.
 | `acc-admin` | `admin@antam.example` | admin | |
 
 Lệnh (chạy trong `apps/api`):
+- `python -m app.seed catalog`: nạp khoa, bác sĩ, bảng giá, ngày lễ, tri thức, không nạp tài khoản mẫu; chạy được ở `production`.
 - `python -m app.seed load`: nạp danh mục, tài khoản, tri thức; chạy lại nhiều lần không lỗi, không xóa giao dịch.
 - `python -m app.seed demo-reset`: chỉ khi `APP_ENV=dev` và CSDL tên `antam`. Đặt đồng hồ về **07:40** của ngày gần nhất (từ hôm nay) mà Lê Minh có ca sáng và không phải ngày lễ, xóa giao dịch, nạp lại.
 - `python -m app.testdb antam_test_<tên>`: tạo lại CSDL test; từ chối tên không bắt đầu bằng `antam_test_`.

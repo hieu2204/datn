@@ -5,7 +5,15 @@ from datetime import timedelta
 import pytest
 from sqlalchemy import select
 
-from app.models import Appointment, AuditLog, Notification, Outbox, Patient, SlotClaim
+from app.models import (
+    Appointment,
+    AppointmentEvent,
+    AuditLog,
+    Notification,
+    Outbox,
+    Patient,
+    SlotClaim,
+)
 from tests.g2.helpers import NOW, TODAY, assert_error, at, book
 
 STAFF = "/api/v1/staff"
@@ -52,7 +60,7 @@ def test_whole_visit(an, reception, minh, db, doctor):
     assert arrived.status_code == 200, arrived.json()
     assert (arrived.json()["status"], arrived.json()["allowed_actions"]) == (
         "checked_in",
-        ["start"],
+        ["start", "cancel"],
     )
     assert arrived.json()["reason"] is None
 
@@ -237,7 +245,10 @@ def test_counter_booking_for_new_patient(counter, db):
     body = response.json()
     assert response.status_code == 201
     assert (body["code"], body["channel"]) == ("BK-20261224-0001", "counter")
-    assert (body["reason"], body["allowed_actions"]) == (None, ["check_in", "cancel"])
+    assert (body["reason"], body["allowed_actions"]) == (
+        None,
+        ["check_in", "cancel", "reschedule"],
+    )
     patient = db.scalars(select(Patient)).one()
     assert (patient.phone, patient.bhyt_masked) == ("0900000507", "HT30xxxxxxxxx59")
     assert db.scalars(select(SlotClaim)).one().expires_at is None
@@ -360,7 +371,13 @@ def test_reception_cancels_inside_four_hours(an, reception, minh, db, doctor):
     assert (seen["status"], seen["cancel_reason"]) == ("cancelled", "Bác sĩ nghỉ đột xuất")
 
 
-def test_reception_cannot_cancel_after_arrival(an, reception, db, doctor):
+def test_reception_cancels_a_patient_who_left_the_queue(an, reception, db, doctor):
     item = book(db, an.patient, doctor, at("09:00"))
     check_in(reception, code=item.code)
-    assert_error(cancel(reception, item.code), "INVALID_STATE")
+    assert cancel(reception, item.code, "Người bệnh bỏ về").json()["status"] == "cancelled"
+    db.rollback()
+    event = db.scalars(select(AppointmentEvent).where(AppointmentEvent.type == "cancelled")).one()
+    assert event.from_status == "checked_in"
+    assert db.scalars(select(SlotClaim)).all() == []
+    later = book(db, an.patient, doctor, at("09:15"), status="in_progress")
+    assert_error(cancel(reception, later.code), "INVALID_STATE", status="in_progress")

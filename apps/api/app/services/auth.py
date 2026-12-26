@@ -27,11 +27,12 @@ from app.core.security import (
     signature_matches,
     verify_password,
 )
-from app.enums import AccountStatus, MailKind, OtpPurpose, Role
+from app.enums import AccountStatus, ConsentPurpose, MailKind, OtpPurpose, Role
 from app.models import (
     Account,
     Appointment,
     AuthSession,
+    Consent,
     Conversation,
     Message,
     Notification,
@@ -43,7 +44,7 @@ from app.models import (
 from app.schemas.account import ExportOut, MeOut, OtpSent, RegisterIn
 
 # Đổi khi sửa Điều khoản hoặc Chính sách bảo mật.
-CONSENT_VERSION = "2026-12-25"
+CONSENT_VERSION = "2026-12-26"
 
 OTP_TTL = timedelta(minutes=10)
 OTP_RESEND = timedelta(seconds=60)
@@ -239,6 +240,31 @@ def verify_otp(
 # --- Đăng ký, đăng nhập, mật khẩu --------------------------------------------
 
 
+def record_consent(
+    db: Session, account_id: str, purpose: ConsentPurpose, granted: bool, at: datetime
+) -> None:
+    db.add(
+        Consent(
+            id=new_id(),
+            account_id=account_id,
+            purpose=purpose,
+            granted=granted,
+            version=CONSENT_VERSION,
+            created_at=at,
+        )
+    )
+
+
+def set_ai_consent(db: Session, actor: Actor, accepted: bool) -> Account:
+    """Chỉ ghi lịch sử khi trạng thái đổi: bấm hai lần không thành hai lần đồng ý."""
+    account = db.scalar(select(Account).where(Account.id == actor.id).with_for_update())
+    if accepted != (account.ai_consent_at is not None):
+        now = clock.now(db)
+        account.ai_consent_at = now if accepted else None
+        record_consent(db, account.id, ConsentPurpose.ai_claude, accepted, now)
+    return account
+
+
 def _signup_proof(email: str, password_hash: str) -> str:
     return sign("signup", email, password_hash)
 
@@ -260,6 +286,11 @@ def fill_patient_account(
     account.password_hash = password_hash
     account.consent_at = clock.now(db)
     account.consent_version = CONSENT_VERSION
+    db.flush()
+    # Lần đăng ký dở có thể là của người lạ: lời đồng ý đó không phải của chủ email.
+    db.execute(delete(Consent).where(Consent.account_id == account.id))
+    for purpose in (ConsentPurpose.terms, ConsentPurpose.health_data):
+        record_consent(db, account.id, purpose, True, account.consent_at)
     db.flush()
     return account
 
@@ -306,11 +337,20 @@ def login(db: Session, email: str, password: str, *, staff: bool = False) -> Acc
     key = login_key(email)
     rate_limit.hit(key, LOGIN_LIMIT, LOGIN_WINDOW)
     account = _account_by_email(db, email)
-    valid = verify_password(account.password_hash if account else None, password)
+    checked_hash = account.password_hash if account else None
+    # Mọi lý do từ chối dưới đây đều đã qua một lần băm, nên thời gian trả lời như nhau.
+    valid = verify_password(checked_hash, password)
+    if not valid or (account.role != Role.patient) is not staff:
+        raise AppError(ErrorCode.INVALID_CREDENTIALS)
+    # So mật khẩu mất vài chục mili giây; trong lúc đó tài khoản có thể vừa bị khóa hoặc đổi mật
+    # khẩu. Khóa dòng rồi xem lại, và giữ khóa tới khi phiên được ghi: lệnh khóa tài khoản đến sau
+    # sẽ thấy phiên này mà xóa, không để nó sống lại lúc mở khóa.
+    db.refresh(account, with_for_update=True)
+    expires_at = account.temporary_password_expires_at
     if (
-        not valid
-        or account.status != AccountStatus.active
-        or (account.role != Role.patient) is not staff
+        account.status != AccountStatus.active
+        or account.password_hash != checked_hash
+        or (expires_at and clock.real_now() >= expires_at)
     ):
         raise AppError(ErrorCode.INVALID_CREDENTIALS)
     rate_limit.refund(db, key, LOGIN_WINDOW)
@@ -375,6 +415,7 @@ def change_password(db: Session, actor: Actor, current: str, new: str) -> None:
         )
     account.password_hash = hash_password(new)
     account.must_change_password = False
+    account.temporary_password_expires_at = None
     if account.role != Role.patient:
         audit.log(db, actor, "auth.change_password", "account", account.id)
     revoke_sessions(db, account.id, keep_hash=actor.session_hash)
@@ -394,6 +435,11 @@ def _pick(row: Any, *names: str) -> dict[str, Any]:
 def export_data(db: Session, actor: Actor) -> ExportOut:
     """Mọi thứ người bệnh đã nhập. Ghi chú của bác sĩ chưa trả cho bệnh nhân trong đợt này."""
     account = db.get_one(Account, actor.id)
+    consents = db.scalars(
+        select(Consent)
+        .where(Consent.account_id == actor.id)
+        .order_by(Consent.created_at, Consent.purpose)
+    )
     patients = db.scalars(
         select(Patient)
         .where(Patient.account_id == actor.id, Patient.deleted_at.is_(None))
@@ -436,6 +482,7 @@ def export_data(db: Session, actor: Actor) -> ExportOut:
             "phone_masked": mask_phone(account.phone),
             "google_linked": account.google_sub is not None,
         },
+        consents=[_pick(item, "purpose", "granted", "version", "created_at") for item in consents],
         patients=[
             _pick(
                 patient,

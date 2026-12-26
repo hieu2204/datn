@@ -13,7 +13,7 @@ from typing import Any
 
 from app.core.clock import to_vn
 from app.core.config import ROOT_DIR
-from app.enums import MailKind, OtpPurpose
+from app.enums import ActionReason, MailKind, OtpPurpose
 from app.schemas.booking import AppointmentOut
 
 WEEKDAYS = ("Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ nhật")
@@ -21,6 +21,13 @@ OTP_PURPOSES = {
     OtpPurpose.register: "xác thực email khi đăng ký tài khoản",
     OtpPurpose.login: "đăng nhập",
     OtpPurpose.reset: "đặt lại mật khẩu",
+}
+# Không nêu lý do riêng của bác sĩ.
+AFFECTED_CAUSES = {
+    ActionReason.doctor_leave: "bác sĩ nghỉ vào giờ này",
+    ActionReason.holiday: "bệnh viện nghỉ lễ vào ngày này",
+    ActionReason.shift_removed: "bác sĩ đã đổi ca làm việc",
+    ActionReason.doctor_inactive: "bác sĩ đã ngừng nhận khám",
 }
 # Màu chữ, màu nền của nhãn đầu thư.
 TONES = {
@@ -178,6 +185,8 @@ def _appointment(kind: MailKind, context: dict[str, Any], brand: Brand) -> Lette
                 ("Đặt lịch mới", f"{brand.web_origin}/dat-lich?buoc=2&bac-si={item.doctor.id}")
             ],
         )
+    if kind == MailKind.booking_affected:
+        return _affected(item, rows[:5], greeting, brand)
     if kind == MailKind.remind_24h:
         return Letter(
             subject=f"[An Tâm] Nhắc lịch khám {item.code} – {short_time}",
@@ -201,6 +210,36 @@ def _appointment(kind: MailKind, context: dict[str, Any], brand: Brand) -> Lette
         rows=rows,
         buttons=[view],
         note=f"Nếu không thể đến, vui lòng gọi hotline {_hospital()['hotline']}.",
+    )
+
+
+def _affected(
+    item: AppointmentOut, rows: list[tuple[str, str]], greeting: str, brand: Brand
+) -> Letter:
+    page = f"{brand.web_origin}/tai-khoan/lich-hen/{item.code}"
+    short_time = f"{to_vn(item.starts_at):%H:%M %d/%m}"
+    cause = AFFECTED_CAUSES[item.needs_action_reason]
+    view = ("Xem lịch hẹn", page)
+    if item.needs_action_reason == ActionReason.doctor_inactive:
+        # Đổi lịch phải giữ nguyên bác sĩ nên không mời chọn giờ khác.
+        todo = "Mời bạn đặt lịch với bác sĩ khác, có sẵn nút trong trang lịch hẹn."
+        note = "Bạn hủy lịch cũ lúc nào cũng được, không mất phí."
+        buttons = [view]
+    else:
+        todo = "Vui lòng chọn giờ khác, bệnh viện không phục vụ được giờ đã hẹn."
+        buttons = [("Chọn giờ khác", f"{page}/doi-lich"), view]
+        note = "Bạn đổi hoặc hủy lịch này lúc nào cũng được, không tính vào số lần đổi."
+    return Letter(
+        subject=f"[An Tâm] Lịch khám {item.code} cần thay đổi – {short_time}",
+        preheader=f"Lịch khám với {item.doctor.display_name} không thực hiện được như đã hẹn",
+        badge="Cần thay đổi lịch",
+        tone="danger",
+        greeting=greeting,
+        intro=f"Rất xin lỗi, lịch khám dưới đây không thực hiện được vì {cause}. {todo}",
+        rows=rows,
+        buttons=buttons,
+        note=f"{note} Lịch này không bị tính vắng mặt. "
+        f"Cần hỗ trợ, vui lòng gọi hotline {_hospital()['hotline']}.",
     )
 
 

@@ -13,6 +13,7 @@ from app.schemas.booking import (
     AppointmentTab,
     CancelIn,
     RescheduleIn,
+    VisitQueue,
 )
 from app.services import booking
 
@@ -56,6 +57,11 @@ def list_appointments(
 def get_appointment(actor: PatientActor, db: Db, code: str) -> AppointmentDetail:
     appointment, now = booking.get_my_appointment(db, actor, code)
     return AppointmentDetail(**dict(appointment), server_now=now)
+
+
+@router.get("/{code}/queue")
+def get_visit_queue(actor: PatientActor, db: Db, code: str) -> VisitQueue:
+    return booking.get_my_queue(db, actor, code)
 
 
 @router.post("/{code}/cancel")

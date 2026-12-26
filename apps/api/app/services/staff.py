@@ -11,7 +11,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, contains_eager
 from sqlalchemy.sql.elements import ColumnElement
 
-from app.core import audit, clock, settings_store
+from app.core import audit, clock
 from app.core.errors import AppError, ErrorCode
 from app.core.masking import mask_bhyt, mask_phone
 from app.core.security import Actor
@@ -26,8 +26,10 @@ from app.schemas.staff import (
     DoctorScheduleItem,
     DoctorsSchedule,
     MyWeek,
+    PatientPhone,
     QueueItem,
     QueueOut,
+    RescheduleVisitIn,
     StaffAppointment,
     StaffAppointmentPage,
     StaffPatient,
@@ -36,8 +38,10 @@ from app.schemas.staff import (
     WeekDay,
 )
 from app.services import booking, notifications
+from app.services.patients import contact_phones
 
 SEARCH_LIMIT = 20
+ATTENTION_LIMIT = 200
 PATIENT_HISTORY_LIMIT = 50
 QR_PREFIX = "ANTAM:"
 # Dưới số chữ số này thì không coi là SĐT, tránh dò ra cả loạt người bệnh.
@@ -48,7 +52,11 @@ MIN_PHONE_DIGITS = 4
 
 
 def _staff_out(
-    actor: Actor, appointments: Sequence[Appointment], now: datetime, wait: timedelta
+    actor: Actor,
+    appointments: Sequence[Appointment],
+    now: datetime,
+    wait: timedelta,
+    phones: dict[str, str | None],
 ) -> list[StaffAppointment]:
     today = clock.to_vn(now).date()
     result = []
@@ -62,9 +70,10 @@ def _staff_out(
                 starts_at=item.starts_at,
                 ends_at=item.ends_at,
                 doctor=DoctorBrief.model_validate(item.doctor),
-                patient=StaffPatientBrief(**_patient_fields(item.patient, today)),
+                patient=StaffPatientBrief(**_patient_fields(item.patient, today, phones)),
                 reason=item.reason if is_own_doctor else None,
                 doctor_note=item.doctor_note if is_own_doctor else None,
+                needs_action_reason=item.needs_action_reason,
                 use_bhyt=item.use_bhyt,
                 checked_in_at=item.checked_in_at,
                 started_at=item.started_at,
@@ -75,13 +84,13 @@ def _staff_out(
     return result
 
 
-def _patient_fields(patient: Patient, today: date) -> dict[str, Any]:
+def _patient_fields(patient: Patient, today: date, phones: dict[str, str | None]) -> dict[str, Any]:
     return {
         "id": patient.id,
         "full_name": patient.full_name,
         "gender": patient.gender,
         "age": booking.age_on(patient.dob, today),
-        "phone_masked": mask_phone(patient.phone),
+        "phone_masked": mask_phone(phones[patient.id]),
         "bhyt_masked": patient.bhyt_masked,
     }
 
@@ -92,10 +101,13 @@ def _allowed_actions(
     status = appointment.status
     if actor.role == Role.receptionist:
         if status == AppointmentStatus.confirmed:
-            if now > appointment.starts_at + wait:
-                return []
-            return ["cancel"] if _check_in_error(appointment, now, wait) else ["check_in", "cancel"]
-        return ["start"] if status == AppointmentStatus.checked_in else []
+            if now > appointment.starts_at + wait and not appointment.needs_action_reason:
+                return []  # Worker sắp tính vắng mặt.
+            actions = [] if _check_in_error(appointment, now, wait) else ["check_in"]
+            actions.append("cancel")
+            # Đổi hộ giữ nguyên bác sĩ, nên bác sĩ đã ngừng khám thì không đổi được.
+            return [*actions, "reschedule"] if booking.can_keep_doctor(appointment) else actions
+        return ["start", "cancel"] if status == AppointmentStatus.checked_in else []
     if actor.doctor_id != appointment.doctor_id:
         return []
     return {
@@ -107,11 +119,8 @@ def _allowed_actions(
 def _present(
     db: Session, actor: Actor, appointments: Sequence[Appointment], now: datetime
 ) -> list[StaffAppointment]:
-    return _staff_out(actor, appointments, now, _no_show_wait(db))
-
-
-def _no_show_wait(db: Session) -> timedelta:
-    return timedelta(minutes=settings_store.get(db, "booking.no_show_after_minutes"))
+    phones = contact_phones(db, (item.patient for item in appointments))
+    return _staff_out(actor, appointments, now, booking.no_show_wait(db), phones)
 
 
 def _on_day(day: date) -> tuple[ColumnElement[bool], ...]:
@@ -158,6 +167,7 @@ def list_day(
         .offset((page - 1) * page_size)
         .limit(page_size)
     ).all()
+    audit.log_view(db, actor, "list_appointments", "appointment", day.isoformat())
     return StaffAppointmentPage(
         items=_present(db, actor, appointments, now),
         total=by_status[status] if status else by_status.total(),
@@ -171,6 +181,28 @@ def list_day(
         date=day,
         server_now=now,
     )
+
+
+def list_attention(db: Session, actor: Actor) -> list[StaffAppointment]:
+    """Lịch cần gọi người bệnh để đổi hoặc hủy.
+
+    Lấy từ đầu hôm nay chứ không từ giờ hiện tại: quá giờ hẹn mà chưa ai gọi thì vẫn phải thấy.
+    """
+    now = clock.now(db)
+    day_start, _ = booking.day_bounds(clock.to_vn(now).date())
+    appointments = db.scalars(
+        select(Appointment)
+        .options(*booking.WITH_PEOPLE)
+        .where(
+            Appointment.needs_action_reason.is_not(None),
+            Appointment.status == AppointmentStatus.confirmed,
+            Appointment.starts_at >= day_start,
+        )
+        .order_by(Appointment.starts_at, Appointment.code)
+        .limit(ATTENTION_LIMIT)
+    ).all()
+    audit.log_view(db, actor, "list_attention", "appointment", "attention")
+    return _present(db, actor, appointments, now)
 
 
 def get_appointment(db: Session, actor: Actor, code: str) -> StaffAppointment:
@@ -225,6 +257,8 @@ def _person_matches(q: str) -> list[ColumnElement[bool]]:
 
 
 def search_appointments(db: Session, actor: Actor, q: str) -> list[StaffAppointment]:
+    # Không ghi từ khóa vì có thể là tên hoặc SĐT.
+    audit.log_view(db, actor, "search_appointment", "appointment", "search")
     now = clock.now(db)
     code = q.strip().upper()
     matches = _person_matches(q)
@@ -249,9 +283,10 @@ def search_appointments(db: Session, actor: Actor, q: str) -> list[StaffAppointm
 def _staff_patients(db: Session, patients: Sequence[Patient], now: datetime) -> list[StaffPatient]:
     today = clock.to_vn(now).date()
     upcoming = booking.upcoming_counts(db, [patient.id for patient in patients], now)
+    phones = contact_phones(db, patients)
     return [
         StaffPatient(
-            **_patient_fields(patient, today),
+            **_patient_fields(patient, today, phones),
             dob=patient.dob,
             has_account=patient.account_id is not None,
             upcoming_count=upcoming.get(patient.id, 0),
@@ -291,6 +326,13 @@ def get_patient(db: Session, actor: Actor, patient_id: str) -> StaffPatientDetai
         **dict(_staff_patients(db, [patient], now)[0]),
         appointments=_present(db, actor, appointments, now),
     )
+
+
+def reveal_phone(db: Session, actor: Actor, patient_id: str) -> PatientPhone:
+    """Nơi duy nhất trả số đầy đủ, để lễ tân gọi cho người bệnh."""
+    patient = _find_patient(db, patient_id)
+    audit.log(db, actor, "reveal_phone", "patient", patient.id)
+    return PatientPhone(phone=contact_phones(db, [patient])[patient.id])
 
 
 def _find_patient(db: Session, patient_id: str) -> Patient:
@@ -341,6 +383,7 @@ def book_at_counter(db: Session, actor: Actor, body: CounterBookingIn) -> StaffA
         reason=body.reason,
         use_bhyt=body.use_bhyt,
     )
+    audit.log(db, actor, "book_appointment", "appointment", appointment.id)
     return _present(db, actor, [appointment], now)[0]
 
 
@@ -368,10 +411,12 @@ def check_in(db: Session, actor: Actor, value: str) -> StaffAppointment:
     )
     now = clock.now(db)
     _require_status(appointment, AppointmentStatus.confirmed)
-    if error := _check_in_error(appointment, now, _no_show_wait(db)):
+    if error := _check_in_error(appointment, now, booking.no_show_wait(db)):
         raise error
     appointment.status = AppointmentStatus.checked_in
     appointment.checked_in_at = appointment.updated_at = now
+    # Bệnh viện vẫn nhận khám nên không còn gì phải xử lý.
+    appointment.needs_action_reason = appointment.needs_action_at = None
     booking.add_event(
         db,
         appointment,
@@ -380,6 +425,7 @@ def check_in(db: Session, actor: Actor, value: str) -> StaffAppointment:
         actor=actor,
         from_status=AppointmentStatus.confirmed,
     )
+    audit.log(db, actor, "check_in", "appointment", appointment.id)
     db.flush()
     return _present(db, actor, [appointment], now)[0]
 
@@ -389,11 +435,24 @@ def cancel_visit(db: Session, actor: Actor, code: str, reason: str) -> StaffAppo
     appointment = booking.lock_appointment(db, *_visible(actor, code))
     now = clock.now(db)
     if appointment.status != AppointmentStatus.cancelled:
-        _require_status(appointment, AppointmentStatus.confirmed)
+        # Đã đến rồi bỏ về cũng hủy được, nếu không hàng đợi giữ tên họ mãi.
+        _require_status(appointment, AppointmentStatus.confirmed, AppointmentStatus.checked_in)
         booking.apply_cancel(db, actor, appointment, reason, now)
+        audit.log(db, actor, "cancel_appointment", "appointment", appointment.id)
         if appointment.account_id:
             account = db.get_one(Account, appointment.account_id)
             booking.announce(db, account, appointment, MailKind.booking_cancelled, now)
+    return _present(db, actor, [appointment], now)[0]
+
+
+def reschedule_visit(
+    db: Session, actor: Actor, code: str, body: RescheduleVisitIn
+) -> StaffAppointment:
+    appointment, now, moved = booking.reschedule_directly(
+        db, actor, code, body.starts_at, body.reason
+    )
+    if moved:
+        audit.log(db, actor, "reschedule_appointment", "appointment", appointment.id)
     return _present(db, actor, [appointment], now)[0]
 
 
@@ -515,6 +574,7 @@ def get_queue(db: Session, actor: Actor, doctor_id: str | None) -> QueueOut:
     ordered = sorted(
         doctors.values(), key=lambda doctor: (doctor.department.sort_order, doctor.name, doctor.id)
     )
+    audit.log_view(db, actor, "view_queue", "appointment", "queue")
     return QueueOut(
         items=[
             QueueItem(

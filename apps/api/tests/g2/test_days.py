@@ -89,6 +89,15 @@ def test_day_without_future_slots_is_past(db, doctor, frozen):
     assert day(db, doctor, 0).status == "past"
 
 
+def test_booked_day_is_past_not_full_after_hours(db, doctor, an, frozen):
+    book(db, an.patient, doctor, at("16:45"))
+    frozen(at("16:30"))
+    assert day(db, doctor, 0).status == "full"
+    frozen(at("16:45"))
+    today = day(db, doctor, 0)
+    assert (today.status, today.note) == ("past", "Đã hết giờ khám")
+
+
 def test_held_booked_and_expired_slots(db, doctor, an, binh):
     book(db, an.patient, doctor, at("09:00", 1))
     claim(db, doctor, at("09:15", 1), an.account, NOW + timedelta(seconds=1))

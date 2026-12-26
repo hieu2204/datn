@@ -203,3 +203,64 @@ def test_cancel_against_check_in(people, doctor, fire, db, make_account, token, 
         db.query(SlotClaim).filter(SlotClaim.expires_at.is_not(None)).delete()
         db.commit()
     assert set(winners) == {"cancelled", "checked_in"}, winners
+
+
+def test_desk_reschedule_against_web_booking(
+    people, doctor, fire, db, make_account, token, reset_limits
+):
+    settings_store.set_value(db, "booking.max_upcoming", ROUNDS)
+    db.commit()
+    (_, patient), *others = people(6)
+    desk = token(make_account("receptionist"))
+    winners = Counter()
+    for index in range(ROUNDS):
+        reset_limits()
+        old = book(db, patient, doctor, at("13:00", 8) + timedelta(minutes=15 * (index % 16)))
+        old_start, target = old.starts_at, slot(index)
+        body = {"starts_at": target.isoformat(), "reason": "Người bệnh gọi"}
+        jobs = [booking(doctor, person, target) for person in others]
+        path = f"/staff/appointments/{old.code}/reschedule"
+        jobs.append(late(index, (desk, "POST", path, body)))
+        result = outcomes(fire(jobs))
+        assert (result[200] + result[201], result["SLOT_TAKEN"]) == (1, 5), result
+        moved = result[200] == 1
+        winners["desk" if moved else "web"] += 1
+        db.expire_all()
+        fresh = db.get(Appointment, old.id)
+        assert fresh.starts_at == (target if moved else old_start)
+        assert fresh.reschedule_count == 0
+        db.commit()
+        assert_consistent()
+        cancel = (desk, "POST", f"/staff/appointments/{old.code}/cancel", {"reason": "Dọn"})
+        assert fire([cancel])[0].status_code == 200
+    assert set(winners) == {"desk", "web"}, winners
+
+
+def test_desk_reschedule_against_patient_cancel(
+    people, doctor, fire, db, make_account, token, reset_limits
+):
+    """Đổi trước thì hủy sau vẫn được; hủy trước thì đổi phải bị từ chối. Không sót ô giờ nào."""
+    ((cookie, patient),) = people(1)
+    desk = token(make_account("receptionist"))
+    seen = Counter()
+    for index in range(ROUNDS):
+        reset_limits()
+        old = book(db, patient, doctor, at("13:00", 8) + timedelta(minutes=15 * (index % 16)))
+        body = {"starts_at": slot(index).isoformat(), "reason": "Bác sĩ bận"}
+        jobs = [
+            late(index, (cookie, "POST", f"/appointments/{old.code}/cancel", {})),
+            (desk, "POST", f"/staff/appointments/{old.code}/reschedule", body),
+        ]
+        cancelled, moved = fire(jobs if index % 2 else jobs[::-1])[:: 1 if index % 2 else -1]
+        assert cancelled.status_code == 200, cancelled.text
+        if moved.status_code != 200:
+            assert outcomes([moved]) == {"INVALID_STATE": 1}
+        with SessionLocal() as fresh:
+            kinds = fresh.scalars(
+                select(AppointmentEvent.type).where(AppointmentEvent.appointment_id == old.id)
+            ).all()
+        expected = ["cancelled", "rescheduled"] if moved.status_code == 200 else ["cancelled"]
+        assert sorted(kinds) == expected
+        seen[moved.status_code] += 1
+        assert_consistent()
+    assert set(seen) == {200, 409}, seen

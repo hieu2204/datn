@@ -1896,6 +1896,48 @@
         }
       }
     },
+    "/api/v1/appointments/{code}/queue": {
+      "get": {
+        "tags": [
+          "appointments"
+        ],
+        "summary": "Get Visit Queue",
+        "operationId": "get_visit_queue_api_v1_appointments__code__queue_get",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Code"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisitQueue"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Lỗi, xem ErrorOut",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/appointments/{code}/cancel": {
       "post": {
         "tags": [
@@ -4312,6 +4354,37 @@
         }
       }
     },
+    "/api/v1/staff/attention": {
+      "get": {
+        "tags": [
+          "staff"
+        ],
+        "summary": "List Attention",
+        "operationId": "list_attention_api_v1_staff_attention_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffAppointmentList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Lỗi, xem ErrorOut",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/staff/appointments/search": {
       "post": {
         "tags": [
@@ -4460,6 +4533,58 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/CancelVisitIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffAppointment"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Lỗi, xem ErrorOut",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/appointments/{code}/reschedule": {
+      "post": {
+        "tags": [
+          "staff"
+        ],
+        "summary": "Reschedule Visit",
+        "operationId": "reschedule_visit_api_v1_staff_appointments__code__reschedule_post",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Code"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RescheduleVisitIn"
               }
             }
           }
@@ -4766,6 +4891,48 @@
         }
       }
     },
+    "/api/v1/staff/patients/{patient_id}/phone": {
+      "post": {
+        "tags": [
+          "staff"
+        ],
+        "summary": "Reveal Phone",
+        "operationId": "reveal_phone_api_v1_staff_patients__patient_id__phone_post",
+        "parameters": [
+          {
+            "name": "patient_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Patient Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatientPhone"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Lỗi, xem ErrorOut",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/staff/doctors-schedule": {
       "get": {
         "tags": [
@@ -4925,6 +5092,17 @@
         "additionalProperties": false,
         "type": "object",
         "title": "AccountUpdate"
+      },
+      "ActionReason": {
+        "type": "string",
+        "enum": [
+          "doctor_leave",
+          "holiday",
+          "shift_removed",
+          "doctor_inactive"
+        ],
+        "title": "ActionReason",
+        "description": "Vì sao một lịch hẹn cần xử lý: bệnh viện đổi lịch làm việc sau khi đã nhận đặt."
       },
       "AdminAccount": {
         "properties": {
@@ -6143,6 +6321,16 @@
             ],
             "title": "Blocked Reason"
           },
+          "needs_action_reason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ActionReason"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "can_review": {
             "type": "boolean",
             "title": "Can Review"
@@ -6197,6 +6385,7 @@
           "can_cancel",
           "can_reschedule",
           "blocked_reason",
+          "needs_action_reason",
           "can_review",
           "review",
           "timeline",
@@ -6363,6 +6552,16 @@
             ],
             "title": "Blocked Reason"
           },
+          "needs_action_reason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ActionReason"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "can_review": {
             "type": "boolean",
             "title": "Can Review"
@@ -6409,6 +6608,7 @@
           "can_cancel",
           "can_reschedule",
           "blocked_reason",
+          "needs_action_reason",
           "can_review",
           "review",
           "timeline"
@@ -6743,6 +6943,18 @@
               }
             ],
             "title": "Target Name"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
           }
         },
         "type": "object",
@@ -6755,7 +6967,8 @@
           "action",
           "entity",
           "entity_id",
-          "target_name"
+          "target_name",
+          "detail"
         ],
         "title": "AuditItem"
       },
@@ -8905,6 +9118,13 @@
           "call": {
             "type": "string",
             "title": "Call"
+          },
+          "calls": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Calls"
           }
         },
         "type": "object",
@@ -8913,7 +9133,8 @@
           "message",
           "steps",
           "hotline",
-          "call"
+          "call",
+          "calls"
         ],
         "title": "EmergencyData"
       },
@@ -9044,6 +9265,14 @@
             "type": "object",
             "title": "Account"
           },
+          "consents": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Consents"
+          },
           "patients": {
             "items": {
               "additionalProperties": true,
@@ -9080,6 +9309,7 @@
         "type": "object",
         "required": [
           "account",
+          "consents",
           "patients",
           "appointments",
           "reviews",
@@ -9122,6 +9352,11 @@
             "type": "boolean",
             "const": true,
             "title": "Consent"
+          },
+          "health_consent": {
+            "type": "boolean",
+            "const": true,
+            "title": "Health Consent"
           }
         },
         "additionalProperties": false,
@@ -9129,7 +9364,8 @@
         "required": [
           "full_name",
           "phone",
-          "consent"
+          "consent",
+          "health_consent"
         ],
         "title": "GoogleCompleteIn"
       },
@@ -9257,13 +9493,19 @@
         "properties": {
           "status": {
             "type": "string",
-            "const": "ok",
-            "title": "Status",
-            "default": "ok"
+            "enum": [
+              "ok",
+              "degraded"
+            ],
+            "title": "Status"
           },
           "db": {
             "type": "boolean",
             "title": "Db"
+          },
+          "worker": {
+            "type": "boolean",
+            "title": "Worker"
           },
           "server_now": {
             "type": "string",
@@ -9278,6 +9520,7 @@
         "required": [
           "status",
           "db",
+          "worker",
           "server_now"
         ],
         "title": "HealthOut"
@@ -10276,7 +10519,8 @@
           "booking_rescheduled",
           "booking_cancelled",
           "remind_24h",
-          "remind_2h"
+          "remind_2h",
+          "booking_affected"
         ],
         "title": "MailKind"
       },
@@ -11181,6 +11425,26 @@
         ],
         "title": "PatientOut"
       },
+      "PatientPhone": {
+        "properties": {
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          }
+        },
+        "type": "object",
+        "required": [
+          "phone"
+        ],
+        "title": "PatientPhone"
+      },
       "PatientUpdate": {
         "properties": {
           "full_name": {
@@ -11411,6 +11675,11 @@
             "type": "boolean",
             "const": true,
             "title": "Consent"
+          },
+          "health_consent": {
+            "type": "boolean",
+            "const": true,
+            "title": "Health Consent"
           }
         },
         "additionalProperties": false,
@@ -11420,7 +11689,8 @@
           "email",
           "phone",
           "password",
-          "consent"
+          "consent",
+          "health_consent"
         ],
         "title": "RegisterIn"
       },
@@ -11449,6 +11719,31 @@
           "hold_id"
         ],
         "title": "RescheduleIn"
+      },
+      "RescheduleVisitIn": {
+        "properties": {
+          "starts_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Starts At",
+            "examples": [
+              "2026-12-23T09:00:00+07:00"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "starts_at",
+          "reason"
+        ],
+        "title": "RescheduleVisitIn"
       },
       "ResetPasswordIn": {
         "properties": {
@@ -12315,6 +12610,16 @@
             ],
             "title": "Doctor Note"
           },
+          "needs_action_reason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ActionReason"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "use_bhyt": {
             "type": "boolean",
             "title": "Use Bhyt"
@@ -12370,6 +12675,7 @@
               "enum": [
                 "check_in",
                 "cancel",
+                "reschedule",
                 "start",
                 "note",
                 "complete"
@@ -12390,6 +12696,7 @@
           "patient",
           "reason",
           "doctor_note",
+          "needs_action_reason",
           "use_bhyt",
           "checked_in_at",
           "started_at",
@@ -13064,6 +13371,44 @@
           "reset_token"
         ],
         "title": "VerifyOtpOut"
+      },
+      "VisitQueue": {
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/AppointmentStatus"
+          },
+          "ahead": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ahead"
+          },
+          "room": {
+            "type": "string",
+            "title": "Room"
+          },
+          "server_now": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Server Now",
+            "examples": [
+              "2026-12-23T09:00:00+07:00"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "ahead",
+          "room",
+          "server_now"
+        ],
+        "title": "VisitQueue"
       },
       "WeekDay": {
         "properties": {

@@ -3,13 +3,13 @@
 import logging
 from typing import Annotated
 
-from fastapi import APIRouter, Query
-from sqlalchemy import text
+from fastapi import APIRouter, Depends, Query, Response
 from sqlalchemy.exc import SQLAlchemyError
 
-from app.core import clock
+from app.core import clock, heartbeat
 from app.core.db import Db, DbRoute
-from app.core.permissions import MaybeActor
+from app.core.permissions import MaybeActor, public
+from app.core.security import Actor
 from app.schemas.base import DateStr, Paging, SearchQuery
 from app.schemas.catalog import (
     ArticleDetail,
@@ -34,13 +34,18 @@ router = APIRouter(tags=["catalog"], route_class=DbRoute)
 
 
 @router.get("/health")
-def get_health(actor: MaybeActor, db: Db) -> HealthOut:
+def get_health(
+    actor: Annotated[Actor | None, Depends(public(read_session=False))], db: Db, response: Response
+) -> HealthOut:
     try:
-        db.execute(text("SELECT 1"))
-        return HealthOut(db=True, server_now=clock.now(db))
+        worker = heartbeat.is_alive(db)
+        now = clock.now(db)
     except SQLAlchemyError as error:
         logger.error("Không kết nối được CSDL: %s", type(error).__name__)
-        return HealthOut(db=False, server_now=clock.real_now())
+        # Công cụ giám sát thường chỉ xem mã HTTP.
+        response.status_code = 503
+        return HealthOut(status="degraded", db=False, worker=False, server_now=clock.real_now())
+    return HealthOut(status="ok" if worker else "degraded", db=True, worker=worker, server_now=now)
 
 
 @router.get("/hospital")

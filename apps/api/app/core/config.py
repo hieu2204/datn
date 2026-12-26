@@ -1,5 +1,6 @@
 """Cấu hình đọc từ .env ở gốc dự án; biến môi trường được ưu tiên hơn tệp."""
 
+from email.utils import parseaddr
 from pathlib import Path
 from typing import Literal
 
@@ -24,8 +25,27 @@ class Settings(BaseSettings):
     ai_model: str = "claude-opus-5-6"
     google_client_id: str = ""
     google_client_secret: SecretStr = SecretStr("")
-    mail_mode: Literal["outbox"] = "outbox"
+    mail_mode: Literal["outbox", "smtp"] = "outbox"
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_user: str = ""
+    smtp_password: SecretStr = SecretStr("")
+    smtp_from: str = ""
+    smtp_security: Literal["starttls", "ssl", "none"] = "starttls"
     rate_limit_enabled: bool = True
+
+    @model_validator(mode="after")
+    def reject_incomplete_smtp(self) -> "Settings":
+        if self.mail_mode != "smtp":
+            return self
+        if not self.smtp_host:
+            raise ValueError("MAIL_MODE=smtp cần SMTP_HOST")
+        address = parseaddr(self.smtp_from)[1]
+        if address != self.smtp_from or "@" not in address:
+            raise ValueError("MAIL_MODE=smtp cần SMTP_FROM là một địa chỉ email, không kèm tên")
+        if self.smtp_security == "none" and self.smtp_user:
+            raise ValueError("SMTP_SECURITY=none sẽ gửi mật khẩu không mã hóa, hãy bỏ SMTP_USER")
+        return self
 
     @model_validator(mode="after")
     def reject_weak_production(self) -> "Settings":

@@ -1,12 +1,17 @@
 """Phiên, CSRF, lỗi, đồng hồ, cài đặt, giới hạn tần suất và các hàm chữ."""
 
+import re
+import subprocess
+import sys
 from datetime import UTC, datetime, timedelta
 
 import pytest
+from fastapi.testclient import TestClient
 from pydantic import ValidationError
-from sqlalchemy import select, update
+from sqlalchemy import create_engine, select, update
+from sqlalchemy.orm import Session, sessionmaker
 
-from app.core import audit, clock, rate_limit, security, settings_store
+from app.core import audit, clock, heartbeat, rate_limit, security, settings_store
 from app.core import text as text_utils
 from app.core.config import Settings
 from app.core.db import SessionLocal
@@ -22,9 +27,44 @@ SEVEN_FORTY = datetime(2026, 12, 23, 0, 40, tzinfo=UTC)  # 07:40 giờ Việt Na
 
 
 def test_health(client):
+    silent = client.get("/api/v1/health")
+    assert silent.status_code == 200
+    assert silent.json() | {"server_now": ""} == {
+        "status": "degraded", "db": True, "worker": False, "server_now": "",
+    }  # fmt: skip
+    assert silent.json()["server_now"].endswith("+07:00")
+    heartbeat.beat()
     body = client.get("/api/v1/health").json()
-    assert body["status"] == "ok" and body["db"] is True
-    assert body["server_now"].endswith("+07:00")
+    assert (body["status"], body["worker"]) == ("ok", True)
+
+
+def test_health_notices_a_stopped_worker(client, set_clock, monkeypatch):
+    set_clock(SEVEN_FORTY)
+    heartbeat.beat()
+    with SessionLocal() as db:
+        assert abs(clock.now(db) - SEVEN_FORTY) < timedelta(seconds=5), "nhịp làm hỏng đồng hồ demo"
+    later = clock.real_now() + timedelta(seconds=61)
+    monkeypatch.setattr(clock, "real_now", lambda: later)
+    assert client.get("/api/v1/health").json()["worker"] is False
+
+
+def test_health_when_the_database_is_down(client):
+    """Kể cả khi trình duyệt có cookie phiên: đọc phiên cũng cần CSDL."""
+    from app.core.db import get_db
+    from app.main import create_app
+
+    broken = create_engine(
+        "postgresql+psycopg://a:b@127.0.0.1:1/c", connect_args={"connect_timeout": 2}
+    )
+    app = create_app()
+    app.dependency_overrides[get_db] = lambda: Session(broken)
+    client = TestClient(app, cookies={security.SESSION_COOKIE: "x"})
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(security, "SessionLocal", sessionmaker(broken))
+        answer = client.get("/api/v1/health")
+    assert answer.status_code == 503
+    body = answer.json()
+    assert (body["status"], body["db"], body["worker"]) == ("degraded", False, False)
 
 
 # --- CSRF --------------------------------------------------------------------
@@ -62,6 +102,7 @@ def test_validation_error_shape(client):
             "phone": "123",
             "password": "chicochu",
             "consent": False,
+            "health_consent": False,
         },
     )
     body = response.json()
@@ -72,6 +113,7 @@ def test_validation_error_shape(client):
         "phone": "Số điện thoại phải có 10 chữ số, bắt đầu bằng 0",
         "password": "Mật khẩu cần có cả chữ và số",
         "consent": "Giá trị không nằm trong danh sách cho phép",
+        "health_consent": "Giá trị không nằm trong danh sách cho phép",
     }
 
 
@@ -181,6 +223,27 @@ def test_activity_extends_staff_session(db, login):
     assert clock.real_now() - last_seen < timedelta(minutes=1)
 
 
+@pytest.mark.parametrize("path", ["/staff/queue", "/me"])
+def test_background_requests_do_not_keep_a_staff_session(login, monkeypatch, path):
+    """Màn hình quầy tự làm mới mỗi 15 giây; không có ai ở đó thì phiên vẫn phải hết."""
+    staff = login("receptionist")
+    start = clock.real_now()
+
+    def ask(minute, idle):
+        moment = start + timedelta(minutes=minute)
+        monkeypatch.setattr(clock, "real_now", lambda: moment)
+        headers = {"X-User-Idle": "1"} if idle else {}
+        return staff.get(f"/api/v1{path}", headers=headers)
+
+    def signed_in(answer):
+        return answer.status_code == 200 and answer.json().get("me", True) is not None
+
+    assert signed_in(ask(10, idle=False))
+    for minute in range(11, 40):
+        assert signed_in(ask(minute, idle=True)), minute
+    assert not signed_in(ask(40, idle=True))
+
+
 def test_disabled_account_loses_access(db, login):
     client = login("patient")
     client.account.status = "disabled"
@@ -281,6 +344,7 @@ def test_inputs_normalized():
         phone="+84 912 345 678",
         password=" mat khau 1 ",
         consent=True,
+        health_consent=True,
     )
     assert body.full_name == "Nguyễn Văn An"
     assert body.email == "an.nguyen@example.com"
@@ -324,6 +388,32 @@ def test_production_refuses_placeholder_secrets():
     ):
         with pytest.raises(ValidationError):
             Settings(**values, **bad)
+
+
+def test_production_warns_when_mail_is_not_sent(clean_db, monkeypatch, caplog):
+    from app.core.config import settings
+    from app.main import create_app
+
+    monkeypatch.setattr(settings, "app_env", "production")
+    with TestClient(create_app()):
+        assert "KHÔNG gửi email thật" in caplog.text
+    caplog.clear()
+    monkeypatch.setattr(settings, "mail_mode", "smtp")
+    with TestClient(create_app()):
+        assert "KHÔNG gửi" not in caplog.text
+
+
+def test_log_lines_have_a_time():
+    """Uvicorn thật: gắn handler riêng, không có giờ, trước khi nạp ứng dụng."""
+    code = (
+        "import logging, uvicorn; uvicorn.Config('app.main:app').load();"
+        "logging.getLogger('uvicorn.error').info('mot'); logging.getLogger('antam').error('hai')"
+    )
+    done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=60)
+    lines = [line for line in done.stderr.splitlines() if line.endswith(("mot", "hai"))]
+    assert len(lines) == 2, done.stderr
+    for line in lines:
+        assert re.match(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[+-]\d{4} ", line), line
 
 
 def test_production_refuses_demo_accounts(make_account):

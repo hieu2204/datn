@@ -17,6 +17,13 @@ from app.enums import Role
 
 ANY_ROLE = tuple(Role)
 MARKER = "antam_permission"
+# Web gửi "1" khi màn hình tự làm mới mà không có ai thao tác. Bỏ header này đi chỉ làm phiên của
+# chính mình sống lâu như trước, không cho thêm quyền gì.
+IDLE_HEADER = "X-User-Idle"
+
+
+def _actor_from(request: Request, token: str) -> Actor | None:
+    return resolve_session(token, touch=request.headers.get(IDLE_HEADER) != "1")
 
 
 def require(*roles: Role, temporary_password: bool = False) -> Callable[[Request], Actor]:
@@ -31,7 +38,7 @@ def require(*roles: Role, temporary_password: bool = False) -> Callable[[Request
         token = request.cookies.get(SESSION_COOKIE)
         if not token:
             raise AppError(ErrorCode.UNAUTHENTICATED)
-        actor = resolve_session(token)
+        actor = _actor_from(request, token)
         if actor is None:
             raise AppError(ErrorCode.SESSION_EXPIRED)
         if actor.role not in roles:
@@ -44,15 +51,16 @@ def require(*roles: Role, temporary_password: bool = False) -> Callable[[Request
     return dependency
 
 
-def public(*roles: Role) -> Callable[[Request], Actor | None]:
+def public(*roles: Role, read_session: bool = True) -> Callable[[Request], Actor | None]:
     """Khách vào được (nhận None). Có `roles`: người đã đăng nhập phải thuộc vai trò đó.
 
-    Phiên hết hạn coi như khách.
+    Phiên hết hạn coi như khách. `read_session=False`: ai cũng là khách, không đụng CSDL; dành cho
+    route phải trả lời được cả khi CSDL hỏng.
     """
 
     def dependency(request: Request) -> Actor | None:
         token = request.cookies.get(SESSION_COOKIE)
-        actor = resolve_session(token) if token else None
+        actor = _actor_from(request, token) if token and read_session else None
         if actor and roles and actor.role not in roles:
             raise AppError(ErrorCode.FORBIDDEN)
         return actor

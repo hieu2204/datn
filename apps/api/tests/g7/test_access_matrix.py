@@ -53,6 +53,9 @@ VISIBLE = {
     "argon2": set(),
 }
 
+# Nơi duy nhất trả số điện thoại đầy đủ.
+PHONE_SHAPE = "/staff/patients/{}/phone"
+
 # Trạng thái của lịch hẹn mẫu để endpoint chạy được tới cùng.
 STATUS = {
     "/staff/check-in": "confirmed",
@@ -60,6 +63,7 @@ STATUS = {
     "/staff/appointments/{}/note": "in_progress",
     "/staff/appointments/{}/complete": "in_progress",
     "/appointments/{}/review": "completed",
+    "/appointments/{}/queue": "checked_in",
 }
 # Endpoint mà cùng vai trò nhưng khác chủ phải nhận 404.
 PATIENT_OWNED = re.compile(r"^/(patients|holds|appointments|chat/conversations)/\{\}")
@@ -106,6 +110,8 @@ def world(db, dev_app, login, new_client, make_account, make_patient, make_docto
             completed_at=NOW if status == "completed" else None,
         )
         item.qr_token = QR
+        if shape == "/staff/attention":
+            item.needs_action_reason, item.needs_action_at = "doctor_leave", NOW
         moving = shape == "/appointments/{}/reschedule"
         hold = SlotClaim(
             doctor_id=minh_doctor.id,
@@ -274,6 +280,7 @@ def world(db, dev_app, login, new_client, make_account, make_patient, make_docto
                 "phone": "0911111111",
                 "password": "matkhau123",
                 "consent": True,
+                "health_consent": True,
             },
             "POST /auth/send-otp": {"email": "la@antam.example", "purpose": "login"},
             "POST /auth/verify-otp": {
@@ -295,6 +302,7 @@ def world(db, dev_app, login, new_client, make_account, make_patient, make_docto
                 "full_name": "Người Mới",
                 "phone": "0911111111",
                 "consent": True,
+                "health_consent": True,
             },
             "PATCH /me": {"phone": "0911111112"},
             "POST /me/change-password": {
@@ -328,6 +336,10 @@ def world(db, dev_app, login, new_client, make_account, make_patient, make_docto
             "POST /staff/appointments/search": {"q": NAME},
             "POST /staff/appointments": slot | {"patient_id": me.id, "use_bhyt": False},
             "POST /staff/appointments/{}/cancel": {"reason": "Bác sĩ nghỉ"},
+            "POST /staff/appointments/{}/reschedule": {
+                "starts_at": at("14:00", 1).isoformat(),
+                "reason": "Người bệnh gọi",
+            },
             "POST /staff/check-in": {"code": item.code},
             "PUT /staff/appointments/{}/note": {"doctor_note": NOTE},
             "POST /staff/appointments/{}/complete": {"doctor_note": NOTE},
@@ -400,6 +412,8 @@ def assert_no_leak(who, shape, response):
     if body and response.headers.get("content-type") == "application/json":
         body = json.dumps(response.json(), ensure_ascii=False)
     for bait, allowed in VISIBLE.items():
+        if bait == PHONE and shape == PHONE_SHAPE:
+            allowed = {"reception"}
         assert bait not in body or who in allowed, f"{who} thấy {bait!r} ở {shape}"
 
 
@@ -522,12 +536,20 @@ def test_audit_has_ids_only(world, db):
     assert len(found) == 2
     assert desk.get(f"/api/v1/staff/patients/{found[0]['id']}").status_code == 200
     assert people["minh"].get(f"/api/v1/staff/appointments/{code}").status_code == 200
+    phone = desk.post(f"/api/v1/staff/patients/{found[0]['id']}/phone")
+    assert phone.json() == {"phone": PHONE}
+    for q in (NAME, PHONE):
+        desk.post("/api/v1/staff/appointments/search", json={"q": q})
+    assert desk.get("/api/v1/staff/queue").status_code == 200
     rows = db.query(AuditLog).all()
     assert sorted(row.action for row in rows) == [
+        "reveal_phone",
+        "search_appointment",
         "search_patient",
         "search_patient",
         "view_appointment",
         "view_patient",
+        "view_queue",
     ]
-    stored = " ".join(f"{row.action} {row.entity} {row.entity_id}" for row in rows)
+    stored = " ".join(f"{row.action} {row.entity} {row.entity_id} {row.detail}" for row in rows)
     assert not [bait for bait in (NAME, PHONE, EMAIL, REASON, NOTE) if bait in stored]

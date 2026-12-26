@@ -149,6 +149,22 @@ class MailKind(StrEnum):
     booking_cancelled = "booking_cancelled"
     remind_24h = "remind_24h"
     remind_2h = "remind_2h"
+    booking_affected = "booking_affected"
+
+
+class ActionReason(StrEnum):
+    """Vì sao một lịch hẹn cần xử lý: bệnh viện đổi lịch làm việc sau khi đã nhận đặt."""
+
+    doctor_leave = "doctor_leave"
+    holiday = "holiday"
+    shift_removed = "shift_removed"
+    doctor_inactive = "doctor_inactive"
+
+
+class ConsentPurpose(StrEnum):
+    terms = "terms"
+    health_data = "health_data"
+    ai_claude = "ai_claude"
 
 
 class OutboxStatus(StrEnum):

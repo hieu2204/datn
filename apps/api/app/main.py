@@ -16,6 +16,7 @@ from app.core.config import settings
 from app.core.db import SessionLocal, engine
 from app.core.errors import register_error_handlers
 from app.core.middleware import GuardMiddleware
+from app.mail import outbox
 from app.models import Account
 from app.schemas.common import ErrorOut
 
@@ -23,6 +24,7 @@ API_PREFIX = "/api/v1"
 DEV_ONLY = {"dev"}
 
 safe_logs.install()
+safe_logs.add_time()
 
 
 def reject_demo_accounts() -> None:
@@ -35,6 +37,7 @@ def reject_demo_accounts() -> None:
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     if settings.app_env == "production":
         await run_in_threadpool(reject_demo_accounts)
+        outbox.warn_if_not_sending()
     yield
     engine.dispose()
 

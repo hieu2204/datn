@@ -10,6 +10,7 @@ SIGN_UP = {
     "phone": "0912345678",
     "password": "matkhau123",
     "consent": True,
+    "health_consent": True,
 }
 
 

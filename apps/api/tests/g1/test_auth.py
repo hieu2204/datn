@@ -5,7 +5,10 @@ import pytest
 from sqlalchemy import func, select
 
 from app.core import clock
-from app.models import Account, AuthSession, Otp
+from app.core.db import SessionLocal
+from app.core.security import Actor
+from app.models import Account, AuthSession, Consent, Otp
+from app.services import accounts, auth
 from tests.conftest import TEST_PASSWORD
 from tests.g1.helpers import last_code, mails, wrong
 
@@ -16,6 +19,7 @@ SIGN_UP = {
     "phone": "0912 345 678",
     "password": "matkhau123",
     "consent": True,
+    "health_consent": True,
 }
 
 
@@ -60,14 +64,15 @@ def test_register_then_verify_signs_in(client, db):
     assert account.consent_at and account.consent_version and account.email_verified_at
 
 
+@pytest.mark.parametrize("field", ["consent", "health_consent"])
 @pytest.mark.parametrize("consent", [False, None])
-def test_no_consent_no_account(client, db, consent):
-    body = SIGN_UP | {"consent": consent}
+def test_no_consent_no_account(client, db, consent, field):
+    body = SIGN_UP | {field: consent}
     if consent is None:
-        del body["consent"]
+        del body[field]
     answer = post(client, "/auth/register", **body)
     assert answer.status_code == 400
-    assert "consent" in answer.json()["details"]["fields"]
+    assert list(answer.json()["details"]["fields"]) == [field]
     assert db.scalar(select(func.count()).select_from(Account)) == 0
     assert mails(db, EMAIL) == []
 
@@ -190,6 +195,72 @@ def test_register_again_before_verifying_uses_new_details(client, db, at):
         post(client, "/auth/login", email=EMAIL, password="khac12345", remember=False).status_code
         == 200
     )
+
+
+def test_register_again_replaces_the_consents(client, db, at):
+    post(client, "/auth/register", **SIGN_UP)
+    first = {row.id for row in db.scalars(select(Consent))}
+    db.rollback()
+    at(2)
+    post(client, "/auth/register", **SIGN_UP)
+    rows = db.scalars(select(Consent)).all()
+    account = db.scalar(select(Account))
+    assert sorted(row.purpose for row in rows) == ["health_data", "terms"]
+    assert first.isdisjoint(row.id for row in rows)
+    for row in rows:
+        assert (row.account_id, row.granted) == (account.id, True)
+        assert (row.version, row.created_at) == (account.consent_version, account.consent_at)
+
+
+def test_existing_account_gets_no_consent_from_a_stranger(client, db, make_account):
+    make_account("patient", email=EMAIL)
+    post(client, "/auth/register", **SIGN_UP)
+    assert db.scalars(select(Consent)).all() == []
+
+
+@pytest.mark.parametrize("change", ["disable", "reset"])
+def test_account_changed_while_the_password_is_checked(
+    client, db, make_account, monkeypatch, change
+):
+    """Khóa tài khoản hay cấp mật khẩu mới chen vào giữa lúc đăng nhập: không được để lại phiên."""
+    admin, staff = Actor.of(make_account("admin")), make_account("receptionist")
+    verify_password = auth.verify_password
+
+    def slow(password_hash, password):
+        valid = verify_password(password_hash, password)
+        with SessionLocal.begin() as other:
+            act = accounts.disable_account if change == "disable" else accounts.reset_staff_password
+            act(other, admin, staff.id)
+        return valid
+
+    monkeypatch.setattr(auth, "verify_password", slow)
+    answer = post(client, "/auth/staff/login", email=staff.email, password=TEST_PASSWORD)
+    assert (answer.status_code, answer.json()["code"]) == (401, "INVALID_CREDENTIALS")
+    assert db.scalar(select(func.count()).select_from(AuthSession)) == 0
+
+
+def test_disabling_waits_for_a_login_in_progress(client, db, make_account, monkeypatch):
+    """Lệnh khóa đến khi phiên đang được tạo phải thấy và xóa phiên đó."""
+    admin, staff = Actor.of(make_account("admin")), make_account("receptionist")
+    create_session = auth.create_session
+    pool = ThreadPoolExecutor(1)
+    started = []
+
+    def disable():
+        with SessionLocal.begin() as other:
+            accounts.disable_account(other, admin, staff.id)
+
+    def slow(*args, **options):
+        started.append(pool.submit(disable))
+        with pytest.raises(TimeoutError):
+            started[0].result(timeout=0.5)
+        return create_session(*args, **options)
+
+    monkeypatch.setattr(auth, "create_session", slow)
+    post(client, "/auth/staff/login", email=staff.email, password=TEST_PASSWORD)
+    started[0].result(timeout=10)
+    pool.shutdown()
+    assert db.scalar(select(func.count()).select_from(AuthSession)) == 0
 
 
 def test_login_remember_and_logout(client, db, make_account):

@@ -62,7 +62,7 @@ def test_failed_mail_retries_then_gives_up(an, booked, db, monkeypatch):
         assert mails(db)[0].attempts == mail.attempts, "chưa tới hạn mà đã thử lại"
         real = max(real, mail.next_attempt_at) + timedelta(seconds=1)
     assert waits[:4] == [30, 60, 120, 240]
-    assert (mails(db)[0].status, mails(db)[0].attempts) == ("failed", 5)
+    assert (mails(db)[0].status, mails(db)[0].attempts) == ("failed", outbox.MAX_ATTEMPTS)
 
 
 # --- Nhắc hẹn ----------------------------------------------------------------

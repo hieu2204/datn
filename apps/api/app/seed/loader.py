@@ -16,10 +16,11 @@ from app.ai import kb
 from app.core import clock
 from app.core.security import hash_password
 from app.core.text import fold
-from app.enums import AccountStatus, ReviewStatus
+from app.enums import AccountStatus, ConsentPurpose, ReviewStatus
 from app.models import (
     Account,
     Base,
+    Consent,
     Department,
     Doctor,
     DoctorShift,
@@ -68,12 +69,15 @@ def _departments(db: Session) -> dict[str, str]:
     return {row["id"]: row["name"] for row in rows}
 
 
-def _doctors(db: Session, department_names: dict[str, str]) -> int:
+def _doctors(db: Session, department_names: dict[str, str], *, ratings: bool) -> int:
     existing = set(db.scalars(select(Doctor.id)))
     doctors = read("doctors")
     rows = []
     for item in doctors:
         distribution = item["rating_distribution"]
+        rating = Decimal(str(item["rating"]))
+        if not ratings:
+            distribution, rating = dict.fromkeys(distribution, 0), Decimal(0)
         words = (
             "bác sĩ",
             item["display_name"],
@@ -88,11 +92,13 @@ def _doctors(db: Session, department_names: dict[str, str]) -> int:
                 for name in (
                     "id", "name", "title", "display_name", "gender", "department_id",
                     "years_experience", "position", "focus", "fee", "accepts_bhyt", "photo_url",
-                    "bio", "career", "education", "room", "review_count", "rating_distribution",
+                    "bio", "career", "education", "room",
                 )
             }
             | {
-                "rating": Decimal(str(item["rating"])),
+                "rating": rating,
+                "review_count": item["review_count"] if ratings else 0,
+                "rating_distribution": distribution,
                 "rating_sum": sum(int(star) * count for star, count in distribution.items()),
                 "active": True,
                 "search_text": fold(" ".join(words)),
@@ -174,6 +180,23 @@ def _accounts(db: Session, now: datetime) -> int:
             for item in read("patients")
         ],
     )
+    _put(
+        db,
+        Consent,
+        [
+            {
+                "id": f"{item['id']}-{purpose}",
+                "account_id": item["id"],
+                "purpose": purpose,
+                "granted": True,
+                "version": CONSENT_VERSION,
+                "created_at": now,
+            }
+            for item in seed["accounts"]
+            if item["role"] == "patient"
+            for purpose in (ConsentPurpose.terms, ConsentPurpose.health_data)
+        ],
+    )
     return len(accounts)
 
 
@@ -198,14 +221,25 @@ def _reviews(db: Session) -> int:
     return len(rows)
 
 
+def load_catalog(db: Session, *, ratings: bool = False) -> dict[str, int]:
+    """Phần dùng được ở máy chủ thật: không tài khoản, không người bệnh, không đánh giá mẫu.
+
+    `ratings`: ghi cả điểm đánh giá mẫu của bác sĩ, chỉ khi nạp cùng các đánh giá mẫu.
+    """
+    department_names = _departments(db)
+    counts = {
+        "khoa": len(department_names),
+        "bác sĩ": _doctors(db, department_names, ratings=ratings),
+        "dịch vụ": _services(db),
+    }
+    _holidays(db)
+    counts["tài liệu"] = kb.load_all(db)
+    return counts
+
+
 def load(db: Session) -> dict[str, int]:
     """Nạp mọi thứ trong giao dịch hiện tại, trả số dòng của từng loại."""
-    now = clock.now(db)
-    department_names = _departments(db)
-    counts = {"khoa": len(department_names), "bác sĩ": _doctors(db, department_names)}
-    counts["dịch vụ"] = _services(db)
-    _holidays(db)
-    counts["tài khoản"] = _accounts(db, now)
+    counts = load_catalog(db, ratings=True)
+    counts["tài khoản"] = _accounts(db, clock.now(db))
     counts["đánh giá"] = _reviews(db)
-    counts["tài liệu"] = kb.load_all(db)
     return counts

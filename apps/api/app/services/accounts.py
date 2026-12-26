@@ -30,6 +30,8 @@ from app.services.staff import folded_sql
 
 # Bỏ các ký tự dễ đọc nhầm (0/O, 1/l/I) vì mật khẩu tạm thường được đọc hoặc chép tay.
 LETTERS, DIGITS = "abcdefghjkmnpqrstuvwxyz", "23456789"
+# Mật khẩu tạm hay được gửi qua tin nhắn; để lâu thì ai đọc lại tin cũng vào được.
+TEMPORARY_PASSWORD_TTL = timedelta(hours=72)
 
 
 def new_temporary_password() -> str:
@@ -172,6 +174,7 @@ def create_staff(db: Session, actor: Actor | None, body: StaffAccountCreate) -> 
         status=AccountStatus.active,
         email_verified_at=now,
         must_change_password=True,
+        temporary_password_expires_at=clock.real_now() + TEMPORARY_PASSWORD_TTL,
         created_at=now,
     )
     db.add(account)
@@ -243,6 +246,7 @@ def reset_staff_password(db: Session, actor: Actor, account_id: str) -> Temporar
     password = new_temporary_password()
     account.password_hash = hash_password(password)
     account.must_change_password = True
+    account.temporary_password_expires_at = clock.real_now() + TEMPORARY_PASSWORD_TTL
     revoke_sessions(db, account.id)
     rate_limit.clear(db, login_key(account.email), LOGIN_WINDOW)
     audit.log(db, actor, "account.reset_password", "account", account.id)
@@ -303,6 +307,7 @@ def list_audit(
                 entity=log.entity,
                 entity_id=log.entity_id,
                 target_name=target(log),
+                detail=log.detail,
             )
             for log in logs
         ],

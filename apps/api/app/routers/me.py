@@ -43,8 +43,7 @@ def change_password(actor: PasswordActor, db: Db, body: ChangePasswordIn) -> Non
 @router.post("/ai-consent")
 def set_ai_consent(actor: PatientActor, db: Db, body: AiConsentIn) -> MeEnvelope:
     with db.begin():
-        account = db.get_one(Account, actor.id)
-        account.ai_consent_at = clock.now(db) if body.accepted else None
+        account = auth.set_ai_consent(db, actor, body.accepted)
         return MeEnvelope(me=auth.me_out(db, account))
 
 

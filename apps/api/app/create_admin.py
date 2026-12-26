@@ -1,6 +1,9 @@
 """Tạo quản trị viên đầu tiên cho máy chủ mới, nơi không được nạp tài khoản mẫu.
 
 Dùng:  python -m app.create_admin <email> "<họ tên>"
+
+Để quá 72 giờ không đăng nhập thì mật khẩu tạm hết hạn: chạy lại lệnh với một email khác, rồi dùng
+tài khoản đó cấp lại mật khẩu cho tài khoản cũ trong trang Tài khoản.
 """
 
 import sys
@@ -10,7 +13,7 @@ from pydantic import ValidationError
 from app.core.db import SessionLocal, engine
 from app.core.errors import AppError
 from app.schemas.admin_accounts import StaffAccountCreate
-from app.services.accounts import create_staff
+from app.services.accounts import TEMPORARY_PASSWORD_TTL, create_staff
 
 
 def main() -> int:
@@ -30,8 +33,10 @@ def main() -> int:
         return 1
     finally:
         engine.dispose()
+    hours = int(TEMPORARY_PASSWORD_TTL.total_seconds() // 3600)
     print(f"Đã tạo quản trị viên {email}")
-    print(f"Mật khẩu tạm (chỉ hiện một lần, phải đổi khi đăng nhập): {password}")
+    print(f"Hiện một lần, hết hạn sau {hours} giờ, phải đổi khi đăng nhập.")
+    print(f"Mật khẩu tạm: {password}")
     return 0
 
 

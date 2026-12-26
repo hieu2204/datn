@@ -4,7 +4,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field, StringConstraints, model_validator
 
-from app.enums import AppointmentStatus, Channel, DayStatus, Gender
+from app.enums import ActionReason, AppointmentStatus, Channel, DayStatus, Gender
 from app.schemas.base import (
     BhytNumber,
     DateStr,
@@ -40,11 +40,12 @@ class StaffAppointment(ResponseModel):
     patient: StaffPatientBrief
     reason: str | None
     doctor_note: str | None
+    needs_action_reason: ActionReason | None
     use_bhyt: bool
     checked_in_at: Iso | None
     started_at: Iso | None
     completed_at: Iso | None
-    allowed_actions: list[Literal["check_in", "cancel", "start", "note", "complete"]]
+    allowed_actions: list[Literal["check_in", "cancel", "reschedule", "start", "note", "complete"]]
 
 
 class ChannelStats(ResponseModel):
@@ -117,6 +118,12 @@ class CancelVisitIn(RequestModel):
     reason: Annotated[str, StringConstraints(min_length=3, max_length=500)]
 
 
+class RescheduleVisitIn(RequestModel):
+    starts_at: Iso
+    # Chỉ lưu trong sự kiện của lịch hẹn, không gửi cho người bệnh.
+    reason: Annotated[str, StringConstraints(min_length=3, max_length=500)]
+
+
 class NoteIn(RequestModel):
     doctor_note: DoctorNote
 
@@ -137,6 +144,10 @@ class StaffPatient(StaffPatientBrief):
     dob: DateStr
     has_account: bool
     upcoming_count: int
+
+
+class PatientPhone(ResponseModel):
+    phone: str | None
 
 
 class StaffPatientList(ResponseModel):

@@ -56,6 +56,9 @@ def pytest_configure(config: pytest.Config) -> None:
         RATE_LIMIT_ENABLED="false",
         # Test không bao giờ được gọi API thật.
         ANTHROPIC_API_KEY="",
+        # .env của máy có thể bật gửi thật; test không được gửi thư ra ngoài.
+        MAIL_MODE="outbox",
+        SMTP_HOST="",
         GOOGLE_CLIENT_ID="",
         GOOGLE_CLIENT_SECRET="",
     )

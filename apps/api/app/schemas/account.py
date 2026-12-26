@@ -43,6 +43,7 @@ class RegisterIn(RequestModel):
     phone: Phone
     password: NewPassword
     consent: Literal[True]
+    health_consent: Literal[True]
 
 
 class SendOtpIn(RequestModel):
@@ -98,6 +99,7 @@ class GoogleCompleteIn(RequestModel):
     full_name: FullName
     phone: Phone
     consent: Literal[True]
+    health_consent: Literal[True]
 
 
 class MeEnvelope(ResponseModel):
@@ -127,6 +129,7 @@ class AiConsentIn(RequestModel):
 
 class ExportOut(ResponseModel):
     account: dict[str, Any]
+    consents: list[dict[str, Any]]
     patients: list[dict[str, Any]]
     appointments: list[dict[str, Any]]
     reviews: list[dict[str, Any]]

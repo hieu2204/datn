@@ -1,6 +1,6 @@
 """Quản lý tài khoản và nhật ký thao tác (hợp đồng mục 8.5)."""
 
-from typing import Annotated, ClassVar, Literal
+from typing import Annotated, Any, ClassVar, Literal
 
 from pydantic import StringConstraints
 
@@ -74,6 +74,8 @@ class AuditItem(ResponseModel):
     entity_id: str
     # Tên bác sĩ hoặc nhân viên bị tác động; không bao giờ là tên bệnh nhân.
     target_name: str | None
+    # Tên trường và giá trị cũ, mới của cấu hình; không có dữ liệu cá nhân.
+    detail: dict[str, Any] | None
 
 
 class AuditPage(Page[AuditItem]):

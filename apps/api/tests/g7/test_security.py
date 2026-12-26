@@ -176,6 +176,7 @@ def test_stored_markup_is_escaped_in_mail_and_served_as_json(
             "phone": "0912345678",
             "password": "matkhau123",
             "consent": True,
+            "health_consent": True,
         },
     )
     letters = db.query(Outbox).all()

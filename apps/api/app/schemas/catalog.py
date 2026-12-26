@@ -18,8 +18,9 @@ from app.schemas.common import (
 
 
 class HealthOut(ResponseModel):
-    status: Literal["ok"] = "ok"
+    status: Literal["ok", "degraded"]
     db: bool
+    worker: bool
     server_now: Iso
 
 

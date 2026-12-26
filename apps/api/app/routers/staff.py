@@ -15,7 +15,9 @@ from app.schemas.staff import (
     DoctorsSchedule,
     MyWeek,
     NoteIn,
+    PatientPhone,
     QueueOut,
+    RescheduleVisitIn,
     StaffAppointment,
     StaffAppointmentList,
     StaffAppointmentPage,
@@ -38,14 +40,23 @@ def list_day_appointments(
     doctor_id: str | None = None,
     status: AppointmentStatus | None = None,
 ) -> StaffAppointmentPage:
-    return staff.list_day(db, actor, date, doctor_id, status, paging.page, paging.page_size)
+    # Mở giao dịch vì có ghi nhật ký xem.
+    with db.begin():
+        return staff.list_day(db, actor, date, doctor_id, status, paging.page, paging.page_size)
+
+
+@router.get("/attention")
+def list_attention(actor: ReceptionistActor, db: Db) -> StaffAppointmentList:
+    with db.begin():
+        return StaffAppointmentList(items=staff.list_attention(db, actor))
 
 
 @router.post("/appointments/search")
 def search_appointments(
     actor: ReceptionistActor, db: Db, body: StaffSearchIn
 ) -> StaffAppointmentList:
-    return StaffAppointmentList(items=staff.search_appointments(db, actor, body.q))
+    with db.begin():
+        return StaffAppointmentList(items=staff.search_appointments(db, actor, body.q))
 
 
 @router.get("/appointments/{code}")
@@ -71,6 +82,13 @@ def cancel_visit(
     return run_transaction(db, lambda: staff.cancel_visit(db, actor, code, body.reason))
 
 
+@router.post("/appointments/{code}/reschedule")
+def reschedule_visit(
+    actor: ReceptionistActor, db: Db, code: str, body: RescheduleVisitIn
+) -> StaffAppointment:
+    return run_transaction(db, lambda: staff.reschedule_visit(db, actor, code, body))
+
+
 @router.post("/appointments/{code}/start")
 def start_visit(actor: StaffActor, db: Db, code: str) -> StaffAppointment:
     return run_transaction(db, lambda: staff.start_visit(db, actor, code))
@@ -88,7 +106,8 @@ def complete_visit(actor: DoctorActor, db: Db, code: str, body: NoteIn) -> Staff
 
 @router.get("/queue")
 def get_queue(actor: ReceptionistActor, db: Db, doctor_id: str | None = None) -> QueueOut:
-    return staff.get_queue(db, actor, doctor_id)
+    with db.begin():
+        return staff.get_queue(db, actor, doctor_id)
 
 
 @router.post("/patients/search")
@@ -101,6 +120,12 @@ def search_patients(actor: ReceptionistActor, db: Db, body: StaffSearchIn) -> St
 def get_staff_patient(actor: ReceptionistActor, db: Db, patient_id: str) -> StaffPatientDetail:
     with db.begin():
         return staff.get_patient(db, actor, patient_id)
+
+
+@router.post("/patients/{patient_id}/phone")
+def reveal_phone(actor: ReceptionistActor, db: Db, patient_id: str) -> PatientPhone:
+    with db.begin():
+        return staff.reveal_phone(db, actor, patient_id)
 
 
 @router.get("/doctors-schedule")

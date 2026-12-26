@@ -1,6 +1,6 @@
 """Hồ sơ người khám của tài khoản bệnh nhân."""
 
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from datetime import date
 
 from sqlalchemy import and_, func, or_, select
@@ -54,6 +54,20 @@ def to_out(db: Session, patients: Sequence[Patient]) -> list[PatientOut]:
     ]
 
 
+def contact_phones(db: Session, patients: Iterable[Patient]) -> dict[str, str | None]:
+    """Số để bệnh viện gọi: số trên hồ sơ, hồ sơ không có thì số của tài khoản."""
+    phones = {patient.id: patient.phone for patient in patients}
+    missing = [patient_id for patient_id, phone in phones.items() if not phone]
+    if missing:
+        rows = db.execute(
+            select(Patient.id, Account.phone)
+            .join(Account, Account.id == Patient.account_id)
+            .where(Patient.id.in_(missing))
+        )
+        phones |= {patient_id: phone for patient_id, phone in rows}
+    return phones
+
+
 def _active(db: Session, account_id: str) -> list[Patient]:
     patients = db.scalars(
         select(Patient)
@@ -104,6 +118,8 @@ def create_patient(db: Session, actor: Actor, body: PatientCreate) -> PatientOut
         created_at=clock.now(db),
         **body.model_dump(exclude={"bhyt_number"}),
     )
+    if patient.relation == Relation.self and not patient.phone:
+        patient.phone = db.scalar(select(Account.phone).where(Account.id == actor.id))
     db.add(patient)
     db.flush()
     return to_out(db, [patient])[0]

@@ -61,6 +61,41 @@ def test_new_staff_must_change_the_temporary_password(admin, client, db):
     assert password not in " ".join(db.scalars(select(Account.password_hash)))
 
 
+@pytest.mark.parametrize("source", ["create", "reset", "command_line"])
+def test_temporary_password_expires_after_72_hours(
+    admin, client, new_client, db, monkeypatch, capsys, source
+):
+    email = "moi@antam.example"
+    if source == "command_line":
+        monkeypatch.setattr(sys, "argv", ["create_admin", email, "Lê Mới"])
+        assert create_admin.main() == 0
+        password = capsys.readouterr().out.strip().rsplit(" ", 1)[-1]
+    else:
+        made = create(admin).json()
+        password = made["temporary_password"]
+        if source == "reset":
+            path = f"{ADMIN}/accounts/{made['account']['id']}/reset-password"
+            password = admin.post(path).json()["temporary_password"]
+    issued = clock.real_now()
+
+    def at(**after):
+        moment = issued + timedelta(**after)
+        monkeypatch.setattr(clock, "real_now", lambda: moment)
+
+    at(hours=72, seconds=1)
+    late = staff_login(client, email, password)
+    wrong = staff_login(client, email, "sai-mat-khau1")
+    assert late.status_code == 401
+    assert late.json() == wrong.json()
+    at(hours=71, minutes=59)
+    assert staff_login(client, email, password).status_code == 200
+    body = {"current_password": password, "new_password": "matkhau789"}
+    assert client.post("/api/v1/me/change-password", json=body).status_code == 204
+    # Mật khẩu tự đặt không có hạn.
+    at(days=30)
+    assert staff_login(new_client(), email, "matkhau789").status_code == 200
+
+
 def test_create_rejects_bad_input(admin, make_doctor, make_account):
     make_doctor()
     make_account("patient", email="co@antam.example")
@@ -172,6 +207,7 @@ def test_audit_log_names_staff_but_not_patients(admin, make_account, make_doctor
     assert rows["doctor.update"]["target_name"]
     only = admin.get(f"{ADMIN}/audit-logs", params={"entity": "doctor"}).json()
     assert only["total"] == 1
+    assert "1000" in str(only["items"][0]["detail"])
 
 
 def test_stopping_a_doctor_with_visits_needs_force(admin, make_doctor, make_patient, db):
