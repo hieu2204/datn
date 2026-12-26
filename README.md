@@ -12,9 +12,9 @@ Web đặt lịch khám bệnh có trợ lý AI. Đồ án tốt nghiệp.
 |---|---|
 | **Khách, bệnh nhân** | Tìm bác sĩ theo khoa, giá, ngày; đăng nhập bằng email hoặc Google; đặt lịch 4 bước có giữ chỗ 10 phút; đổi, hủy lịch; quản lý hồ sơ người thân; đánh giá sau khám |
 | **Trợ lý AI** | Gợi ý khoa từ triệu chứng, trả lời về BHYT, giá, quy trình kèm nguồn; tìm giờ trống và giữ chỗ; nhận dấu hiệu cấp cứu và hướng dẫn gọi 115 |
-| **Lễ tân** | Tiếp nhận trong ngày, check-in bằng mã, hàng đợi, đặt hộ tại quầy, tra cứu bệnh nhân |
+| **Lễ tân** | Tiếp nhận trong ngày, check-in bằng mã, hàng đợi, đặt hộ và hủy hộ tại quầy, tra cứu bệnh nhân |
 | **Bác sĩ** | Danh sách khám hôm nay, lịch tuần, gọi vào, ghi chú, hoàn thành |
-| **Quản trị** | Thống kê, bác sĩ và lịch làm việc, ngày lễ, duyệt đánh giá, kho tri thức, nhật ký AI, cài đặt |
+| **Quản trị** | Thống kê, tài khoản nhân viên, bác sĩ và lịch làm việc, ngày lễ, bảng giá, nhật ký thao tác, duyệt đánh giá, kho tri thức, nhật ký AI, cài đặt |
 
 Có giao diện sáng và tối, dùng được trên điện thoại.
 
@@ -72,6 +72,16 @@ Thư hệ thống không gửi ra ngoài, xem tại <http://localhost:3100/hop-t
 
 **Chỉ chạy bản này trên máy cá nhân:** hộp thư demo hiện cả mã OTP và mật khẩu demo là công khai.
 
+### Tạo quản trị viên đầu tiên trên máy chủ thật
+
+`APP_ENV=production` không chạy với tài khoản mẫu. Tạo quản trị viên bằng lệnh sau, rồi thêm nhân viên khác trong trang **Tài khoản**:
+
+```powershell
+cd apps/api; .venv/Scripts/python -m app.create_admin admin@benhvien.vn "Họ và tên"
+```
+
+Lệnh in mật khẩu tạm một lần; người dùng phải đổi khi đăng nhập.
+
 ### Bật đăng nhập Google (không bắt buộc)
 
 Chưa điền mã thì nút Google không hiện. Để bật:
@@ -121,8 +131,8 @@ Kết quả ngày 25/12/2026 trên máy phát triển (8 GB RAM):
 
 | Kiểm tra | Kết quả |
 |---|---|
-| Test backend | 734/734 đạt |
-| Thử trên trình duyệt | 42/42 đạt |
+| Test backend | 762/762 đạt |
+| Thử trên trình duyệt | 45/45 đạt |
 | 100 tài khoản đặt cùng một giờ, 20 vòng | mỗi vòng đúng 1 người được |
 | 50 người dùng, nghỉ 2–5 giây mỗi trang | p95 109 ms, không lỗi |
 | 50 người bấm cùng lúc mỗi giây | p95 1080 ms, không lỗi |
@@ -141,5 +151,5 @@ Kết quả ngày 25/12/2026 trên máy phát triển (8 GB RAM):
 | `apps/api` | API, worker nhắc lịch, trợ lý AI, test và bộ câu đánh giá |
 | `apps/web` | Giao diện web và bài thử trình duyệt |
 | `an-tam-data` | Dữ liệu mẫu và kho tri thức của trợ lý |
-| `docs` | [Hợp đồng kỹ thuật](docs/HOP-DONG-KY-THUAT.md): API, bảng dữ liệu, mã lỗi |
+| `docs` | [Hợp đồng kỹ thuật](docs/HOP-DONG-KY-THUAT.md): API, bảng dữ liệu, mã lỗi; [tài liệu phân tích thiết kế](docs/Phan-tich-thiet-ke-An-Tam.docx) |
 | `scripts` | Bật, tắt, kiểm tra |
