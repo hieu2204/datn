@@ -77,6 +77,12 @@ def refund(db: Session, key: str, window_seconds: int) -> None:
     )
 
 
+def clear(db: Session, key: str, window_seconds: int) -> None:
+    """Xóa bộ đếm của cửa sổ hiện tại, ví dụ sau khi đặt lại mật khẩu."""
+    start, _ = _window(window_seconds)
+    db.execute(delete(RateLimit).where(RateLimit.key == key, RateLimit.window_start == start))
+
+
 def check(key: str, limit: int, window_seconds: int) -> None:
     """Chỉ xem, không tăng: ném RATE_LIMITED khi đã đủ `limit` lần."""
     if not settings.rate_limit_enabled:

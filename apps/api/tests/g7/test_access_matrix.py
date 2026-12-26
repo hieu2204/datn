@@ -26,6 +26,7 @@ from app.models import (
     Otp,
     Outbox,
     Review,
+    Service,
     SlotClaim,
     ToolLog,
 )
@@ -194,6 +195,16 @@ def world(db, dev_app, login, new_client, make_account, make_patient, make_docto
             expires_at=datetime.now(UTC),
             created_at=datetime.now(UTC),
         )
+        db.add(
+            Service(
+                code="KB-THU",
+                group_name="Khám bệnh",
+                name="Khám thử",
+                price=1000,
+                bhyt="yes",
+                sort_order=1,
+            )
+        )
         db.add_all([guide, article, chat, review, leave, letter, notice, otp])
         db.add(Holiday(date=TODAY + timedelta(days=20), name="Lễ"))
         db.flush()
@@ -224,6 +235,8 @@ def world(db, dev_app, login, new_client, make_account, make_patient, make_docto
             "conversations": chat.id,
             "kb": "bhyt-2025",
             "ai-logs": chat.id,
+            "accounts": people["reception"].account.id,
+            "services": "KB-THU",
             "mailbox": letter.id,
         }
         parts = shape.split("/")
@@ -314,10 +327,25 @@ def world(db, dev_app, login, new_client, make_account, make_patient, make_docto
             "POST /notifications/read": {"ids": [notice.id]},
             "POST /staff/appointments/search": {"q": NAME},
             "POST /staff/appointments": slot | {"patient_id": me.id, "use_bhyt": False},
+            "POST /staff/appointments/{}/cancel": {"reason": "Bác sĩ nghỉ"},
             "POST /staff/check-in": {"code": item.code},
             "PUT /staff/appointments/{}/note": {"doctor_note": NOTE},
             "POST /staff/appointments/{}/complete": {"doctor_note": NOTE},
             "POST /staff/patients/search": {"q": NAME},
+            "POST /admin/accounts": {
+                "email": "nhanvien-moi@antam.example",
+                "full_name": "Nhân Viên Mới",
+                "role": "receptionist",
+            },
+            "PATCH /admin/accounts/{}": {"full_name": "Tên Mới"},
+            "POST /admin/services": {
+                "code": "KB-MOI",
+                "group_name": "Khám bệnh",
+                "name": "Khám mới",
+                "price": 2000,
+                "bhyt": "no",
+            },
+            "PATCH /admin/services/{}": {"price": 3000},
             "PUT /admin/settings": {"booking": {"hold_minutes": 11}},
             "PATCH /admin/reviews/{}": {"status": "approved"},
             "POST /admin/holidays": {"date": "2027-01-20", "name": "Lễ mới"},

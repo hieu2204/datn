@@ -24,6 +24,7 @@ class ErrorCode(StrEnum):
     SESSION_EXPIRED = "SESSION_EXPIRED"
     INVALID_CREDENTIALS = "INVALID_CREDENTIALS"
     FORBIDDEN = "FORBIDDEN"
+    PASSWORD_CHANGE_REQUIRED = "PASSWORD_CHANGE_REQUIRED"
     CSRF_FAILED = "CSRF_FAILED"
     ACCOUNT_LOCKED = "ACCOUNT_LOCKED"
     NOT_FOUND = "NOT_FOUND"
@@ -62,6 +63,7 @@ CATALOG: dict[ErrorCode, tuple[int, str]] = {
     ErrorCode.SESSION_EXPIRED: (401, "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại."),
     ErrorCode.INVALID_CREDENTIALS: (401, "Email hoặc mật khẩu không đúng."),
     ErrorCode.FORBIDDEN: (403, "Bạn không có quyền thực hiện thao tác này."),
+    ErrorCode.PASSWORD_CHANGE_REQUIRED: (403, "Hãy đổi mật khẩu tạm trước khi tiếp tục."),
     ErrorCode.CSRF_FAILED: (403, "Yêu cầu không hợp lệ. Vui lòng tải lại trang."),
     ErrorCode.ACCOUNT_LOCKED: (403, "Tài khoản đang tạm khóa đặt lịch do vắng mặt nhiều lần."),
     ErrorCode.NOT_FOUND: (404, "Không tìm thấy nội dung bạn cần."),

@@ -12,6 +12,8 @@ from app.schemas.admin import (
     AdminDoctorPage,
     AdminReview,
     AdminReviewPage,
+    AdminService,
+    AdminServiceList,
     DoctorUpdate,
     HolidayCreated,
     HolidayIn,
@@ -22,6 +24,8 @@ from app.schemas.admin import (
     ModerateReviewIn,
     OutboxPage,
     OverviewOut,
+    ServiceCreate,
+    ServiceUpdate,
     SettingsOut,
     SettingsUpdate,
     ShiftsUpdate,
@@ -108,6 +112,29 @@ def create_leave(actor: AdminActor, db: Db, doctor_id: str, body: LeaveCreate) -
 def delete_leave(actor: AdminActor, db: Db, doctor_id: str, leave_id: str) -> None:
     with db.begin():
         service.delete_leave(db, actor, doctor_id, leave_id)
+
+
+@router.get("/services")
+def list_admin_services(actor: AdminActor, db: Db) -> AdminServiceList:
+    return service.list_services(db)
+
+
+@router.post("/services", status_code=201)
+def create_service(actor: AdminActor, db: Db, body: ServiceCreate) -> AdminService:
+    with db.begin():
+        return service.create_service(db, actor, body)
+
+
+@router.patch("/services/{code}")
+def update_service(actor: AdminActor, db: Db, code: str, body: ServiceUpdate) -> AdminService:
+    with db.begin():
+        return service.update_service(db, actor, code, body)
+
+
+@router.delete("/services/{code}", status_code=204)
+def delete_service(actor: AdminActor, db: Db, code: str) -> None:
+    with db.begin():
+        service.delete_service(db, actor, code)
 
 
 @router.get("/holidays")

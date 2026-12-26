@@ -33,6 +33,7 @@ class MeOut(ResponseModel):
     ai_consent: bool
     unread_notifications: int
     google_linked: bool
+    must_change_password: bool
     home_path: str
 
 

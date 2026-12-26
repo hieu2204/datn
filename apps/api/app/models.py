@@ -141,7 +141,7 @@ class Account(Base):
     full_name: Mapped[str]
     phone: Mapped[str | None]
     role: Mapped[Role]
-    doctor_id: Mapped[str | None] = fk("doctors.id")
+    doctor_id: Mapped[str | None] = fk("doctors.id", unique=True)
     status: Mapped[AccountStatus]
     email_verified_at: Mapped[dt.datetime | None]
     booking_locked_until: Mapped[dt.datetime | None]
@@ -149,6 +149,9 @@ class Account(Base):
     consent_version: Mapped[str | None]
     ai_consent_at: Mapped[dt.datetime | None]
     is_demo: Mapped[bool] = mapped_column(default=False)
+    # Mật khẩu do quản trị viên cấp: phải đổi trước khi dùng chức năng khác.
+    must_change_password: Mapped[bool] = mapped_column(default=False, server_default=text("false"))
+    last_login_at: Mapped[dt.datetime | None]
     created_at: Mapped[dt.datetime]
 
 

@@ -11,6 +11,12 @@ Phiên bản 1, chốt 23/12/2026. Đây là nguồn chuẩn khi code. Thứ t�
 - `use_bhyt=true` với bác sĩ không nhận BHYT: 400, lỗi ở trường `use_bhyt`.
 - `POST /me/change-password`: tối đa 5 lần sai trong 15 phút.
 
+**Bổ sung nâng cấp quản trị (25/12/2026):** quản lý tài khoản nhân viên với mật khẩu tạm, nhật ký thao tác, bảng giá, lễ tân hủy hộ, cảnh báo khi ngừng nhận khám một bác sĩ còn lịch. Migration `0003_account_admin`.
+- Tài khoản mang mật khẩu tạm (`must_change_password`) chỉ gọi được `GET /me`, `POST /me/change-password` và đăng xuất; gọi khác trả `PASSWORD_CHANGE_REQUIRED`.
+- Đặt lại mật khẩu (qua email hoặc do quản trị viên cấp) xóa bộ đếm đăng nhập sai của email đó.
+- Máy chủ mới tạo quản trị viên đầu tiên bằng `python -m app.create_admin <email> "<họ tên>"`.
+- `python -m app.seed load` chỉ nạp bảng giá khi bảng còn trống, không ghi đè giá quản trị viên đã sửa.
+
 Muốn đổi hợp đồng: không tự đổi. Ghi mục "YÊU CẦU ĐỔI KHUNG" trong báo cáo gói việc, người tích hợp quyết.
 
 ## 1. Môi trường
@@ -101,6 +107,7 @@ Cấm dùng `now()`, `clock_timestamp()` của SQL và `datetime.now()` trong lu
 | (không) → `confirmed` | lễ tân đặt hộ | giờ còn trống, tạo trực tiếp, không qua giữ chỗ |
 | `confirmed` → `checked_in` | lễ tân | đúng ngày hẹn, `now <= starts_at + 30 phút` |
 | `confirmed` → `cancelled` | bệnh nhân | `starts_at - now >= 4 giờ` |
+| `confirmed` → `cancelled` | lễ tân | không xét hạn 4 giờ, bắt buộc có lý do; người bệnh có tài khoản nhận thư và thông báo |
 | `confirmed` → `no_show` | worker | `now > starts_at + 30 phút` |
 | `checked_in` → `in_progress` | lễ tân, hoặc bác sĩ của lịch | bác sĩ chưa có ca `in_progress` khác |
 | `in_progress` → `completed` | bác sĩ của lịch | |
@@ -131,11 +138,11 @@ Chuyển khác → `INVALID_STATE`. Gọi hủy lần hai trên lịch đã hủ
 
 ## 4. CSDL
 
-Migration Alembic: `0001_init`, `0002_google_sub`. `id` là `text` PK trừ khi ghi khác. `?` = cho phép null. `ts` = `timestamptz`.
+Migration Alembic: `0001_init`, `0002_google_sub`, `0003_account_admin`. `id` là `text` PK trừ khi ghi khác. `?` = cho phép null. `ts` = `timestamptz`.
 
 | Bảng | Cột |
 |---|---|
-| `accounts` | id, email (unique, chữ thường), password_hash, google_sub? (unique), full_name, phone?, role, doctor_id?, status (`pending`/`active`/`disabled`), email_verified_at ts?, booking_locked_until ts?, consent_at ts?, consent_version?, ai_consent_at ts?, is_demo bool, created_at ts |
+| `accounts` | id, email (unique, chữ thường), password_hash, google_sub? (unique), full_name, phone?, role, doctor_id? (unique), status (`pending`/`active`/`disabled`), email_verified_at ts?, booking_locked_until ts?, consent_at ts?, consent_version?, ai_consent_at ts?, is_demo bool, must_change_password bool, last_login_at ts?, created_at ts |
 | `sessions` | token_hash (PK, SHA-256), account_id, remember bool, created_at, last_seen_at, expires_at |
 | `otps` | id, email, purpose, code_hash (HMAC), attempts int, expires_at, used_at?, locked_until?, created_at |
 | `rate_limits` | key, window_start ts, count int; PK (key, window_start) |
@@ -250,6 +257,7 @@ Thân lỗi luôn là `{"code": "...", "message": "câu tiếng Việt cho ngư�
 | 401 | `SESSION_EXPIRED` | có cookie nhưng hết hạn |
 | 401 | `INVALID_CREDENTIALS` | |
 | 403 | `FORBIDDEN`, `CSRF_FAILED` | |
+| 403 | `PASSWORD_CHANGE_REQUIRED` | |
 | 403 | `ACCOUNT_LOCKED` | `{locked_until}`: chỉ khóa đặt lịch |
 | 404 | `NOT_FOUND` | |
 | 409 | `SLOT_TAKEN` | `{suggestions: SlotRef[]}`, tối đa 3 giờ gần nhất cùng bác sĩ |
@@ -293,7 +301,7 @@ interface Slot { starts_at: Iso; time: string; session: Session; status: SlotSta
 interface Day  { date: DateStr; weekday: number; status: DayStatus; note: string | null /* "Bác sĩ nghỉ", "Tết Dương lịch"... */; available_count: number; slots: Slot[] }
 interface Hold { hold_id: string; doctor: DoctorBrief; starts_at: Iso; ends_at: Iso; expires_at: Iso; server_now: Iso; fee: number; for_appointment_code: string | null }
 
-interface Me { id: string; email: string; full_name: string; phone_masked: string | null; role: Role; doctor_id: string | null; booking_locked_until: Iso | null; ai_consent: boolean; unread_notifications: number; google_linked: boolean; home_path: string /* "/tai-khoan", "/le-tan", "/bs", "/quan-tri" */ }
+interface Me { id: string; email: string; full_name: string; phone_masked: string | null; role: Role; doctor_id: string | null; booking_locked_until: Iso | null; ai_consent: boolean; unread_notifications: number; google_linked: boolean; must_change_password: boolean; home_path: string /* "/tai-khoan", "/le-tan", "/bs", "/quan-tri" */ }
 interface Patient { id: string; full_name: string; relation: Relation; dob: DateStr; age: number; gender: Gender; phone_masked: string | null; bhyt_masked: string | null; upcoming_count: number }
 
 interface Appointment {
@@ -312,7 +320,7 @@ interface StaffAppointment {
   reason: string | null;                   // lễ tân luôn nhận null
   doctor_note: string | null;              // chỉ bác sĩ của lịch
   use_bhyt: boolean; checked_in_at: Iso | null; started_at: Iso | null; completed_at: Iso | null;
-  allowed_actions: ("check_in" | "start" | "note" | "complete")[];  // đã tính theo vai trò và giờ
+  allowed_actions: ("check_in" | "cancel" | "start" | "note" | "complete")[];  // đã tính theo vai trò và giờ
 }
 interface AffectedAppointment { code: string; starts_at: Iso; patient_name: string; phone_masked: string | null }
 ```
@@ -396,6 +404,7 @@ Mọi đường dẫn có tiền tố `/api/v1`. "→" là thân trả về. Mã
 | GET | `/staff/appointments/{code}` | LT, BS | → `StaffAppointment`, ghi audit · `NOT_FOUND` |
 | POST | `/staff/appointments` | LT | đặt hộ: `{doctor_id, starts_at, patient_id?: string, new_patient?: {full_name, dob, gender, phone, bhyt_number?}, reason?, use_bhyt}` (đúng một trong hai) → 201 `StaffAppointment` · `SLOT_TAKEN`, `SLOT_UNAVAILABLE`, `PATIENT_BUSY` |
 | POST | `/staff/check-in` | LT | `{qr_token?: string, code?: string}` (đúng một; bỏ tiền tố `ANTAM:`) → `StaffAppointment` · `NOT_FOUND`, `CHECKIN_WRONG_DAY`, `CHECKIN_TOO_LATE`, `INVALID_STATE` |
+| POST | `/staff/appointments/{code}/cancel` | LT | `{reason (3..500)}` → `StaffAppointment` · `INVALID_STATE` (chỉ khi `confirmed`; đã hủy thì trả lại kết quả cũ) |
 | POST | `/staff/appointments/{code}/start` | LT, BS | → `StaffAppointment` · `DOCTOR_BUSY`, `INVALID_STATE` |
 | PUT | `/staff/appointments/{code}/note` | BS | `{doctor_note (≤2000)}` → `StaffAppointment` · `INVALID_STATE` (chỉ khi `in_progress`) |
 | POST | `/staff/appointments/{code}/complete` | BS | `{doctor_note}` → `StaffAppointment` · `INVALID_STATE` |
@@ -415,7 +424,7 @@ Mọi đường dẫn có tiền tố `/api/v1`. "→" là thân trả về. Mã
 | GET | `/admin/reviews?status=pending&page=` | AD | → `Page<Review & {doctor: DoctorBrief, created_at}>` |
 | PATCH | `/admin/reviews/{id}` | AD | `{status: "approved" \| "hidden"}` → phần tử trên. Vào/ra `approved` cập nhật `review_count`, `rating_sum`, `rating`, `rating_distribution` |
 | GET | `/admin/doctors?q=&department_id=&page=` | AD | → `Page<DoctorBrief & {active, accepts_bhyt, shifts: {weekday, session}[], upcoming_leaves: Leave[]}>` với `Leave = {id, date, session, reason}` |
-| PATCH | `/admin/doctors/{id}` | AD | `{fee?, accepts_bhyt?, active?, bio?}` → phần tử trên |
+| PATCH | `/admin/doctors/{id}` | AD | `{fee?, accepts_bhyt?, active?, bio?, force?: false}` → phần tử trên · `LEAVE_CONFLICT` nếu đổi `active` thành false khi còn lịch sắp tới mà `force` là false |
 | PUT | `/admin/doctors/{id}/shifts` | AD | `{shifts: {weekday, session}[], force?: false}` → phần tử trên · `LEAVE_CONFLICT` nếu bỏ ca còn lịch sắp tới mà `force` là false |
 | POST | `/admin/doctors/{id}/leaves/preview` | AD | `{date, session}` → `{affected: AffectedAppointment[]}` |
 | POST | `/admin/doctors/{id}/leaves` | AD | `{date, session, reason, force?: false}` → 201 `Leave` · `LEAVE_CONFLICT`. `force=true` lưu ngày nghỉ, **không** tự hủy lịch |
@@ -423,6 +432,18 @@ Mọi đường dẫn có tiền tố `/api/v1`. "→" là thân trả về. Mã
 | GET | `/admin/holidays` | AD | → `{items: {date, name}[]}` |
 | POST | `/admin/holidays` | AD | `{date, name}` → 201 `{date, name, affected_count}` |
 | DELETE | `/admin/holidays/{date}` | AD | → 204 |
+| GET | `/admin/services` | AD | → `{items: AdminService[]}` với `AdminService = {code, group_name, name, price, price_from, note, bhyt}` |
+| POST | `/admin/services` | AD | `{code (chữ hoa, số, gạch nối), group_name, name, price, price_from?, note?, bhyt}` → 201 `AdminService` |
+| PATCH | `/admin/services/{code}` | AD | `{name?, price?, price_from?, note?, bhyt?}` → `AdminService` · `NOT_FOUND` |
+| DELETE | `/admin/services/{code}` | AD | → 204 · `NOT_FOUND` |
+| GET | `/admin/accounts?q=&role=&status=&page=` | AD | `q` theo tên hoặc email → `Page<AdminAccount>` với `AdminAccount = {id, email, full_name, phone_masked, role, doctor_id, doctor_name, status, must_change_password, booking_locked_until, upcoming_count, last_login_at, created_at, is_self}` |
+| POST | `/admin/accounts` | AD | chỉ tạo nhân viên: `{email, full_name, phone?, role, doctor_id?}`; bác sĩ bắt buộc có `doctor_id` chưa gắn tài khoản nào → 201 `{account: AdminAccount, temporary_password}`; mật khẩu tạm chỉ trả một lần |
+| PATCH | `/admin/accounts/{account_id}` | AD | `{full_name?, phone?}` → `AdminAccount` · `NOT_FOUND` |
+| POST | `/admin/accounts/{account_id}/disable` | AD | → `AdminAccount`; hủy mọi phiên và giữ chỗ, **không** hủy lịch đã đặt · `FORBIDDEN` khi tự khóa mình |
+| POST | `/admin/accounts/{account_id}/enable` | AD | → `AdminAccount` |
+| POST | `/admin/accounts/{account_id}/reset-password` | AD | chỉ nhân viên → `{account, temporary_password}`, hủy mọi phiên · `FORBIDDEN` với bệnh nhân hoặc chính mình |
+| POST | `/admin/accounts/{account_id}/unlock-booking` | AD | gỡ khóa đặt lịch do vắng mặt → `AdminAccount` |
+| GET | `/admin/audit-logs?entity=&actor_id=&days=7&page=` | AD | → `Page<{id, at, actor_id, actor_name, actor_role, action, entity, entity_id, target_name}>`; không trả tên bệnh nhân |
 | GET | `/admin/outbox?page=` | AD | → `Page<{id, kind, to_email, subject, status, attempts, created_at, sent_at, is_secret}>`; **không** trả nội dung |
 
 ### 8.6 Trợ lý AI (gói 3, `routers/chat.py`, `admin_ai.py`)
@@ -567,10 +588,10 @@ Tệp trong `apps/web/app`. Nhóm thư mục cho biết chủ sở hữu.
 | Nhóm (gói) | Route |
 |---|---|
 | `(public)` (4) | `/`, `/chuyen-khoa`, `/chuyen-khoa/[id]`, `/bac-si`, `/bac-si/[id]`, `/bac-si/[id]/danh-gia`, `/bang-gia`, `/cam-nang`, `/cam-nang/[slug]`, `/huong-dan/bhyt`, `/huong-dan/quy-trinh`, `/ho-tro`, `/dieu-khoan`, `/bao-mat`, `/hop-thu-demo` |
-| `(auth)` (7) | `/dang-nhap?next=&google=` (bệnh nhân), `/nhan-vien/dang-nhap?next=` (lễ tân, bác sĩ, admin), `/dang-ky`, `/dang-ky/google?next=`, `/xac-thuc-otp?email=&muc-dich=`, `/quen-mat-khau`, `/dat-lai-mat-khau` |
+| `(auth)` (7) | `/dang-nhap?next=&google=` (bệnh nhân), `/nhan-vien/dang-nhap?next=` (lễ tân, bác sĩ, admin), `/dang-ky`, `/dang-ky/google?next=`, `/xac-thuc-otp?email=&muc-dich=`, `/quen-mat-khau`, `/dat-lai-mat-khau`, `/nhan-vien/doi-mat-khau` |
 | `(account)` (4) | `/tai-khoan` (tổng quan), `/tai-khoan/lich-hen`, `/tai-khoan/lich-hen/[ma]`, `/tai-khoan/lich-hen/[ma]/danh-gia`, `/tai-khoan/ho-so`, `/tai-khoan/thong-bao`, `/tai-khoan/cai-dat` |
 | `(booking)` (5) | `/dat-lich?buoc=&khoa=&bac-si=&ngay=&gio=`, `/dat-lich/thanh-cong/[ma]`, `/tai-khoan/lich-hen/[ma]/doi-lich`, `/tro-ly?c=&q=` |
-| `(staff)` (6) | `/le-tan`, `/le-tan/hang-doi`, `/le-tan/check-in`, `/le-tan/dat-ho`, `/le-tan/tra-cuu`, `/le-tan/lich-bac-si`, `/bs`, `/bs/tuan`, `/quan-tri`, `/quan-tri/bac-si`, `/quan-tri/danh-gia`, `/quan-tri/tri-thuc`, `/quan-tri/log-ai`, `/quan-tri/cai-dat` |
+| `(staff)` (6) | `/le-tan`, `/le-tan/hang-doi`, `/le-tan/check-in`, `/le-tan/dat-ho`, `/le-tan/tra-cuu`, `/le-tan/lich-bac-si`, `/bs`, `/bs/tuan`, `/quan-tri`, `/quan-tri/bac-si`, `/quan-tri/bang-gia`, `/quan-tri/tai-khoan`, `/quan-tri/danh-gia`, `/quan-tri/tri-thuc`, `/quan-tri/log-ai`, `/quan-tri/nhat-ky`, `/quan-tri/cai-dat` |
 | gói 0 | `layout.tsx`, `not-found.tsx`, `error.tsx`, `/ui` |
 
 Tham số email trong `/xac-thuc-otp` giữ ở `sessionStorage`, không đưa lên URL; URL chỉ có `muc-dich`. Liên kết giữa các gói chỉ đi qua URL trên. Từ hồ sơ bác sĩ sang đặt lịch: `/dat-lich?buoc=2&bac-si=<id>&ngay=<YYYY-MM-DD>&gio=<HH:mm>`. Lý do khám chỉ nằm trong bộ nhớ, không ghi `localStorage` hay URL.

@@ -14,7 +14,7 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session, joinedload
 
 from app import mail
-from app.core import clock, rate_limit
+from app.core import audit, clock, rate_limit
 from app.core.db import SessionLocal
 from app.core.errors import AppError, ErrorCode
 from app.core.masking import mask_phone
@@ -82,6 +82,7 @@ def me_out(db: Session, account: Account) -> MeOut:
         ai_consent=account.ai_consent_at is not None,
         unread_notifications=unread or 0,
         google_linked=account.google_sub is not None,
+        must_change_password=account.must_change_password,
         home_path=HOME_PATHS[account.role],
     )
 
@@ -295,10 +296,14 @@ def register(db: Session, body: RegisterIn) -> tuple[OtpSent, str]:
     return _otp_sent(body.email), proof
 
 
+def login_key(email: str) -> str:
+    return f"login:{email}"
+
+
 def login(db: Session, email: str, password: str, *, staff: bool = False) -> Account:
     """Bệnh nhân và nhân viên có trang riêng. Vào nhầm trang thì báo như sai mật khẩu, để trang công
     khai không cho biết email nào là của nhân viên."""
-    key = f"login:{email}"
+    key = login_key(email)
     rate_limit.hit(key, LOGIN_LIMIT, LOGIN_WINDOW)
     account = _account_by_email(db, email)
     valid = verify_password(account.password_hash if account else None, password)
@@ -309,6 +314,8 @@ def login(db: Session, email: str, password: str, *, staff: bool = False) -> Acc
     ):
         raise AppError(ErrorCode.INVALID_CREDENTIALS)
     rate_limit.refund(db, key, LOGIN_WINDOW)
+    if staff:
+        audit.log(db, Actor.of(account), "auth.login", "account", account.id)
     return account
 
 
@@ -319,6 +326,7 @@ def open_session(
     if replaces and replaces.session_hash:
         db.execute(delete(AuthSession).where(AuthSession.token_hash == replaces.session_hash))
     remember = remember and account.role == Role.patient
+    account.last_login_at = clock.real_now()
     return create_session(db, account, remember=remember), remember
 
 
@@ -348,6 +356,8 @@ def reset_password(db: Session, token: str, new_password: str) -> None:
         raise invalid
     account.password_hash = hash_password(new_password)
     revoke_sessions(db, account.id)
+    # Quên mật khẩu thường đi kèm nhiều lần gõ sai; đã chứng minh giữ email thì cho vào ngay.
+    rate_limit.clear(db, login_key(account.email), LOGIN_WINDOW)
 
 
 def change_password(db: Session, actor: Actor, current: str, new: str) -> None:
@@ -358,7 +368,15 @@ def change_password(db: Session, actor: Actor, current: str, new: str) -> None:
     if not verify_password(account.password_hash, current):
         raise AppError(ErrorCode.INVALID_CREDENTIALS, "Mật khẩu hiện tại không đúng.")
     rate_limit.refund(db, key, LOGIN_WINDOW)
+    if account.must_change_password and new == current:
+        raise AppError(
+            ErrorCode.VALIDATION_ERROR,
+            details={"fields": {"new_password": "Mật khẩu mới phải khác mật khẩu tạm"}},
+        )
     account.password_hash = hash_password(new)
+    account.must_change_password = False
+    if account.role != Role.patient:
+        audit.log(db, actor, "auth.change_password", "account", account.id)
     revoke_sessions(db, account.id, keep_hash=actor.session_hash)
 
 

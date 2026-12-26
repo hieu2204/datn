@@ -1,11 +1,11 @@
 """Quản trị vận hành (hợp đồng mục 8.5)."""
 
 from enum import StrEnum
-from typing import Annotated, Literal
+from typing import Annotated, ClassVar, Literal
 
 from pydantic import Field, StringConstraints
 
-from app.enums import AiUse, KbStatus, LeaveSession, MailKind, OutboxStatus
+from app.enums import AiUse, BhytCoverage, KbStatus, LeaveSession, MailKind, OutboxStatus
 from app.schemas.base import DateStr, Email, Iso, Page, PatchModel, RequestModel, ResponseModel
 from app.schemas.common import AffectedAppointment, DoctorBrief, LeaveOut, ReviewOut, Shift
 
@@ -181,6 +181,8 @@ class DoctorUpdate(PatchModel):
     accepts_bhyt: bool | None = None
     active: bool | None = None
     bio: Annotated[str, StringConstraints(max_length=5000)] | None = None
+    # Vẫn ngừng nhận khám dù còn lịch hẹn sắp tới.
+    force: bool = False
 
 
 class ShiftsUpdate(RequestModel):
@@ -200,6 +202,44 @@ class LeavePreviewOut(ResponseModel):
 class LeaveCreate(LeavePreviewIn):
     reason: ShortText
     force: bool = False
+
+
+ServiceNote = Annotated[str, StringConstraints(max_length=300)]
+Price = Annotated[int, Field(ge=0, le=100_000_000)]
+
+
+class AdminService(ResponseModel):
+    code: str
+    group_name: str
+    name: str
+    price: int
+    price_from: bool
+    note: str | None
+    bhyt: BhytCoverage
+
+
+class AdminServiceList(ResponseModel):
+    items: list[AdminService]
+
+
+class ServiceCreate(RequestModel):
+    code: Annotated[str, StringConstraints(pattern=r"^[A-Z0-9][A-Z0-9-]{1,29}$")]
+    group_name: ShortText
+    name: ShortText
+    price: Price
+    price_from: bool = False
+    note: ServiceNote | None = None
+    bhyt: BhytCoverage
+
+
+class ServiceUpdate(PatchModel):
+    nullable: ClassVar[frozenset[str]] = frozenset({"note"})
+
+    name: ShortText | None = None
+    price: Price | None = None
+    price_from: bool | None = None
+    note: ServiceNote | None = None
+    bhyt: BhytCoverage | None = None
 
 
 class HolidayIn(RequestModel):

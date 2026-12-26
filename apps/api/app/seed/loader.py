@@ -8,7 +8,7 @@ from datetime import date, datetime, time
 from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
@@ -120,6 +120,9 @@ def _doctors(db: Session, department_names: dict[str, str]) -> int:
 
 
 def _services(db: Session) -> int:
+    # Sau lần nạp đầu, bảng giá thuộc về quản trị viên: nạp lại không ghi đè, không thêm lại.
+    if existing := db.scalar(select(func.count()).select_from(Service)):
+        return existing
     rows = [
         {
             "code": item["code"],
@@ -133,7 +136,7 @@ def _services(db: Session) -> int:
         }
         for position, item in enumerate(read("services"), start=1)
     ]
-    _put(db, Service, rows, refresh=tuple(name for name in rows[0] if name != "code"))
+    _put(db, Service, rows)
     return len(rows)
 
 

@@ -75,6 +75,7 @@ class Actor:
     role: Role
     doctor_id: str | None = None
     session_hash: str | None = None
+    must_change_password: bool = False
 
     @classmethod
     def of(cls, account: Account, session_hash: str | None = None) -> "Actor":
@@ -85,6 +86,7 @@ class Actor:
             role=account.role,
             doctor_id=account.doctor_id,
             session_hash=session_hash,
+            must_change_password=account.must_change_password,
         )
 
 

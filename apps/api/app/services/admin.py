@@ -4,7 +4,7 @@ from collections.abc import Collection, Sequence
 from datetime import date, datetime, timedelta
 from typing import Any
 
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session, joinedload
 
@@ -26,6 +26,7 @@ from app.models import (
     KbChunk,
     KbDocument,
     Outbox,
+    Service,
     Setting,
     ToolLog,
     new_id,
@@ -33,6 +34,8 @@ from app.models import (
 from app.schemas.admin import (
     AdminDoctor,
     AdminDoctorPage,
+    AdminService,
+    AdminServiceList,
     AiSettings,
     BookingSettings,
     DoctorUpdate,
@@ -50,6 +53,8 @@ from app.schemas.admin import (
     OverviewKb,
     OverviewOut,
     RecentTool,
+    ServiceCreate,
+    ServiceUpdate,
     SettingsOut,
     SettingsUpdate,
     ShiftsUpdate,
@@ -294,7 +299,10 @@ def _lock_doctor(db: Session, doctor_id: str) -> Doctor:
 
 def update_doctor(db: Session, actor: Actor, doctor_id: str, body: DoctorUpdate) -> AdminDoctor:
     doctor = _lock_doctor(db, doctor_id)
-    for name, value in body.model_dump(exclude_unset=True).items():
+    if body.active is False and doctor.active:
+        waiting = _waiting_appointments(db, Appointment.doctor_id == doctor_id)
+        _reject_conflict(_affected(waiting), body.force)
+    for name, value in body.model_dump(exclude_unset=True, exclude={"force"}).items():
         setattr(doctor, name, value)
     audit.log(db, actor, "doctor.update", "doctor", doctor_id)
     db.flush()
@@ -419,6 +427,53 @@ def delete_leave(db: Session, actor: Actor, doctor_id: str, leave_id: str) -> No
     if deleted is None:
         raise AppError(ErrorCode.NOT_FOUND)
     audit.log(db, actor, "doctor.leave_delete", "doctor", doctor_id)
+
+
+# --- Bảng giá dịch vụ --------------------------------------------------------
+
+
+def list_services(db: Session) -> AdminServiceList:
+    rows = db.scalars(select(Service).order_by(Service.sort_order, Service.code))
+    return AdminServiceList(items=[AdminService.model_validate(row) for row in rows])
+
+
+def create_service(db: Session, actor: Actor, body: ServiceCreate) -> AdminService:
+    """Dịch vụ mới đứng cuối nhóm của nó, hoặc cuối bảng nếu là nhóm mới."""
+    last = db.scalar(
+        select(func.max(Service.sort_order)).where(Service.group_name == body.group_name)
+    )
+    if last is None:
+        last = db.scalar(select(func.max(Service.sort_order))) or 0
+    db.execute(
+        update(Service).where(Service.sort_order > last).values(sort_order=Service.sort_order + 1)
+    )
+    added = db.scalar(
+        insert(Service)
+        .values(**body.model_dump(), sort_order=last + 1)
+        .on_conflict_do_nothing()
+        .returning(Service.code)
+    )
+    if added is None:
+        raise invalid("code", "Mã dịch vụ này đã có")
+    audit.log(db, actor, "service.create", "service", body.code)
+    return AdminService.model_validate(db.get_one(Service, body.code))
+
+
+def update_service(db: Session, actor: Actor, code: str, body: ServiceUpdate) -> AdminService:
+    service = db.get(Service, code, with_for_update=True)
+    if service is None:
+        raise AppError(ErrorCode.NOT_FOUND)
+    for name, value in body.model_dump(exclude_unset=True).items():
+        setattr(service, name, value)
+    audit.log(db, actor, "service.update", "service", code)
+    db.flush()
+    return AdminService.model_validate(service)
+
+
+def delete_service(db: Session, actor: Actor, code: str) -> None:
+    if db.scalar(delete(Service).where(Service.code == code).returning(Service.code)) is None:
+        raise AppError(ErrorCode.NOT_FOUND)
+    audit.log(db, actor, "service.delete", "service", code)
 
 
 # --- Ngày lễ, hộp thư đi -----------------------------------------------------

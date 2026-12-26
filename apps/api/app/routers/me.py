@@ -4,7 +4,7 @@ from fastapi import APIRouter, Response
 
 from app.core import clock
 from app.core.db import Db, DbRoute
-from app.core.permissions import AnyActor, MaybeActor, PatientActor
+from app.core.permissions import AnyActor, MaybeActor, PasswordActor, PatientActor
 from app.models import Account
 from app.schemas.account import (
     AiConsentIn,
@@ -35,7 +35,7 @@ def update_me(actor: AnyActor, db: Db, body: UpdateMeIn) -> MeEnvelope:
 
 
 @router.post("/change-password", status_code=204)
-def change_password(actor: AnyActor, db: Db, body: ChangePasswordIn) -> None:
+def change_password(actor: PasswordActor, db: Db, body: ChangePasswordIn) -> None:
     with db.begin():
         auth.change_password(db, actor, body.current_password, body.new_password)
 
