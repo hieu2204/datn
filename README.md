@@ -98,6 +98,18 @@ Chỉ nhận địa chỉ Gmail hoặc Google Workspace, và chỉ dành cho b�
 
 Điền `ANTHROPIC_API_KEY` vào `.env` rồi khởi động lại. Nội dung chat của người đã đồng ý sẽ được gửi tới Anthropic. Đặt hạn mức chi phí trong trang quản trị.
 
+### Sao lưu và phục hồi
+
+```powershell
+.\scripts\backup.ps1
+```
+
+`restore.ps1` phục hồi vào một CSDL khác rồi so số dòng; xem hướng dẫn ở đầu tệp.
+
+### Gửi email thật và đưa lên máy chủ (không bắt buộc)
+
+Đặt `MAIL_MODE=smtp` và các biến `SMTP_*` trong `.env`. Cách đóng gói bằng Docker, HTTPS và những việc phải tự chuẩn bị nằm ở [deploy/README.md](deploy/README.md). Cấu hình này mới kiểm cú pháp, chưa chạy thử trên máy chủ.
+
 ## Kịch bản demo
 
 Đặt lại dữ liệu trước mỗi lần. **Mọi lịch đặt thử sẽ mất.** Đồng hồ của ứng dụng trở về 07:40 của ngày bác sĩ Lê Minh có ca.
@@ -127,12 +139,12 @@ Lệnh trên chạy lint, kiểm tra kiểu, đối chiếu hợp đồng API v�
 npm --prefix apps/web run e2e
 ```
 
-Kết quả ngày 25/12/2026 trên máy phát triển (8 GB RAM):
+Kết quả ngày 26/12/2026 trên máy phát triển (8 GB RAM); hai dòng đo tải lấy từ ngày 25/12:
 
 | Kiểm tra | Kết quả |
 |---|---|
-| Test backend | 762/762 đạt |
-| Thử trên trình duyệt | 45/45 đạt |
+| Test backend | 890/890 đạt |
+| Thử trên trình duyệt | 48/48 đạt |
 | 100 tài khoản đặt cùng một giờ, 20 vòng | mỗi vòng đúng 1 người được |
 | 50 người dùng, nghỉ 2–5 giây mỗi trang | p95 109 ms, không lỗi |
 | 50 người bấm cùng lúc mỗi giây | p95 1080 ms, không lỗi |
@@ -141,7 +153,7 @@ Kết quả ngày 25/12/2026 trên máy phát triển (8 GB RAM):
 
 - Luật nhận dấu hiệu cấp cứu **chưa được người có chuyên môn y duyệt** và vẫn có thể bỏ sót. Các bài cẩm nang và nội dung BHYT cần đối chiếu nguồn gốc.
 - Nhánh Claude mới được thử với máy chủ giả, chưa gọi API thật.
-- Chưa có gửi email thật, hóa đơn, kết quả khám, quét QR bằng camera.
+- Gửi email thật qua SMTP mới thử với máy chủ giả. Chưa có hóa đơn, kết quả khám, quét QR bằng camera.
 - Chưa thử trên Firefox, Safari và trình đọc màn hình.
 
 ## Cấu trúc
@@ -151,5 +163,5 @@ Kết quả ngày 25/12/2026 trên máy phát triển (8 GB RAM):
 | `apps/api` | API, worker nhắc lịch, trợ lý AI, test và bộ câu đánh giá |
 | `apps/web` | Giao diện web và bài thử trình duyệt |
 | `an-tam-data` | Dữ liệu mẫu và kho tri thức của trợ lý |
-| `docs` | [Hợp đồng kỹ thuật](docs/HOP-DONG-KY-THUAT.md): API, bảng dữ liệu, mã lỗi; [tài liệu phân tích thiết kế](docs/Phan-tich-thiet-ke-An-Tam.docx) |
+| `docs` | [Hợp đồng kỹ thuật](docs/HOP-DONG-KY-THUAT.md): API, bảng dữ liệu, mã lỗi; [báo cáo đồ án](docs/Bao-cao-do-an-An-Tam.docx); [nguồn của luật cấp cứu](docs/nguon-luat-cap-cuu.md) |
 | `scripts` | Bật, tắt, kiểm tra |
