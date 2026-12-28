@@ -1,6 +1,6 @@
 "use client";
 
-import { ExternalLink, Mail } from "lucide-react";
+import { Mail } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
@@ -9,7 +9,6 @@ import { errorMessage } from "@/lib/errors";
 import { formatCountdown } from "@/lib/format";
 import { useSetMe } from "@/lib/session";
 import type { OtpPurpose } from "@/lib/api/types";
-import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { OtpInput } from "@/components/ui/otp-input";
@@ -117,13 +116,6 @@ function CodeForm({ request, next }: { request: OtpRequest; next: string | null 
           </>
         )}
       </p>
-      <Alert tone="neutral">
-        Đang dùng bản demo mà chưa thấy thư?{" "}
-        <a href="/hop-thu-demo" target="_blank" rel="noopener" className="font-semibold text-primary-700 underline-offset-4 hover:underline">
-          Mở hộp thư demo để lấy mã
-          <ExternalLink aria-label="(mở tab mới)" className="ml-1 inline size-3.5" />
-        </a>
-      </Alert>
     </form>
   );
 }

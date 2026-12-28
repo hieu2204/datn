@@ -99,11 +99,7 @@ export default function PrivacyPage() {
           title: "Email",
           content: (
             <p>
-              Hệ thống gửi mã xác thực, thư xác nhận, nhắc lịch và báo thay đổi lịch tới email của bạn. Riêng <strong>bản demo</strong> giữ mọi thư ở trang{" "}
-              <Link href="/hop-thu-demo" className={legalLink}>
-                Hộp thư demo
-              </Link>
-              , ai mở được bản demo đều xem được. Đây là thêm một lý do để không dùng thông tin thật.
+              Hệ thống gửi mã xác thực, thư xác nhận, nhắc lịch và báo thay đổi lịch tới email của bạn.
             </p>
           ),
         },

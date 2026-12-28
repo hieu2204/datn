@@ -68,9 +68,37 @@ Email và mật khẩu của bệnh nhân, lễ tân, bác sĩ, admin nằm tron
 - Bệnh nhân: <http://localhost:3100/dang-nhap>
 - Lễ tân, bác sĩ, admin: <http://localhost:3100/nhan-vien/dang-nhap>
 
-Thư hệ thống không gửi ra ngoài, xem tại <http://localhost:3100/hop-thu-demo>.
+Tài khoản demo đăng nhập bằng mật khẩu. Địa chỉ của chúng là giả nên không nhận được thư.
 
-**Chỉ chạy bản này trên máy cá nhân:** hộp thư demo hiện cả mã OTP và mật khẩu demo là công khai.
+**Chỉ chạy bản này trên máy cá nhân:** mật khẩu demo là công khai.
+
+### Gửi email thật (bắt buộc để đăng ký, đăng nhập bằng mã, quên mật khẩu)
+
+Mã xác thực chỉ đến được người dùng khi bật gửi thư. Ví dụ với Gmail:
+
+1. Bật **Xác minh 2 bước**, rồi tạo **mật khẩu ứng dụng** tại <https://myaccount.google.com/apppasswords>.
+2. Sửa `.env`:
+
+   ```
+   MAIL_MODE=smtp
+   SMTP_HOST=smtp.gmail.com
+   SMTP_PORT=587
+   SMTP_SECURITY=starttls
+   SMTP_USER=<Gmail của bạn>
+   SMTP_PASSWORD=<mật khẩu ứng dụng, viết liền>
+   SMTP_FROM=<Gmail của bạn>
+   ```
+
+3. Chạy `.\scripts\stop.ps1` và `.\scripts\start.ps1`.
+4. Trong trang quản trị, **Cài đặt hệ thống → Email**, đổi **Email trả lời** thành địa chỉ có thật.
+
+Gửi từ Gmail cá nhân, thư có thể vào mục Thư rác; người nhận đánh dấu "Không phải thư rác" hoặc tạo bộ lọc.
+
+Test trình duyệt **xóa và nạp lại dữ liệu demo** của hệ thống đang chạy, nên đừng chạy khi còn dữ liệu cần giữ. Test đọc mã trực tiếp từ API nên phải chạy hệ thống với `MAIL_MODE=outbox`:
+
+```powershell
+$env:MAIL_MODE='outbox'; .\scripts\start.ps1
+```
 
 ### Tạo quản trị viên đầu tiên trên máy chủ thật
 
@@ -106,9 +134,9 @@ Chỉ nhận địa chỉ Gmail hoặc Google Workspace, và chỉ dành cho b�
 
 `restore.ps1` phục hồi vào một CSDL khác rồi so số dòng; xem hướng dẫn ở đầu tệp.
 
-### Gửi email thật và đưa lên máy chủ (không bắt buộc)
+### Đưa lên máy chủ (không bắt buộc)
 
-Đặt `MAIL_MODE=smtp` và các biến `SMTP_*` trong `.env`. Cách đóng gói bằng Docker, HTTPS và những việc phải tự chuẩn bị nằm ở [deploy/README.md](deploy/README.md). Cấu hình này mới kiểm cú pháp, chưa chạy thử trên máy chủ.
+Cách đóng gói bằng Docker, HTTPS và những việc phải tự chuẩn bị nằm ở [deploy/README.md](deploy/README.md). Cấu hình này mới kiểm cú pháp, chưa chạy thử trên máy chủ.
 
 ## Kịch bản demo
 
@@ -153,7 +181,7 @@ Kết quả ngày 26/12/2026 trên máy phát triển (8 GB RAM); hai dòng đo 
 
 - Luật nhận dấu hiệu cấp cứu **chưa được người có chuyên môn y duyệt** và vẫn có thể bỏ sót. Các bài cẩm nang và nội dung BHYT cần đối chiếu nguồn gốc.
 - Nhánh Claude mới được thử với máy chủ giả, chưa gọi API thật.
-- Gửi email thật qua SMTP mới thử với máy chủ giả. Chưa có hóa đơn, kết quả khám, quét QR bằng camera.
+- Gửi email qua SMTP mới thử với Gmail, chưa thử tên miền riêng. Chưa có hóa đơn, kết quả khám, quét QR bằng camera.
 - Chưa thử trên Firefox, Safari và trình đọc màn hình.
 
 ## Cấu trúc

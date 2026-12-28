@@ -73,8 +73,7 @@ test("đăng ký, lấy mã OTP trong hộp thư giả, sai mã bị báo, đún
   await expect(page).toHaveURL(/xac-thuc-otp/);
   expect(page.url()).not.toContain("antam.example");
 
-  const mailbox = await page.context().newPage();
-  const mail = await readMail(mailbox, email, /mã|OTP/i);
+  const { text: mail } = await readMail(page, email, /mã|OTP/i);
   const code = /\b\d{6}\b/.exec(mail)?.[0];
   expect(code).toBeDefined();
   const input = page.getByLabel("Mã xác thực").first();

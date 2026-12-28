@@ -107,14 +107,14 @@ export async function finishBooking(page: Page, reason?: string): Promise<string
   return (await page.getByTestId("appointment-code").innerText()).trim();
 }
 
-/** Mở hộp thư giả, mở thư mới nhất gửi tới `email` có tiêu đề khớp, trả về chữ trong thư. */
-export async function readMail(page: Page, email: string, subject: RegExp): Promise<string> {
-  await page.goto("/hop-thu-demo");
-  const row = page.getByRole("region", { name: "Danh sách thư" }).getByRole("button").filter({ hasText: email }).filter({ hasText: subject });
-  await row.first().click();
-  const body = page.frameLocator('iframe[title^="Nội dung thư"]').locator("body");
-  await expect(body).not.toBeEmpty();
-  return body.innerText();
+/** Thư mới nhất gửi tới `email` có tiêu đề khớp. Cần chạy hệ thống với MAIL_MODE=outbox. */
+export async function readMail(page: Page, email: string, subject: RegExp): Promise<{ text: string; html: string }> {
+  const list = await page.request.get(`${API}/dev/mailbox`, { params: { email } });
+  expect(list.status(), "hộp thư chỉ mở khi MAIL_MODE=outbox").toBe(200);
+  const { items } = (await list.json()) as { items: { id: string; subject: string }[] };
+  const found = items.find((item) => subject.test(item.subject));
+  expect(found, `chưa có thư gửi tới ${email}`).toBeDefined();
+  return (await (await page.request.get(`${API}/dev/mailbox/${found!.id}`)).json()) as { text: string; html: string };
 }
 
 export const slot = (page: Page, time: string) => page.getByTestId(`slot-${time.replace(":", "")}`);

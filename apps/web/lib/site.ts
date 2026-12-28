@@ -44,7 +44,6 @@ export const footerNav: readonly {
     links: [
       { label: "Câu hỏi thường gặp", href: "/ho-tro" },
       { label: "Chính sách đổi, hủy lịch", href: "/dieu-khoan" },
-      { label: "Hộp thư demo", href: "/hop-thu-demo" },
     ],
   },
 ];

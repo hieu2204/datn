@@ -85,10 +85,10 @@ test("tên người dùng, tên người khám, lý do khám chứa mã chỉ hi
   await expect(doctor.getByRole("region", { name: "Chi tiết ca khám" })).toContainText("onerror=");
   await clean(doctor, "bác sĩ");
 
-  expect(await readMail(page, emailOf("acc-an"), /xác nhận|đặt lịch/i)).toContain(code);
-  const mail = page.frameLocator('iframe[title^="Nội dung thư"]');
-  await expect(mail.locator("script, img[onerror]")).toHaveCount(0);
-  await clean(page, "hộp thư");
+  const mail = await readMail(page, emailOf("acc-an"), /xác nhận|đặt lịch/i);
+  expect(mail.text).toContain(code);
+  // Chữ người dùng nhập phải được thoát trong thư HTML.
+  expect(mail.html).not.toMatch(/<script|<img[^>]+onerror/i);
 });
 
 test("đánh giá chứa mã chỉ hiện thành chữ ở trang duyệt và trang công khai", async ({ open }) => {

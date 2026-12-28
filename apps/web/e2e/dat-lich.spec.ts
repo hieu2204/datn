@@ -21,7 +21,7 @@ for (const width of [1440, 375]) {
     // Số thứ tự 0042 là hợp đồng dữ liệu demo.
     expect(code).toMatch(/^BK-\d{8}-0042$/);
 
-    const mail = await readMail(page, emailOf("acc-an"), /xác nhận|đặt lịch/i);
+    const { text: mail } = await readMail(page, emailOf("acc-an"), /xác nhận|đặt lịch/i);
     expect(mail).toContain(code);
     expect(mail).toContain("09:00");
   });

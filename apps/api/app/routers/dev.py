@@ -1,4 +1,4 @@
-"""Hộp thư giả và đồng hồ demo (gói 1). main.py chỉ đăng ký khi APP_ENV=dev."""
+"""Thư chờ gửi (cho test tự động) và đồng hồ demo (gói 1). main.py chỉ đăng ký khi APP_ENV=dev."""
 
 from datetime import timedelta
 from typing import Annotated
@@ -7,6 +7,7 @@ from fastapi import APIRouter, Query
 from sqlalchemy import select
 
 from app.core import clock
+from app.core.config import settings
 from app.core.db import Db, DbRoute
 from app.core.errors import AppError
 from app.core.permissions import MaybeActor
@@ -18,6 +19,12 @@ from app.services.catalog import count_rows
 router = APIRouter(prefix="/dev", tags=["dev"], route_class=DbRoute)
 
 
+def _only_outbox() -> None:
+    # Gửi thư thật thì thư chứa mã của người thật: không cho đọc.
+    if settings.mail_mode != "outbox":
+        raise AppError("NOT_FOUND")
+
+
 @router.get("/mailbox")
 def list_mail(
     actor: MaybeActor,
@@ -25,6 +32,7 @@ def list_mail(
     paging: Paging,
     email: Annotated[str | None, Query(max_length=254)] = None,
 ) -> MailPage:
+    _only_outbox()
     statement = select(Outbox)
     if email:
         statement = statement.where(Outbox.to_email == email.strip().lower())
@@ -43,6 +51,7 @@ def list_mail(
 
 @router.get("/mailbox/{mail_id}")
 def get_mail(actor: MaybeActor, db: Db, mail_id: str) -> MailDetail:
+    _only_outbox()
     letter = db.get(Outbox, mail_id)
     if letter is None:
         raise AppError("NOT_FOUND")

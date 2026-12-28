@@ -20,7 +20,6 @@ const guestPages = [
   "/ho-tro",
   "/dieu-khoan",
   "/bao-mat",
-  "/hop-thu-demo",
   "/dang-nhap",
   "/nhan-vien/dang-nhap",
   "/dang-ky",
@@ -181,12 +180,3 @@ test("không liên kết nội bộ nào hỏng", async ({ open }) => {
   expect([...new Set(broken)]).toEqual([]);
 });
 
-test("mở thư trong hộp thư giả không gây lỗi console", async ({ open }) => {
-  const page = await open(null);
-  const sent = await page.request.post(`${API}/auth/send-otp`, { headers: { Origin: ORIGIN }, data: { email: emailOf("acc-binh"), purpose: "login" } });
-  expect(sent.status()).toBe(202);
-  await page.goto("/hop-thu-demo");
-  await page.getByRole("region", { name: "Danh sách thư" }).getByRole("button").filter({ hasText: emailOf("acc-binh") }).first().click();
-  await expect(page.locator('iframe[title^="Nội dung thư"]')).toBeVisible();
-  await page.waitForTimeout(1_000);
-});

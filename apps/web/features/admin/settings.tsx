@@ -227,7 +227,7 @@ function SettingsForm({ data }: { data: SettingsData }) {
         <div className="flex flex-col gap-5">
           <Section icon={Mail} title="Email" description="Người gửi hiện trong thư xác nhận và thư nhắc lịch">
             <Alert tone={email.failed_7d > 0 ? "warning" : "success"} icon={email.failed_7d > 0 ? undefined : CircleCheck} className="mb-5">
-              {formatNumber(email.sent_7d)} thư đã gửi và {formatNumber(email.failed_7d)} thư lỗi trong 7 ngày. Khi chưa bật gửi thư thật (SMTP), thư chỉ nằm trong hộp thư demo.
+              {formatNumber(email.sent_7d)} thư đã gửi và {formatNumber(email.failed_7d)} thư lỗi trong 7 ngày. Khi chưa bật gửi thư thật (SMTP), thư không được gửi ra ngoài.
             </Alert>
             <div className="grid gap-5">
               <Field label="Tên người gửi" error={errors["email.sender_name"]}>

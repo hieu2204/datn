@@ -1,5 +1,6 @@
 from datetime import timedelta
 
+from app.core.config import settings
 from app.main import create_app
 from tests.contract import api_routes
 from tests.g1.helpers import last_code, vn
@@ -30,6 +31,13 @@ def test_mailbox(dev_client, db):
     assert last_code(db, SIGN_UP["email"]) in letter["text"]
     assert dev_client.get("/api/v1/dev/mailbox", params={"email": "la@a.vn"}).json()["total"] == 0
     assert dev_client.get("/api/v1/dev/mailbox/x").status_code == 404
+
+
+def test_mailbox_closed_when_sending_real_mail(dev_client, monkeypatch):
+    dev_client.post("/api/v1/auth/register", json=SIGN_UP)
+    monkeypatch.setattr(settings, "mail_mode", "smtp")
+    for path in ("mailbox", "mailbox/x"):
+        assert dev_client.get(f"/api/v1/dev/{path}").status_code == 404
 
 
 def test_clock(dev_client, set_clock):

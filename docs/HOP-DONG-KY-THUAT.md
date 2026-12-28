@@ -494,6 +494,8 @@ Mọi đường dẫn có tiền tố `/api/v1`. "→" là thân trả về. Mã
 | GET | `/dev/mailbox/{id}` | K | phần tử trên + `{html, text}` |
 | GET | `/dev/clock` | K | `{now, real_now, offset_seconds}` |
 
+Hai route `/dev/mailbox` chỉ dùng cho test tự động: khi `MAIL_MODE=smtp` chúng trả 404. Web không có trang xem thư.
+
 ## 9. Chat SSE
 
 **Yêu cầu** `POST /chat/messages`
@@ -608,7 +610,7 @@ Tệp trong `apps/web/app`. Nhóm thư mục cho biết chủ sở hữu.
 
 | Nhóm (gói) | Route |
 |---|---|
-| `(public)` (4) | `/`, `/chuyen-khoa`, `/chuyen-khoa/[id]`, `/bac-si`, `/bac-si/[id]`, `/bac-si/[id]/danh-gia`, `/bang-gia`, `/cam-nang`, `/cam-nang/[slug]`, `/huong-dan/bhyt`, `/huong-dan/quy-trinh`, `/ho-tro`, `/dieu-khoan`, `/bao-mat`, `/hop-thu-demo` |
+| `(public)` (4) | `/`, `/chuyen-khoa`, `/chuyen-khoa/[id]`, `/bac-si`, `/bac-si/[id]`, `/bac-si/[id]/danh-gia`, `/bang-gia`, `/cam-nang`, `/cam-nang/[slug]`, `/huong-dan/bhyt`, `/huong-dan/quy-trinh`, `/ho-tro`, `/dieu-khoan`, `/bao-mat` |
 | `(auth)` (7) | `/dang-nhap?next=&google=` (bệnh nhân), `/nhan-vien/dang-nhap?next=` (lễ tân, bác sĩ, admin), `/dang-ky`, `/dang-ky/google?next=`, `/xac-thuc-otp?email=&muc-dich=`, `/quen-mat-khau`, `/dat-lai-mat-khau`, `/nhan-vien/doi-mat-khau` |
 | `(account)` (4) | `/tai-khoan` (tổng quan), `/tai-khoan/lich-hen`, `/tai-khoan/lich-hen/[ma]`, `/tai-khoan/lich-hen/[ma]/danh-gia`, `/tai-khoan/ho-so`, `/tai-khoan/thong-bao`, `/tai-khoan/cai-dat` |
 | `(booking)` (5) | `/dat-lich?buoc=&khoa=&bac-si=&ngay=&gio=`, `/dat-lich/thanh-cong/[ma]`, `/tai-khoan/lich-hen/[ma]/doi-lich`, `/tro-ly?c=&q=` |

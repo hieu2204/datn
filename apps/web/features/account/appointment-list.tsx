@@ -166,9 +166,6 @@ export function AppointmentList() {
               Nhắc lịch qua email
             </h2>
             <p className="mt-2 text-sm">Lịch có bật nhắc sẽ gửi thư trước giờ khám 24 giờ và 2 giờ.</p>
-            <Link href="/hop-thu-demo" className="touch-target mt-3 inline-block rounded-sm text-sm font-semibold text-primary-700 underline-offset-4 hover:underline">
-              Mở hộp thư demo
-            </Link>
           </section>
         </aside>
       </div>

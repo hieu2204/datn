@@ -4,7 +4,7 @@
 
 > **Chưa được cho bệnh nhân thật dùng** khi luật nhận dấu hiệu cấp cứu chưa có người chuyên môn y duyệt. Bác sĩ và bệnh viện trong danh mục là dữ liệu minh họa.
 
-Không đưa bản `APP_ENV=dev` lên mạng: hộp thư demo hiện mọi mã xác thực.
+Không đưa bản `APP_ENV=dev` lên mạng: ở chế độ `MAIL_MODE=outbox`, API `/dev/mailbox` trả cả mã xác thực.
 
 ## Chủ dự án phải tự làm
 
