@@ -3,14 +3,24 @@
 import { MessageCircle } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useSyncExternalStore } from "react";
 import { cn } from "@/lib/cn";
+
+function subscribeScroll(notify: () => void) {
+  window.addEventListener("scroll", notify, { passive: true });
+  return () => window.removeEventListener("scroll", notify);
+}
 
 /**
  * Nút nổi mở trợ lý; mobile đã có tab Trợ lý nên ẩn. Ở trang bác sĩ, cột phải là giờ khám và nút Đặt lịch
- * nên nút thu về biểu tượng, rê chuột hoặc Tab tới thì mở ra.
+ * nên nút thu về biểu tượng, rê chuột hoặc Tab tới thì mở ra. Ở trang chủ, nút chỉ hiện sau khi cuộn qua banner
+ * để không đè lên ô tìm lịch khám.
  */
 export function AiFab() {
-  const compact = usePathname().startsWith("/bac-si");
+  const pathname = usePathname();
+  const compact = pathname.startsWith("/bac-si");
+  const scrolled = useSyncExternalStore(subscribeScroll, () => window.scrollY > 320, () => false);
+  if (pathname === "/" && !scrolled) return null;
   return (
     <aside aria-label="Trợ lý AI" className={cn("fixed bottom-6 z-30 hidden md:block", compact ? "right-3" : "right-6")}>
       <Link

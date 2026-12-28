@@ -445,7 +445,7 @@ function DoctorChoices({ items, value, onChange }: { items: readonly DoctorSched
             >
               <DoctorAvatar doctor={doctor} size="md" />
               <span className="min-w-0 flex-1">
-                <span className="block truncate font-medium">{doctor.display_name}</span>
+                <span className="block font-medium">{doctor.display_name}</span>
                 <span className="block truncate text-13 text-ink-muted">{doctor.department.name}</span>
               </span>
               <Badge tone={full ? "outline" : "teal"} size="sm">

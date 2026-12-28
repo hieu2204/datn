@@ -3,7 +3,7 @@
 import { Bell, Calendar, House, LogOut, MessageCircle, Settings, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { useCallback, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { useLogout, useRequireRole } from "@/lib/session";
 import { Avatar } from "@/components/ui/avatar";
@@ -35,6 +35,14 @@ export function AccountShell({ children, sidebar = true }: AccountShellProps) {
   const pathname = usePathname();
   const { me, allowed, forbidden, isError, error, refetch } = useRequireRole("patient");
   const logout = useLogout();
+  // Màn hẹp menu là một hàng cuộn ngang: đưa mục đang mở vào tầm nhìn.
+  const revealActive = useCallback(
+    (list: HTMLUListElement | null) => {
+      const link = list?.querySelector<HTMLElement>(`a[href="${pathname}"]`);
+      if (list && link?.parentElement) list.scrollLeft = link.parentElement.offsetLeft - (list.clientWidth - link.offsetWidth) / 2;
+    },
+    [pathname],
+  );
 
   if (isError) return <ErrorState error={error} onRetry={() => void refetch()} className="py-24" />;
   if (forbidden && me) {
@@ -72,7 +80,7 @@ export function AccountShell({ children, sidebar = true }: AccountShellProps) {
           </div>
         </div>
         <nav aria-label="Menu tài khoản">
-          <ul className="relative flex gap-1 overflow-x-auto scrollbar-none lg:mt-2 lg:flex-col">
+          <ul ref={revealActive} className="relative flex gap-1 overflow-x-auto scrollbar-none lg:mt-2 lg:flex-col">
             {items.map(({ label, href, icon: Icon, exact }) => {
               const active = pathname === href || (!exact && pathname.startsWith(`${href}/`));
               return (

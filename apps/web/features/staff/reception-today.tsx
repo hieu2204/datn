@@ -231,7 +231,7 @@ export function AppointmentTable({ rows, loading, caption, empty, showDate = fal
       ),
     },
     // Màn hẹp bỏ bớt cột phụ để nút thao tác không bị đẩy ra ngoài khung; mã lịch khi đó nằm dưới tên.
-    { key: "code", header: "Mã lịch", nowrap: true, className: hidePatient ? undefined : "max-xl:hidden", cell: (row) => <span className="tabular-nums">{row.code}</span> },
+    { key: "code", header: "Mã lịch", nowrap: true, className: hidePatient ? undefined : "max-[90rem]:hidden", cell: (row) => <span className="tabular-nums">{row.code}</span> },
     ...(hidePatient ? [] : [{
             key: "patient",
             header: "Bệnh nhân",
@@ -239,7 +239,7 @@ export function AppointmentTable({ rows, loading, caption, empty, showDate = fal
             cell: (row: StaffAppointment) => (
               <>
                 <PatientCell patient={row.patient} linked />
-                <span className="block text-13 tabular-nums xl:hidden">{row.code}</span>
+                <span className="block text-13 tabular-nums min-[90rem]:hidden">{row.code}</span>
               </>
             ),
           }]),
@@ -247,10 +247,14 @@ export function AppointmentTable({ rows, loading, caption, empty, showDate = fal
     ...(hidePatient ? [] : [{ key: "channel", header: "Kênh", className: "max-[90rem]:hidden", cell: (row: StaffAppointment) => <ChannelLabel channel={row.channel} /> }]),
     { key: "status", header: "Trạng thái", cell: (row) => <LiveStatus appointment={row} /> },
     { key: "actions", header: "Thao tác", nowrap: true, cell: (row) => (row.allowed_actions.length > 0 ? (
-          <span className="flex flex-wrap items-center gap-2">
-            <QuickActions appointment={row} />
-            <RescheduleVisit appointment={row} />
-            <CancelVisit appointment={row} />
+          <span className="flex flex-col items-start gap-1 xl:flex-row xl:items-center">
+            <span className="flex items-center gap-2">
+              <QuickActions appointment={row} />
+            </span>
+            <span className="flex items-center gap-1 empty:hidden">
+              <RescheduleVisit appointment={row} />
+              <CancelVisit appointment={row} />
+            </span>
           </span>
         ) : (
           <span aria-label="Không có thao tác">–</span>
