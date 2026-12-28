@@ -10,6 +10,7 @@ from datetime import datetime
 from functools import lru_cache
 from html import escape
 from typing import Any
+from urllib.parse import urlsplit
 
 from app.core.clock import to_vn
 from app.core.config import ROOT_DIR
@@ -290,7 +291,7 @@ def _to_html(letter: Letter, brand: Brand) -> str:
             f'<p style="margin:8px 0 0;font-size:14px;line-height:21px;color:#536173">'
             f"{escape(letter.note)}</p>"
         )
-    footer = "<br>".join(escape(line) for line in _footer(brand))
+    footer = "<br>".join(escape(line) for line in _footer(letter, brand))
     return f"""<!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -350,14 +351,16 @@ def _button_html(label: str, url: str, *, primary: bool) -> str:
     )
 
 
-def _footer(brand: Brand) -> list[str]:
+def _footer(letter: Letter, brand: Brand) -> list[str]:
     hospital = _hospital()
-    return [
+    lines = [
         f"{hospital['address']} · Hotline {hospital['hotline']} · Cấp cứu {hospital['emergency']}",
         f"Email tự động, vui lòng không trả lời. Cần hỗ trợ, gửi thư tới {brand.reply_to}.",
-        f"Đổi lịch, hủy lịch tại {brand.web_origin}/tai-khoan/lich-hen",
-        "Đồ án tốt nghiệp, dữ liệu minh họa.",
     ]
+    # Thư chứa mã không cần link đổi lịch. Link localhost người nhận không mở được, lại dễ bị coi là thư rác.
+    if not letter.code and urlsplit(brand.web_origin).hostname not in ("localhost", "127.0.0.1"):
+        lines.append(f"Đổi lịch, hủy lịch tại {brand.web_origin}/tai-khoan/lich-hen")
+    return [*lines, "Đồ án tốt nghiệp, dữ liệu minh họa."]
 
 
 def _to_text(letter: Letter, brand: Brand) -> str:
@@ -370,5 +373,5 @@ def _to_text(letter: Letter, brand: Brand) -> str:
         blocks.append("\n".join(f"{label}: {url}" for label, url in letter.buttons))
     if letter.note:
         blocks.append(letter.note)
-    blocks.append("\n".join(["--", brand.name, *_footer(brand)]))
+    blocks.append("\n".join(["--", brand.name, *_footer(letter, brand)]))
     return "\n\n".join(blocks) + "\n"

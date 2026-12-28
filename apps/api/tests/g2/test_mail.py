@@ -7,6 +7,7 @@ from app import mail
 from app.core import settings_store
 from app.core.config import settings
 from app.enums import MailKind
+from app.mail import templates
 from app.models import Outbox
 from app.services import notifications
 from tests.g2.helpers import at
@@ -99,3 +100,13 @@ def test_notifications_api(an, binh, db):
     assert an.post("/api/v1/notifications/read", json={"ids": ids}).json() == {"unread": 2}
     assert binh.get("/api/v1/notifications").json()["unread"] == 1
     assert an.post("/api/v1/notifications/read", json={}).json() == {"unread": 0}
+
+
+def test_footer_has_no_link_on_code_mail_or_localhost():
+    def footer(origin: str, kind: MailKind, context: dict) -> str:
+        brand = templates.Brand(name="An Tâm", reply_to="hotro@antam.example", web_origin=origin, change_hours=4)
+        return templates.render(kind, context, brand)[2]
+
+    code = {"code": "123456", "purpose": "register", "expires_minutes": 10}
+    assert "http" not in footer("https://antam.example", MailKind.otp, code)
+    assert "http" not in footer("http://localhost:3100", MailKind.otp, code)
