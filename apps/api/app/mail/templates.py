@@ -357,7 +357,8 @@ def _footer(letter: Letter, brand: Brand) -> list[str]:
         f"{hospital['address']} · Hotline {hospital['hotline']} · Cấp cứu {hospital['emergency']}",
         f"Email tự động, vui lòng không trả lời. Cần hỗ trợ, gửi thư tới {brand.reply_to}.",
     ]
-    # Thư chứa mã không cần link đổi lịch. Link localhost người nhận không mở được, lại dễ bị coi là thư rác.
+    # Thư chứa mã không cần link đổi lịch.
+    # Link localhost người nhận không mở được, lại dễ bị coi là thư rác.
     if not letter.code and urlsplit(brand.web_origin).hostname not in ("localhost", "127.0.0.1"):
         lines.append(f"Đổi lịch, hủy lịch tại {brand.web_origin}/tai-khoan/lich-hen")
     return [*lines, "Đồ án tốt nghiệp, dữ liệu minh họa."]

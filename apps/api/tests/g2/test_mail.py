@@ -104,7 +104,9 @@ def test_notifications_api(an, binh, db):
 
 def test_footer_has_no_link_on_code_mail_or_localhost():
     def footer(origin: str, kind: MailKind, context: dict) -> str:
-        brand = templates.Brand(name="An Tâm", reply_to="hotro@antam.example", web_origin=origin, change_hours=4)
+        brand = templates.Brand(
+            name="An Tâm", reply_to="hotro@antam.example", web_origin=origin, change_hours=4
+        )
         return templates.render(kind, context, brand)[2]
 
     code = {"code": "123456", "purpose": "register", "expires_minutes": 10}
