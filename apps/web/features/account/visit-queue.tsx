@@ -7,6 +7,8 @@ import { api } from "@/lib/api/client";
 import { APPOINTMENTS_KEY, useRefreshAppointments } from "./queries";
 
 const REFRESH_MS = 30_000;
+// Lưới giờ khám cố định 15 phút (CSDL ràng buộc).
+const SLOT_MINUTES = 15;
 
 /** Số người đợi trước. Chỉ hỏi lại khi tab đang hiện (mặc định của TanStack Query). */
 export function VisitQueue({ code }: { code: string }) {
@@ -35,6 +37,7 @@ export function VisitQueue({ code }: { code: string }) {
         <p role="status" className="text-xl font-bold text-primary-700">
           {ahead === null ? "Bạn đã check-in" : ahead === 0 ? "Sắp tới lượt bạn" : `Còn ${ahead} người trước bạn`}
         </p>
+        {ahead ? <p className="mt-1 text-sm font-semibold">Dự kiến chờ khoảng {ahead * SLOT_MINUTES} phút. Ca khám có thể nhanh hoặc lâu hơn.</p> : null}
         <p className="mt-1 text-sm">Hãy ngồi chờ{data ? ` ở ${data.room}` : ""}, nhân viên sẽ gọi tên bạn.</p>
         <p className="mt-1 text-sm text-ink-muted">{isError ? "Chưa cập nhật được số người chờ. Hệ thống sẽ tự thử lại." : "Số này tự cập nhật. Có thể tăng khi người hẹn sớm hơn bạn đến nơi."}</p>
       </div>
