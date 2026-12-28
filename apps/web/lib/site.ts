@@ -24,7 +24,10 @@ export const mainNav: readonly NavLink[] = [
   { label: "Lịch của tôi", href: "/tai-khoan/lich-hen" },
 ];
 
-export const footerNav: readonly { title: string; links: readonly NavLink[] }[] = [
+export const footerNav: readonly {
+  title: string;
+  links: readonly NavLink[];
+}[] = [
   {
     title: "Dịch vụ",
     links: [
