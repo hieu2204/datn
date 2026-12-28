@@ -12,7 +12,7 @@ sources:
 
 # Quy trình khám bệnh ngoại trú tại An Tâm
 
-> Mô tả các bước theo tinh thần Quyết định 1313/QĐ-BYT, áp dụng cho bệnh viện giả định An Tâm. Đối chiếu văn bản gốc để lấy thuật ngữ chính xác khi viết báo cáo. Quyết định này ban hành năm 2013; kiểm tra hiệu lực hiện hành trước khi trích dẫn.
+> Mô tả các bước theo tinh thần Quyết định 1313/QĐ-BYT, áp dụng cho bệnh viện giả định An Tâm. Quyết định này ban hành năm 2013; khi cần biết chính xác thủ tục đang áp dụng, hãy hỏi quầy tiếp đón.
 
 ## Khi đã đặt lịch online
 1. **Đến trước giờ hẹn 15 phút.** Quét mã QR trong email hoặc trong mục "Lịch hẹn" tại quầy check-in.
