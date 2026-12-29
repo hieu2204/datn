@@ -44,7 +44,7 @@ export default async function ArticlePage({ params }: Props) {
           </div>
         </article>
         <aside aria-label="Thông tin thêm" className="flex flex-col gap-5 lg:sticky lg:top-24">
-          <SourceBox status={article.review_status} updatedAt={article.updated_at} sources={article.sources.map((title) => ({ title, ref: null }))} />
+          <SourceBox status={article.review_status} updatedAt={article.updated_at} sources={article.sources} />
           <section className="rounded-lg bg-cta p-6 text-on-dark shadow-md">
             <h2 className="text-lg font-semibold">Cần gặp bác sĩ?</h2>
             <p className="mt-1.5 text-sm text-on-dark-muted">Xem bác sĩ còn giờ trống hoặc mô tả triệu chứng để được gợi ý khoa.</p>

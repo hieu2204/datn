@@ -205,20 +205,20 @@ class ArticlePage(Page[ArticleOut]):
     pass
 
 
+class GuideSource(ResponseModel):
+    title: str
+    ref: str | None
+
+
 class ArticleDetail(ArticleOut):
     body_md: str
-    sources: list[str]
+    sources: list[GuideSource]
 
 
 class GuideId(StrEnum):
     bhyt_2025 = "bhyt-2025"
     quy_trinh_kham = "quy-trinh-kham"
     chinh_sach_an_tam = "chinh-sach-an-tam"
-
-
-class GuideSource(ResponseModel):
-    title: str
-    ref: str | None
 
 
 class GuideOut(ResponseModel):

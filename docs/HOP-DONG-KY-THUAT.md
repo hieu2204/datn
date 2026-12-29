@@ -362,7 +362,7 @@ Mọi đường dẫn có tiền tố `/api/v1`. "→" là thân trả về. Mã
 | GET | `/doctors/{id}/reviews?rating=&page=` | K | chỉ `approved` → `Page<Review>` |
 | GET | `/services?q=` | K | → `{groups: {name: string, items: {code, name, price, price_from, note, bhyt}[]}[]}` |
 | GET | `/articles?department_id=&page=` | K | → `Page<{slug, title, summary, image_url, department: DeptBrief \| null, read_minutes, updated_at, review_status: KbStatus}>` |
-| GET | `/articles/{slug}` | K | → như trên + `{body_md, sources: string[]}` · `NOT_FOUND` |
+| GET | `/articles/{slug}` | K | → như trên + `{body_md, sources: {title, ref \| null}[]}` · `NOT_FOUND` |
 | GET | `/guides/{id}` | K | `id`: `bhyt-2025`, `quy-trinh-kham`, `chinh-sach-an-tam` → `{id, title, body_md, status: KbStatus, sources: {title, ref \| null}[], updated_at}` (bỏ các mục `ai_use = none`) · `NOT_FOUND` |
 
 ### 8.2 Tài khoản (gói 1, `routers/auth.py`, `me.py`, `patients.py`)

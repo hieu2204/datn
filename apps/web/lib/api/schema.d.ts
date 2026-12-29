@@ -2133,7 +2133,7 @@ export interface components {
             /** Body Md */
             body_md: string;
             /** Sources */
-            sources: string[];
+            sources: components["schemas"]["GuideSource"][];
         };
         /** ArticleOut */
         ArticleOut: {

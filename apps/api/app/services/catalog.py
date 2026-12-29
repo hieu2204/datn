@@ -433,7 +433,7 @@ def list_articles(db: Session, department_id: str | None, paging: PageParams) ->
 
 
 def _guide_sources(document: KbDocument) -> list[GuideSource]:
-    """Bài viết ghi nguồn bằng một câu, quy định ghi tên kèm đường dẫn."""
+    """Nguồn ghi tên kèm đường dẫn; tài liệu admin tự thêm có thể chỉ ghi một câu."""
     return [
         GuideSource(title=item["title"], ref=item.get("ref"))
         if isinstance(item, dict)
@@ -449,7 +449,7 @@ def get_article(db: Session, slug: str) -> ArticleDetail:
     return ArticleDetail(
         **_article_fields(document, _departments_by_id(db)),
         body_md=document.body_md,
-        sources=[source.title for source in _guide_sources(document)],
+        sources=_guide_sources(document),
     )
 
 

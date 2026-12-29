@@ -88,7 +88,10 @@ def test_articles(client, documents):
     assert [item["slug"] for item in mine["items"]] == ["bai-1"]
     assert mine["items"][0]["department"]["name"] == "Tim mạch"
     detail = client.get("/api/v1/articles/bai-1").json()
-    assert (detail["sources"], detail["review_status"]) == (["Tổng hợp"], "unreviewed")
+    assert (detail["sources"], detail["review_status"]) == (
+        [{"title": "Tổng hợp", "ref": None}],
+        "unreviewed",
+    )
     # Quy định không phải bài viết nên không mở được bằng đường dẫn cẩm nang.
     assert client.get("/api/v1/articles/bhyt-2025").status_code == 404
 
