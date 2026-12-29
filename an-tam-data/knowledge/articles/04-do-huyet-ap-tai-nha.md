@@ -4,9 +4,11 @@ type: bai-viet
 title: "Đo huyết áp tại nhà đúng cách"
 department: tim-mach
 read_minutes: 3
-updated: 2026-12-12
+updated: 2026-12-28
 review_status: cho-bac-si-ra-soat
-sources: ["Tổng hợp từ khuyến cáo phổ biến về đo huyết áp. Cần bổ sung nguồn (Hội Tim mạch Việt Nam hoặc WHO)."]
+sources:
+- title: 'Phân hội Tăng huyết áp, Hội Tim mạch học Việt Nam: khuyến cáo 2022'
+  ref: https://hntmmttn.vn/upload/attach/202291214352.pdf
 ---
 Đo huyết áp tại nhà giúp theo dõi sát hơn so với chỉ đo khi đến phòng khám.
 
@@ -15,7 +17,7 @@ sources: ["Tổng hợp từ khuyến cáo phổ biến về đo huyết áp. C�
 2. Ngồi tựa lưng, chân chạm sàn, **cánh tay đặt ngang tim**.
 3. Quấn bao đo vừa tay, sát da.
 4. Đo **2 lần cách nhau 1 phút**, ghi lại cả hai.
-5. Đo **sáng (trước khi uống thuốc) và tối**, trong nhiều ngày liên tiếp.
+5. Đo **sáng (trước khi uống thuốc) và tối**, ít nhất 3 ngày, tốt nhất 7 ngày trước khi đi khám; không tính kết quả ngày đầu.
 
 ## Khi nào cần gặp bác sĩ
 - Nhiều lần đo cho kết quả cao (thường từ 135/85 mmHg trở lên khi đo tại nhà) hoặc dao động mạnh.
