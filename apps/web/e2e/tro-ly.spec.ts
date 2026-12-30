@@ -42,6 +42,46 @@ for (const width of [1440, 375]) {
   });
 }
 
+test("đổi giờ rồi hủy lịch ngay trong trò chuyện, chỉ người dùng bấm", async ({ open }) => {
+  demoReset();
+  const page = await open("acc-an");
+  const headers = { Origin: ORIGIN };
+  // Lấy giờ trống đầu tiên từ ngày kia trở đi, để còn xa hạn đổi và hủy trước giờ khám.
+  const { days } = await (await page.request.get(`${API}/doctors/le-minh/slots`)).json();
+  const free: string = days.slice(2).flatMap((day: { slots: { status: string; starts_at: string }[] }) => day.slots).find((item: { status: string }) => item.status === "available").starts_at;
+  const hold = await (await page.request.post(`${API}/holds`, { headers, data: { doctor_id: "le-minh", starts_at: free } })).json();
+  const patients = await (await page.request.get(`${API}/patients`)).json();
+  const booked = await (
+    await page.request.post(`${API}/appointments`, {
+      headers,
+      data: { hold_id: hold.hold_id, patient_id: patients.items[0].id, reason: null, use_bhyt: false, remind_email: false, policy_accepted: true, conversation_id: null },
+    })
+  ).json();
+  expect(booked.can_cancel).toBe(true);
+  const current = async () => (await page.request.get(`${API}/appointments/${booked.code}`)).json();
+
+  await page.goto("/tro-ly");
+  await say(page, "Tôi muốn đổi lịch khám");
+  // Trợ lý không tự đổi hay hủy gì.
+  expect((await current()).status).toBe("confirmed");
+  const card = turns(page).getByRole("article").filter({ hasText: booked.code });
+
+  await card.getByTestId("ai-appointment-reschedule").click();
+  const dialog = page.getByRole("dialog", { name: "Đổi giờ khám" });
+  await dialog.getByTestId(/^slot-/).and(dialog.locator(":enabled")).first().click();
+  await expect(dialog.getByTestId("hold-countdown")).toBeVisible();
+  await dialog.getByTestId("confirm-reschedule").click();
+  await expect(dialog).toBeHidden();
+  await expect(card).toContainText("Đã đổi lịch 1/");
+  expect((await current()).starts_at).not.toBe(booked.starts_at);
+
+  await card.getByRole("button", { name: "Hủy lịch" }).click();
+  await page.getByRole("dialog", { name: "Hủy lịch hẹn này?" }).getByRole("button", { name: "Hủy lịch" }).click();
+  await expect(card).toContainText("Đã hủy");
+  await expect(card.getByRole("button", { name: "Hủy lịch" })).toBeHidden();
+  expect((await current()).status).toBe("cancelled");
+});
+
 test("cấp cứu: có nút gọi 115 và 113, bỏ mọi thẻ đặt, khóa đặt lịch ở cả giao diện lẫn máy chủ", async ({ open }) => {
   demoReset();
   const page = await open("acc-an");

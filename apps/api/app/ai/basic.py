@@ -895,7 +895,7 @@ class _Engine:
             hours = settings_store.get(db, "booking.change_cancel_min_hours")
             times = settings_store.get(db, "booking.max_reschedules")
         return Reply(
-            "Mình không đổi hay hủy lịch thay bạn được. Bạn mở lịch cần thay đổi bên dưới rồi chọn Đổi lịch hoặc Hủy lịch. "
+            "Mình không tự đổi hay hủy lịch thay bạn. Bạn bấm Đổi lịch hoặc Hủy lịch ngay trên lịch bên dưới rồi xác nhận. "
             f"Lưu ý: làm trước giờ khám ít nhất {hours} giờ, mỗi lịch đổi tối đa {times} lần.",
             cards=result.cards,
         )

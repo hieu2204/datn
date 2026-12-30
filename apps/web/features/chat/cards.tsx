@@ -8,7 +8,6 @@ import { cn } from "@/lib/cn";
 import { formatDateLong, formatDayMonth, formatMoney, formatTime, formatWeekday, formatWeekdayNumber } from "@/lib/format";
 import { dayStatusShortLabels } from "@/lib/labels";
 import { telHref } from "@/lib/site";
-import { AppointmentCard } from "@/components/domain/appointment";
 import { DeptIcon } from "@/components/domain/dept-icon";
 import { DoctorAvatar } from "@/components/domain/doctor-card";
 import { HoldCountdown } from "@/components/domain/hold-countdown";
@@ -19,6 +18,7 @@ import { Chip } from "@/components/ui/chip";
 import { EmergencyCallButtons } from "@/features/booking/emergency-calls";
 import { LoginDialog } from "@/features/booking/login-dialog";
 import { BookingCard } from "./booking-card";
+import { ChatAppointment } from "./chat-appointment";
 
 export interface CardContext {
   conversationId: string | null;
@@ -235,22 +235,7 @@ function AppointmentsCard({ card }: { card: Extract<ChatCard, { type: "appointme
     <div className="flex animate-fade-in flex-col gap-3">
       <h2 className="sr-only">Lịch hẹn của bạn</h2>
       {card.items.map((appointment) => (
-        <AppointmentCard
-          key={appointment.code}
-          appointment={appointment}
-          actions={
-            <>
-              <Button size="sm" variant="secondary" asChild className="max-lg:h-11">
-                <Link href={`/tai-khoan/lich-hen/${appointment.code}`}>Chi tiết</Link>
-              </Button>
-              {appointment.can_reschedule && (
-                <Button size="sm" variant="ghost" asChild className="max-lg:h-11">
-                  <Link href={`/tai-khoan/lich-hen/${appointment.code}/doi-lich`}>Đổi lịch</Link>
-                </Button>
-              )}
-            </>
-          }
-        />
+        <ChatAppointment key={appointment.code} snapshot={appointment} />
       ))}
       <Link href="/tai-khoan/lich-hen" className="group inline-flex w-fit items-center gap-1.5 rounded-sm text-sm font-semibold text-primary-700">
         Xem tất cả lịch của tôi

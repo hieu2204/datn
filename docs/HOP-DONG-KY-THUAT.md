@@ -539,7 +539,7 @@ type Card =
 interface ChatMessage { id: string; role: "user" | "assistant"; content: string; created_at: Iso; engine: ChatEngine | null; sources: SourceItem[]; cards: Card[]; emergency: EmergencyData | null }
 ```
 
-Thẻ `booking`: web gọi `POST /appointments` kèm `conversation_id`. **Chỉ nút Xác nhận tạo lịch; không có tool đặt, đổi, hủy.**
+Thẻ `booking`: web gọi `POST /appointments` kèm `conversation_id`. **Chỉ nút Xác nhận tạo lịch; không có tool đặt, đổi, hủy.** Thẻ `appointments` đọc trạng thái mới nhất bằng `GET /appointments/{code}`; nút Đổi lịch (giữ chỗ rồi Xác nhận) và Hủy lịch (hộp xác nhận) mở ngay trong chat, do người dùng bấm và gọi thẳng API lịch hẹn.
 
 ### Thứ tự xử lý mỗi lượt
 1. Che SĐT, CCCD 12 số, mã thẻ BHYT, email (giữ mã `BK-...`), trước khi lưu và trước khi gửi.
@@ -619,7 +619,7 @@ Tệp trong `apps/web/app`. Nhóm thư mục cho biết chủ sở hữu.
 
 Tham số email trong `/xac-thuc-otp` giữ ở `sessionStorage`, không đưa lên URL; URL chỉ có `muc-dich`. Liên kết giữa các gói chỉ đi qua URL trên. Từ hồ sơ bác sĩ sang đặt lịch: `/dat-lich?buoc=2&bac-si=<id>&ngay=<YYYY-MM-DD>&gio=<HH:mm>`. Lý do khám chỉ nằm trong bộ nhớ, không ghi `localStorage` hay URL.
 
-`data-testid` bắt buộc: `slot-{HHmm}`, `hold-countdown`, `confirm-booking`, `appointment-code`, `chat-input`, `chat-send`, `ai-booking-card`, `ai-emergency`, `ai-triage-yes`, `ai-triage-no`, `ai-mode-badge`, `checkin-input`, `checkin-submit`, `action-check-in`, `action-start`, `action-complete`, `doctor-note`, `review-submit`, `review-approve`, `setting-hold-minutes`, `settings-save`, `nav-count`, `attention-list`, `reveal-phone`, `patient-phone`, `action-cancel`, `action-reschedule`, `reschedule-dialog`, `reschedule-submit`, `note-status`, `note-leave-dialog`, `staff-logout`, `pending-reviews`, `audit-changes`.
+`data-testid` bắt buộc: `slot-{HHmm}`, `hold-countdown`, `confirm-booking`, `appointment-code`, `chat-input`, `chat-send`, `ai-booking-card`, `ai-appointment-reschedule`, `confirm-reschedule`, `ai-emergency`, `ai-triage-yes`, `ai-triage-no`, `ai-mode-badge`, `checkin-input`, `checkin-submit`, `action-check-in`, `action-start`, `action-complete`, `doctor-note`, `review-submit`, `review-approve`, `setting-hold-minutes`, `settings-save`, `nav-count`, `attention-list`, `reveal-phone`, `patient-phone`, `action-cancel`, `action-reschedule`, `reschedule-dialog`, `reschedule-submit`, `note-status`, `note-leave-dialog`, `staff-logout`, `pending-reviews`, `audit-changes`.
 
 **Client chung (gói 0):** `lib/api/schema.d.ts` sinh từ `apps/api/openapi.json` bằng `openapi-typescript`, không khai lại kiểu; `lib/api/client.ts` có `api.get/post/put/patch/del` và ném `ApiError {code, message, details, status}`; `lib/api/sse.ts` có `streamChat(body, {onEvent, signal})`; `lib/errors.ts`, `lib/format.ts` (`formatDate`, `formatTime`, `formatMoney`, `formatWeekday`, luôn múi giờ `Asia/Ho_Chi_Minh`), `lib/labels.ts` (nhãn enum), `lib/session.tsx` (`useMe()`).
 
