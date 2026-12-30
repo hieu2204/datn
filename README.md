@@ -195,6 +195,11 @@ Kết quả ngày 26/12/2026 trên máy phát triển (8 GB RAM); hai dòng đo 
 | 50 người dùng, nghỉ 2–5 giây mỗi trang | p95 109 ms, không lỗi |
 | 50 người bấm cùng lúc mỗi giây | p95 1080 ms, không lỗi |
 
+## Hướng phát triển
+
+- Kết quả khám, chỉ định cận lâm sàng và đơn thuốc điện tử để người bệnh xem lại sau buổi khám.
+- Thanh toán trực tuyến và hóa đơn (hiện thanh toán tại quầy).
+
 ## Giới hạn
 
 - Ở chế độ cơ bản, câu diễn đạt khác tài liệu phần lớn vẫn chưa được trả lời (19% trên bộ đo), vì ngưỡng gần nghĩa đặt cao để không trích nhầm.
