@@ -389,6 +389,7 @@ Mọi đường dẫn có tiền tố `/api/v1`. "→" là thân trả về. Mã
 | PATCH | `/me` | TK | `{full_name?, phone?}` → `{me: Me}` |
 | POST | `/me/change-password` | TK | `{current_password, new_password}` → 204 · `INVALID_CREDENTIALS` |
 | POST | `/me/ai-consent` | BN | `{accepted: boolean}` → `{me: Me}` |
+| POST | `/me/delete` | BN | `{password}` → 204, xóa cookie. Ẩn danh tài khoản và hồ sơ; xóa hội thoại, thư, thông báo, mã xác thực, nội dung đánh giá; giữ lịch đã khám và điểm đánh giá · `INVALID_CREDENTIALS`, `VALIDATION_ERROR` khi còn lịch chưa khám, `RATE_LIMITED` |
 | GET | `/me/export` | BN | → JSON `{account, patients, appointments, reviews, conversations}`, `Content-Disposition: attachment` |
 | GET | `/patients` | BN | → `{items: Patient[], limit: number}` |
 | POST | `/patients` | BN | `{full_name, relation, dob, gender, phone?: string \| null, bhyt_number?: string \| null}` → 201 `Patient` · `LIMIT_PROFILES` |

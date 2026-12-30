@@ -171,3 +171,7 @@ class PatientUpdate(PatchModel):
     gender: Gender | None = None
     phone: Phone | None = None
     bhyt_number: BhytNumber | None = None
+
+
+class DeleteAccountIn(RequestModel):
+    password: Annotated[str, StringConstraints(min_length=1, max_length=128)]

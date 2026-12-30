@@ -111,7 +111,7 @@ export default function PrivacyPage() {
               <li>Cuộc trò chuyện với trợ lý: mặc định 90 ngày kể từ lần nhắn cuối, sau đó tự xóa.</li>
               <li>Phiên đăng nhập: 12 giờ, hoặc 30 ngày nếu bạn chọn Ghi nhớ đăng nhập.</li>
               <li>Lịch sử đồng ý, thư đã tạo và nhật ký thao tác của nhân viên: hệ thống chưa tự xóa.</li>
-              <li>Tài khoản, hồ sơ và lịch hẹn: tới khi bạn yêu cầu xóa hoặc bản demo được đặt lại.</li>
+              <li>Tài khoản, hồ sơ và lịch hẹn: tới khi bạn xóa tài khoản hoặc bản demo được đặt lại. Sau khi xóa, lịch đã khám và kết luận của bác sĩ được giữ ở dạng ẩn danh.</li>
             </ul>
           ),
         },
@@ -136,7 +136,7 @@ export default function PrivacyPage() {
                 <strong>Rút lại đồng ý với Claude:</strong> tắt ngay ở Cài đặt tài khoản.
               </p>
               <p>
-                <strong>Rút lại đồng ý xử lý dữ liệu sức khỏe, hoặc xóa dữ liệu:</strong> gửi yêu cầu tới <MailLink address={SUPPORT_EMAIL} /> từ email đã đăng ký. Hệ thống chưa có nút tự làm việc này. Rút lại đồng ý dữ liệu sức khỏe thì bạn không đặt lịch trực tuyến được nữa.
+                <strong>Rút lại đồng ý xử lý dữ liệu sức khỏe, hoặc xóa dữ liệu:</strong> bạn tự xóa tài khoản trong mục Cài đặt, hoặc gửi yêu cầu rút đồng ý tới <MailLink address={SUPPORT_EMAIL} /> từ email đã đăng ký. Rút lại đồng ý dữ liệu sức khỏe thì bạn không đặt lịch trực tuyến được nữa.
               </p>
             </>
           ),

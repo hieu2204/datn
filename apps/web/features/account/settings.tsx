@@ -9,7 +9,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { api } from "@/lib/api/client";
 import type { Me } from "@/lib/api/types";
-import { applyFormError } from "@/lib/errors";
+import { applyFormError, fieldErrors } from "@/lib/errors";
 import { toDateStr } from "@/lib/format";
 import { useMe, useSetMe } from "@/lib/session";
 import { SUPPORT_EMAIL } from "@/lib/site";
@@ -19,8 +19,9 @@ import { PageHeader } from "@/components/layout/page-header";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/choice";
+import { ConfirmDialog } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
+import { Input, PasswordInput } from "@/components/ui/input";
 import { toast, toastError } from "@/components/ui/toast";
 
 function SettingsCard({ icon: Icon, title, description, children }: { icon: LucideIcon; title: string; description: ReactNode; children: ReactNode }) {
@@ -153,17 +154,58 @@ function ExportData() {
         {!download.isPending && <Download aria-hidden />}
         Tải dữ liệu của tôi
       </Button>
-      <p className="flex items-start gap-2.5 border-t border-line pt-4 text-sm text-ink-muted">
-        <Trash2 aria-hidden className="mt-0.5 size-4 shrink-0" />
-        <span>
-          Muốn rút lại đồng ý xử lý dữ liệu sức khỏe, hoặc xóa tài khoản và dữ liệu, gửi yêu cầu tới{" "}
-          <a href={`mailto:${SUPPORT_EMAIL}`} className="font-medium text-primary-700 underline underline-offset-4">
-            {SUPPORT_EMAIL}
-          </a>{" "}
-          từ email đã đăng ký.
-        </span>
+      <p className="border-t border-line pt-4 text-sm text-ink-muted">
+        Muốn rút lại đồng ý xử lý dữ liệu sức khỏe mà vẫn giữ tài khoản, gửi yêu cầu tới{" "}
+        <a href={`mailto:${SUPPORT_EMAIL}`} className="font-medium text-primary-700 underline underline-offset-4">
+          {SUPPORT_EMAIL}
+        </a>{" "}
+        từ email đã đăng ký.
       </p>
+      <DeleteAccount />
     </div>
+  );
+}
+
+function DeleteAccount() {
+  const [password, setPassword] = useState("");
+  // Lý do bị từ chối (ví dụ còn lịch chưa khám) hiện ngay dưới ô mật khẩu.
+  const [reason, setReason] = useState<string | null>(null);
+  return (
+    <ConfirmDialog
+      trigger={
+        <Button variant="danger-outline" className="w-fit" data-testid="delete-account">
+          <Trash2 aria-hidden />
+          Xóa tài khoản
+        </Button>
+      }
+      title="Xóa tài khoản vĩnh viễn?"
+      description="Tên, số điện thoại, hồ sơ người khám, cuộc trò chuyện và nội dung đánh giá sẽ bị xóa. Lịch đã khám được giữ lại dưới dạng ẩn danh. Không khôi phục được."
+      confirmLabel="Xóa tài khoản"
+      cancelLabel="Giữ lại"
+      tone="danger"
+      confirmDisabled={!password}
+      onOpenChange={(open) => {
+        if (open) return;
+        setPassword("");
+        setReason(null);
+      }}
+      onConfirm={async () => {
+        setReason(null);
+        try {
+          await api.post("/me/delete", { body: { password } });
+        } catch (error) {
+          setReason(fieldErrors(error).password ?? null);
+          throw error;
+        }
+        // Tải lại cả trang để không còn dữ liệu cũ nào trong bộ nhớ.
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+        window.location.assign("/");
+      }}
+    >
+      <Field label="Mật khẩu" required error={reason} hint="Đăng ký bằng Google hoặc mã email mà chưa đặt mật khẩu thì dùng “Quên mật khẩu” trước.">
+        <PasswordInput autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} />
+      </Field>
+    </ConfirmDialog>
   );
 }
 

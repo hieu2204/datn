@@ -64,6 +64,7 @@ STATUS = {
     "/staff/appointments/{}/complete": "in_progress",
     "/appointments/{}/review": "completed",
     "/appointments/{}/queue": "checked_in",
+    "/me/delete": "completed",
 }
 # Endpoint mà cùng vai trò nhưng khác chủ phải nhận 404.
 PATIENT_OWNED = re.compile(r"^/(patients|holds|appointments|chat/conversations)/\{\}")
@@ -276,6 +277,7 @@ def world(
         slot = {"doctor_id": minh_doctor.id, "starts_at": at("14:00", 1).isoformat()}
         doctor_body = {
             "PATCH /admin/doctors/{}": {"fee": 1000},
+            "POST /me/delete": {"password": "matkhau123"},
             "PUT /admin/doctors/{}/photo": {"image": PHOTO},
             "PUT /admin/doctors/{}/shifts": {
                 "shifts": [{"weekday": 1, "session": "morning"}],

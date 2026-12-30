@@ -5,16 +5,18 @@ from fastapi import APIRouter, Response
 from app.core import clock
 from app.core.db import Db, DbRoute
 from app.core.permissions import AnyActor, MaybeActor, PasswordActor, PatientActor
+from app.core.security import clear_session_cookie
 from app.models import Account
 from app.schemas.account import (
     AiConsentIn,
     ChangePasswordIn,
     CurrentMe,
+    DeleteAccountIn,
     ExportOut,
     MeEnvelope,
     UpdateMeIn,
 )
-from app.services import auth
+from app.services import account_removal, auth
 
 router = APIRouter(prefix="/me", tags=["me"], route_class=DbRoute)
 
@@ -45,6 +47,13 @@ def set_ai_consent(actor: PatientActor, db: Db, body: AiConsentIn) -> MeEnvelope
     with db.begin():
         account = auth.set_ai_consent(db, actor, body.accepted)
         return MeEnvelope(me=auth.me_out(db, account))
+
+
+@router.post("/delete", status_code=204)
+def delete_account(actor: PatientActor, db: Db, body: DeleteAccountIn, response: Response) -> None:
+    with db.begin():
+        account_removal.delete_own_account(db, actor, body.password)
+    clear_session_cookie(response)
 
 
 @router.get("/export")
