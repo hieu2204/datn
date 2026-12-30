@@ -326,6 +326,138 @@
             }
           }
         }
+      },
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Create Doctor",
+        "operationId": "create_doctor_api_v1_admin_doctors_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DoctorCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminDoctor"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Lỗi, xem ErrorOut",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/departments": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Create Department",
+        "operationId": "create_department_api_v1_admin_departments_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DepartmentCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DepartmentOut"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Lỗi, xem ErrorOut",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/departments/{department_id}": {
+      "patch": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Update Department",
+        "operationId": "update_department_api_v1_admin_departments__department_id__patch",
+        "parameters": [
+          {
+            "name": "department_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Department Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DepartmentUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DepartmentOut"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Lỗi, xem ErrorOut",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/admin/doctors/{doctor_id}": {
@@ -8215,6 +8347,61 @@
         ],
         "title": "DeltaEvent"
       },
+      "DepartmentCreate": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "short_name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Short Name"
+          },
+          "group": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Group"
+          },
+          "location": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Location"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Description"
+          },
+          "symptoms": {
+            "items": {
+              "type": "string",
+              "maxLength": 200,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Symptoms"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "short_name",
+          "group",
+          "location",
+          "description",
+          "symptoms"
+        ],
+        "title": "DepartmentCreate"
+      },
       "DepartmentDetail": {
         "properties": {
           "id": {
@@ -8368,6 +8555,95 @@
           "reason"
         ],
         "title": "DepartmentSuggestion"
+      },
+      "DepartmentUpdate": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "short_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Short Name"
+          },
+          "group": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Group"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "symptoms": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "maxLength": 200,
+                  "minLength": 1
+                },
+                "type": "array",
+                "maxItems": 20
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Symptoms"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "DepartmentUpdate"
       },
       "DepartmentsCard": {
         "properties": {
@@ -8575,6 +8851,95 @@
           "next_slots_date"
         ],
         "title": "DoctorCard"
+      },
+      "DoctorCreate": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "title": {
+            "type": "string",
+            "enum": [
+              "GS.TS.BS",
+              "PGS.TS.BS",
+              "TS.BS",
+              "ThS.BS",
+              "BS.CKII",
+              "BS.CKI",
+              "BS"
+            ],
+            "title": "Title"
+          },
+          "gender": {
+            "$ref": "#/components/schemas/Gender"
+          },
+          "department_id": {
+            "type": "string",
+            "title": "Department Id"
+          },
+          "years_experience": {
+            "type": "integer",
+            "maximum": 70.0,
+            "minimum": 0.0,
+            "title": "Years Experience"
+          },
+          "position": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Position"
+          },
+          "focus": {
+            "items": {
+              "type": "string",
+              "maxLength": 200,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Focus"
+          },
+          "fee": {
+            "type": "integer",
+            "maximum": 100000000.0,
+            "minimum": 0.0,
+            "title": "Fee"
+          },
+          "accepts_bhyt": {
+            "type": "boolean",
+            "title": "Accepts Bhyt"
+          },
+          "room": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Room"
+          },
+          "bio": {
+            "type": "string",
+            "maxLength": 5000,
+            "title": "Bio"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "title",
+          "gender",
+          "department_id",
+          "years_experience",
+          "position",
+          "focus",
+          "fee",
+          "accepts_bhyt",
+          "room",
+          "bio"
+        ],
+        "title": "DoctorCreate"
       },
       "DoctorDetail": {
         "properties": {

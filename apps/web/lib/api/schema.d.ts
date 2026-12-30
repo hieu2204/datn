@@ -83,11 +83,46 @@ export interface paths {
         /** List Admin Doctors */
         get: operations["list_admin_doctors_api_v1_admin_doctors_get"];
         put?: never;
-        post?: never;
+        /** Create Doctor */
+        post: operations["create_doctor_api_v1_admin_doctors_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/departments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Department */
+        post: operations["create_department_api_v1_admin_departments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/departments/{department_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Department */
+        patch: operations["update_department_api_v1_admin_departments__department_id__patch"];
         trace?: never;
     };
     "/api/v1/admin/doctors/{doctor_id}": {
@@ -2558,6 +2593,21 @@ export interface components {
             event: "delta";
             data: components["schemas"]["DeltaData"];
         };
+        /** DepartmentCreate */
+        DepartmentCreate: {
+            /** Name */
+            name: string;
+            /** Short Name */
+            short_name: string;
+            /** Group */
+            group: string;
+            /** Location */
+            location: string;
+            /** Description */
+            description: string;
+            /** Symptoms */
+            symptoms: string[];
+        };
         /** DepartmentDetail */
         DepartmentDetail: {
             /** Id */
@@ -2613,6 +2663,21 @@ export interface components {
             location: string;
             /** Reason */
             reason: string;
+        };
+        /** DepartmentUpdate */
+        DepartmentUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Short Name */
+            short_name?: string | null;
+            /** Group */
+            group?: string | null;
+            /** Location */
+            location?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Symptoms */
+            symptoms?: string[] | null;
         };
         /** DepartmentsCard */
         DepartmentsCard: {
@@ -2683,6 +2748,33 @@ export interface components {
             next_slots: components["schemas"]["SlotRef"][];
             /** Next Slots Date */
             next_slots_date: string | null;
+        };
+        /** DoctorCreate */
+        DoctorCreate: {
+            /** Name */
+            name: string;
+            /**
+             * Title
+             * @enum {string}
+             */
+            title: "GS.TS.BS" | "PGS.TS.BS" | "TS.BS" | "ThS.BS" | "BS.CKII" | "BS.CKI" | "BS";
+            gender: components["schemas"]["Gender"];
+            /** Department Id */
+            department_id: string;
+            /** Years Experience */
+            years_experience: number;
+            /** Position */
+            position: string;
+            /** Focus */
+            focus: string[];
+            /** Fee */
+            fee: number;
+            /** Accepts Bhyt */
+            accepts_bhyt: boolean;
+            /** Room */
+            room: string;
+            /** Bio */
+            bio: string;
         };
         /** DoctorDetail */
         DoctorDetail: {
@@ -4664,6 +4756,107 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminDoctorPage"];
+                };
+            };
+            /** @description Lỗi, xem ErrorOut */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    create_doctor_api_v1_admin_doctors_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DoctorCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminDoctor"];
+                };
+            };
+            /** @description Lỗi, xem ErrorOut */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    create_department_api_v1_admin_departments_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DepartmentCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DepartmentOut"];
+                };
+            };
+            /** @description Lỗi, xem ErrorOut */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    update_department_api_v1_admin_departments__department_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                department_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DepartmentUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DepartmentOut"];
                 };
             };
             /** @description Lỗi, xem ErrorOut */

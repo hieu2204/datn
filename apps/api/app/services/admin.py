@@ -1,5 +1,6 @@
 """Quản trị: tổng quan, cài đặt, bác sĩ, ca, ngày nghỉ, ngày lễ, hộp thư đi."""
 
+import re
 from collections.abc import Collection, Sequence
 from datetime import date, datetime, timedelta
 from typing import Any
@@ -14,11 +15,13 @@ from app.core.config import settings as env
 from app.core.errors import AppError, ErrorCode
 from app.core.masking import mask_phone
 from app.core.security import Actor
+from app.core.text import fold
 from app.enums import AppointmentStatus, Channel, LeaveSession, OutboxStatus
 from app.models import (
     AiUsage,
     Appointment,
     Conversation,
+    Department,
     Doctor,
     DoctorLeave,
     DoctorShift,
@@ -38,6 +41,9 @@ from app.schemas.admin import (
     AdminServiceList,
     AiSettings,
     BookingSettings,
+    DepartmentCreate,
+    DepartmentUpdate,
+    DoctorCreate,
     DoctorUpdate,
     EmailSettings,
     HolidayCreated,
@@ -60,6 +66,7 @@ from app.schemas.admin import (
     ShiftsUpdate,
 )
 from app.schemas.base import PageParams
+from app.schemas.catalog import DepartmentOut
 from app.schemas.common import AffectedAppointment, DoctorBrief, LeaveOut
 from app.schemas.common import Shift as ShiftItem
 from app.services import booking
@@ -245,6 +252,112 @@ def get_overview(db: Session, days: int) -> OverviewOut:
             for item in db.scalars(select(KbDocument).order_by(KbDocument.kind, KbDocument.id))
         ],
     )
+
+
+# --- Khoa, bác sĩ mới --------------------------------------------------------
+
+
+def _new_id(db: Session, model: type[Department] | type[Doctor], name: str) -> str:
+    """Mã đọc được từ tên (bỏ dấu, nối gạch); trùng thì thêm số."""
+    base = re.sub(r"[^a-z0-9]+", "-", fold(name)).strip("-")[:40] or "moi"
+    candidate, number = base, 1
+    while db.get(model, candidate) is not None:
+        number += 1
+        candidate = f"{base}-{number}"
+    return candidate
+
+
+def _check_department_name(db: Session, name: str, ignore: str | None = None) -> None:
+    for item in db.scalars(select(Department)):
+        if item.id != ignore and fold(item.name) == fold(name):
+            raise invalid("name", "Tên khoa này đã có")
+
+
+def _department_search(department: Department) -> str:
+    words = ("khoa", department.name, department.description, *department.symptoms)
+    return fold(" ".join(words))
+
+
+def _department_out(db: Session, department: Department) -> DepartmentOut:
+    count = db.scalar(
+        select(func.count())
+        .select_from(Doctor)
+        .where(Doctor.department_id == department.id, Doctor.active)
+    )
+    return DepartmentOut(
+        id=department.id,
+        name=department.name,
+        short_name=department.short_name,
+        group=department.group_name,
+        location=department.location,
+        description=department.description,
+        symptoms=department.symptoms,
+        doctor_count=count or 0,
+    )
+
+
+def create_department(db: Session, actor: Actor, body: DepartmentCreate) -> DepartmentOut:
+    _check_department_name(db, body.name)
+    last = db.scalar(select(func.max(Department.sort_order))) or 0
+    values = body.model_dump()
+    values["group_name"] = values.pop("group")
+    department = Department(
+        id=_new_id(db, Department, body.name), sort_order=last + 1, search_text="", **values
+    )
+    department.search_text = _department_search(department)
+    db.add(department)
+    db.flush()
+    detail = audit.changes({}, body.model_dump(mode="json"))
+    audit.log(db, actor, "department.create", "department", department.id, detail)
+    return _department_out(db, department)
+
+
+def update_department(
+    db: Session, actor: Actor, department_id: str, body: DepartmentUpdate
+) -> DepartmentOut:
+    department = db.get(Department, department_id, with_for_update=True)
+    if department is None:
+        raise AppError(ErrorCode.NOT_FOUND)
+    values = body.model_dump(exclude_unset=True)
+    if "name" in values:
+        _check_department_name(db, values["name"], department_id)
+    if "group" in values:
+        values["group_name"] = values.pop("group")
+    detail = audit.changes({name: getattr(department, name) for name in values}, values)
+    for name, value in values.items():
+        setattr(department, name, value)
+    department.search_text = _department_search(department)
+    audit.log(db, actor, "department.update", "department", department_id, detail)
+    db.flush()
+    return _department_out(db, department)
+
+
+def create_doctor(db: Session, actor: Actor, body: DoctorCreate) -> AdminDoctor:
+    """Bác sĩ mới chưa có ca nên chưa ai đặt được; quản trị viên xếp ca sau."""
+    department = db.get(Department, body.department_id)
+    if department is None:
+        raise invalid("department_id", "Không có khoa này")
+    display_name = f"{body.title} {body.name}"
+    words = ("bác sĩ", display_name, body.position, "khoa", department.name, *body.focus)
+    doctor = Doctor(
+        id=_new_id(db, Doctor, body.name),
+        display_name=display_name,
+        photo_url=None,
+        career=[],
+        education=[],
+        rating=0,
+        rating_sum=0,
+        review_count=0,
+        rating_distribution=dict.fromkeys("54321", 0),
+        active=True,
+        search_text=fold(" ".join(words)),
+        **body.model_dump(),
+    )
+    db.add(doctor)
+    db.flush()
+    detail = audit.changes({}, {"display_name": display_name, "department_id": department.id})
+    audit.log(db, actor, "doctor.create", "doctor", doctor.id, detail)
+    return _admin_doctors(db, [doctor])[0]
 
 
 # --- Bác sĩ, ca, ngày nghỉ ---------------------------------------------------

@@ -14,6 +14,9 @@ from app.schemas.admin import (
     AdminReviewPage,
     AdminService,
     AdminServiceList,
+    DepartmentCreate,
+    DepartmentUpdate,
+    DoctorCreate,
     DoctorUpdate,
     HolidayCreated,
     HolidayIn,
@@ -31,6 +34,7 @@ from app.schemas.admin import (
     ShiftsUpdate,
 )
 from app.schemas.base import DateStr, Paging, SearchQuery
+from app.schemas.catalog import DepartmentOut
 from app.schemas.common import LeaveOut
 from app.services import admin as service
 from app.services import reviews
@@ -81,6 +85,26 @@ def list_admin_doctors(
     department_id: str | None = None,
 ) -> AdminDoctorPage:
     return service.list_doctors(db, q, department_id, paging)
+
+
+@router.post("/departments", status_code=201)
+def create_department(actor: AdminActor, db: Db, body: DepartmentCreate) -> DepartmentOut:
+    with db.begin():
+        return service.create_department(db, actor, body)
+
+
+@router.patch("/departments/{department_id}")
+def update_department(
+    actor: AdminActor, db: Db, department_id: str, body: DepartmentUpdate
+) -> DepartmentOut:
+    with db.begin():
+        return service.update_department(db, actor, department_id, body)
+
+
+@router.post("/doctors", status_code=201)
+def create_doctor(actor: AdminActor, db: Db, body: DoctorCreate) -> AdminDoctor:
+    with db.begin():
+        return service.create_doctor(db, actor, body)
 
 
 @router.patch("/doctors/{doctor_id}")

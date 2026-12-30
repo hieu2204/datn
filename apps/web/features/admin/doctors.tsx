@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarOff, CircleOff, PencilLine, Search, Shield, Stethoscope } from "lucide-react";
+import { CalendarOff, CircleOff, PencilLine, Plus, Search, Shield, Stethoscope } from "lucide-react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { DoctorAvatar } from "@/components/domain/doctor-card";
@@ -18,11 +18,13 @@ import { api } from "@/lib/api/client";
 import { cn } from "@/lib/cn";
 import { formatDayMonth, formatMoney, formatWeekdayNumber } from "@/lib/format";
 import { leaveSessionLabels, sessionLabels } from "@/lib/labels";
+import { AddDoctor } from "./add-doctor";
+import { Departments } from "./departments";
 import { DoctorEditor } from "./doctor-editor";
 import { Holidays } from "./holidays";
 import { DOCTORS_KEY, hasShift, type AdminDoctor, type ShiftKey } from "./shared";
 
-type View = "doctors" | "holidays";
+type View = "doctors" | "departments" | "holidays";
 
 export function Doctors() {
   const [view, setView] = useState<View>("doctors");
@@ -36,6 +38,7 @@ export function Doctors() {
         onValueChange={setView}
         items={[
           { value: "doctors", label: "Bác sĩ", content: <DoctorList /> },
+          { value: "departments", label: "Chuyên khoa", content: <Departments /> },
           { value: "holidays", label: "Ngày lễ", content: <Holidays /> },
         ]}
       />
@@ -50,6 +53,7 @@ function DoctorList() {
   const [department, setDepartment] = useState("all");
   const [page, setPage] = useState(1);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
   const query = useQuery({
     queryKey: [...DOCTORS_KEY, { q, department, page }],
     queryFn: ({ signal }) => api.get("/admin/doctors", { query: { q: q || null, department_id: department === "all" ? null : department, page }, signal }),
@@ -60,6 +64,12 @@ function DoctorList() {
 
   return (
     <>
+      <div className="mb-4 flex justify-end">
+        <Button onClick={() => setAdding(true)} data-testid="them-bac-si">
+          <Plus aria-hidden />
+          Thêm bác sĩ
+        </Button>
+      </div>
       <form
         role="search"
         className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_16rem_auto]"
@@ -137,6 +147,18 @@ function DoctorList() {
         </div>
       )}
       <DoctorEditor doctor={editing} onClose={() => setEditingId(null)} />
+      <AddDoctor
+        open={adding}
+        onClose={() => setAdding(false)}
+        onCreated={(doctor) => {
+          setAdding(false);
+          // Lọc đúng tên để thấy ngay dòng mới và bấm Sửa xếp ca.
+          setDraft(doctor.display_name);
+          setQ(doctor.display_name);
+          setDepartment("all");
+          setPage(1);
+        }}
+      />
     </>
   );
 }

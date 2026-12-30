@@ -54,3 +54,10 @@ export function AffectedList({ items }: { items: readonly AffectedAppointment[] 
     </div>
   );
 }
+
+/** "a, b\nc" thành ["a", "b", "c"] cho ô nhập danh sách. */
+export const splitList = (value: string) =>
+  value
+    .split(/[,\n]/)
+    .map((item) => item.trim())
+    .filter(Boolean);

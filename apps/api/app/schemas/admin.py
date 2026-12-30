@@ -5,7 +5,7 @@ from typing import Annotated, ClassVar, Literal
 
 from pydantic import Field, StringConstraints
 
-from app.enums import AiUse, BhytCoverage, KbStatus, LeaveSession, MailKind, OutboxStatus
+from app.enums import AiUse, BhytCoverage, Gender, KbStatus, LeaveSession, MailKind, OutboxStatus
 from app.schemas.base import DateStr, Email, Iso, Page, PatchModel, RequestModel, ResponseModel
 from app.schemas.common import AffectedAppointment, DoctorBrief, LeaveOut, ReviewOut, Shift
 
@@ -183,6 +183,44 @@ class DoctorUpdate(PatchModel):
     bio: Annotated[str, StringConstraints(max_length=5000)] | None = None
     # Vẫn ngừng nhận khám dù còn lịch hẹn sắp tới.
     force: bool = False
+
+
+DoctorTitle = Literal["GS.TS.BS", "PGS.TS.BS", "TS.BS", "ThS.BS", "BS.CKII", "BS.CKI", "BS"]
+Fee = Annotated[int, Field(ge=0, le=100_000_000)]
+Tags = Annotated[list[ShortText], Field(max_length=20)]
+
+
+class DepartmentCreate(RequestModel):
+    name: ShortText
+    short_name: ShortText
+    group: ShortText
+    location: ShortText
+    description: Annotated[str, StringConstraints(min_length=1, max_length=1000)]
+    # Trợ lý AI dựa vào các triệu chứng này để gợi ý khoa.
+    symptoms: Tags
+
+
+class DepartmentUpdate(PatchModel):
+    name: ShortText | None = None
+    short_name: ShortText | None = None
+    group: ShortText | None = None
+    location: ShortText | None = None
+    description: Annotated[str, StringConstraints(min_length=1, max_length=1000)] | None = None
+    symptoms: Tags | None = None
+
+
+class DoctorCreate(RequestModel):
+    name: ShortText
+    title: DoctorTitle
+    gender: Gender
+    department_id: str
+    years_experience: Annotated[int, Field(ge=0, le=70)]
+    position: ShortText
+    focus: Tags
+    fee: Fee
+    accepts_bhyt: bool
+    room: ShortText
+    bio: Annotated[str, StringConstraints(max_length=5000)]
 
 
 class ShiftsUpdate(RequestModel):

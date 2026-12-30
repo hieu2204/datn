@@ -3,6 +3,39 @@ import { bookingUrl, demoDay, demoReset, expect, finishBooking, ORIGIN, slot, te
 const NEW_EMAIL = "le-tan-moi@antam.example";
 const NEW_PASSWORD = "matkhaumoi2026";
 
+test("thêm khoa và bác sĩ mới, người bệnh thấy ngay", async ({ open }) => {
+  demoReset();
+  const admin = await open("acc-admin");
+  await admin.goto("/quan-tri/bac-si");
+  await admin.getByRole("tab", { name: "Chuyên khoa" }).click();
+  await admin.getByTestId("them-khoa").click();
+  const department = admin.getByRole("dialog", { name: "Thêm khoa" });
+  await department.getByLabel("Tên khoa").fill("Nội tiết thử");
+  await department.getByLabel("Vị trí").fill("Tầng 2, nhà A");
+  await department.getByLabel("Mô tả").fill("Khám đái tháo đường và tuyến giáp");
+  await department.getByRole("button", { name: "Thêm khoa" }).click();
+  await expect(department).toBeHidden();
+  await expect(admin.getByRole("button", { name: "Sửa khoa Nội tiết thử" })).toBeVisible();
+
+  await admin.getByRole("tab", { name: "Bác sĩ" }).click();
+  await admin.getByTestId("them-bac-si").click();
+  const doctor = admin.getByRole("dialog", { name: "Thêm bác sĩ" });
+  await doctor.getByLabel("Họ và tên").fill("Trần Thử Nghiệm");
+  await doctor.getByLabel("Chuyên khoa").click();
+  await admin.getByRole("option", { name: "Nội tiết thử" }).click();
+  await doctor.getByLabel("Số năm kinh nghiệm").fill("5");
+  await doctor.getByLabel("Phí khám (đồng)").fill("250000");
+  await doctor.getByLabel("Phòng khám").fill("Phòng 201");
+  await doctor.getByRole("button", { name: "Thêm bác sĩ" }).click();
+  await expect(doctor).toBeHidden();
+  await expect(admin.getByRole("table").getByText("BS Trần Thử Nghiệm")).toBeVisible();
+
+  const guest = await open(null, { expectHttp: [401] });
+  await guest.goto("/chuyen-khoa/noi-tiet-thu");
+  await expect(guest.getByRole("heading", { level: 1 })).toContainText("Nội tiết thử");
+  await expect(guest.getByText("BS Trần Thử Nghiệm").first()).toBeVisible();
+});
+
 test("tạo nhân viên, đổi mật khẩu tạm, khóa tài khoản và xem lại trong nhật ký", async ({ open }) => {
   demoReset();
   const admin = await open("acc-admin", { expectHttp: [400] });

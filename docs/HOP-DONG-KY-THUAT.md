@@ -445,6 +445,9 @@ Mọi đường dẫn có tiền tố `/api/v1`. "→" là thân trả về. Mã
 | GET | `/admin/reviews?status=pending&page=` | AD | → `Page<Review & {doctor: DoctorBrief, created_at}>` |
 | PATCH | `/admin/reviews/{id}` | AD | `{status: "approved" \| "hidden"}` → phần tử trên. Vào/ra `approved` cập nhật `review_count`, `rating_sum`, `rating`, `rating_distribution` |
 | GET | `/admin/doctors?q=&department_id=&page=` | AD | → `Page<DoctorBrief & {active, accepts_bhyt, shifts: {weekday, session}[], upcoming_leaves: Leave[]}>` với `Leave = {id, date, session, reason}` |
+| POST | `/admin/departments` | AD | `{name, short_name, group, location, description, symptoms: string[]}` → 201 `Department`; `id` sinh từ tên · `VALIDATION_ERROR` khi trùng tên |
+| PATCH | `/admin/departments/{id}` | AD | các trường trên, đều tùy chọn → `Department` · `NOT_FOUND`. Không xóa khoa |
+| POST | `/admin/doctors` | AD | `{name, title, gender, department_id, years_experience, position, focus: string[], fee, accepts_bhyt, room, bio}` → 201 phần tử của `GET /admin/doctors`; chưa có ca và ảnh; `title` thuộc `GS.TS.BS`, `PGS.TS.BS`, `TS.BS`, `ThS.BS`, `BS.CKII`, `BS.CKI`, `BS` |
 | PATCH | `/admin/doctors/{id}` | AD | `{fee?, accepts_bhyt?, active?, bio?, force?: false}` → phần tử trên · `LEAVE_CONFLICT` nếu đổi `active` thành false khi còn lịch sắp tới mà `force` là false |
 | PUT | `/admin/doctors/{id}/shifts` | AD | `{shifts: {weekday, session}[], force?: false}` → phần tử trên · `LEAVE_CONFLICT` nếu bỏ ca còn lịch sắp tới mà `force` là false |
 | POST | `/admin/doctors/{id}/leaves/preview` | AD | `{date, session}` → `{affected: AffectedAppointment[]}` |
