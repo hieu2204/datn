@@ -78,6 +78,8 @@ services:
   api:
     <<: *api
     mem_limit: 512m
+    volumes:
+      - uploads:/srv/antam/uploads
     healthcheck:
       # /health trả 503 khi CSDL hỏng, urlopen coi đó là lỗi.
       test:
@@ -139,5 +141,6 @@ networks:
 
 volumes:
   pgdata:
+  uploads:
   caddy_data:
   caddy_config:

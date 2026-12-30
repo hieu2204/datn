@@ -23,6 +23,7 @@ import { cn } from "@/lib/cn";
 import { errorMessage, fieldErrors } from "@/lib/errors";
 import { formatDateLong, formatWeekdayNumber } from "@/lib/format";
 import { leaveSessionLabels, sessionLabels } from "@/lib/labels";
+import { PhotoUpload } from "./photo-upload";
 import { AFFECTED_SAVED, AffectedList, conflictAppointments, DOCTORS_KEY, hasShift, type AdminDoctor, type ShiftKey } from "./shared";
 
 type Part = "info" | "shifts" | "leaves";
@@ -41,11 +42,12 @@ function EditorContent({ doctor }: { doctor: AdminDoctor }) {
     <div className="p-5 sm:p-6">
       <div className="mb-3 flex items-center gap-4 rounded-16 bg-hero p-4">
         <DoctorAvatar doctor={doctor} size="lg" className="border-3 border-surface shadow-sm" />
-        <div>
+        <div className="flex min-w-0 flex-col gap-1">
           <p className="text-lg font-semibold">{doctor.display_name}</p>
           <p className="text-sm text-ink-muted">
             {doctor.department.name} · {doctor.room}
           </p>
+          <PhotoUpload doctor={doctor} />
         </div>
       </div>
       <Tabs<Part>

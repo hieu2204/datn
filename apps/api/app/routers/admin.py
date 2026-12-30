@@ -27,6 +27,7 @@ from app.schemas.admin import (
     ModerateReviewIn,
     OutboxPage,
     OverviewOut,
+    PhotoUpload,
     ServiceCreate,
     ServiceUpdate,
     SettingsOut,
@@ -37,7 +38,7 @@ from app.schemas.base import DateStr, Paging, SearchQuery
 from app.schemas.catalog import DepartmentOut
 from app.schemas.common import LeaveOut
 from app.services import admin as service
-from app.services import reviews
+from app.services import photos, reviews
 from app.services.booking import run_transaction
 
 router = APIRouter(prefix="/admin", tags=["admin"], route_class=DbRoute)
@@ -110,6 +111,19 @@ def create_doctor(actor: AdminActor, db: Db, body: DoctorCreate) -> AdminDoctor:
 @router.patch("/doctors/{doctor_id}")
 def update_doctor(actor: AdminActor, db: Db, doctor_id: str, body: DoctorUpdate) -> AdminDoctor:
     return run_transaction(db, lambda: service.update_doctor(db, actor, doctor_id, body))
+
+
+@router.put("/doctors/{doctor_id}/photo")
+def update_photo(actor: AdminActor, db: Db, doctor_id: str, body: PhotoUpload) -> AdminDoctor:
+    url = photos.save(body.image)
+    try:
+        with db.begin():
+            doctor, old = service.set_doctor_photo(db, actor, doctor_id, url)
+    except Exception:
+        photos.remove(url)
+        raise
+    photos.remove(old)
+    return doctor
 
 
 @router.put("/doctors/{doctor_id}/shifts")

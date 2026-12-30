@@ -223,6 +223,11 @@ class DoctorCreate(RequestModel):
     bio: Annotated[str, StringConstraints(max_length=5000)]
 
 
+class PhotoUpload(RequestModel):
+    # base64 của ảnh đã thu nhỏ ở trình duyệt; vừa trong giới hạn thân yêu cầu 1 MB.
+    image: Annotated[str, StringConstraints(min_length=1, max_length=900_000)]
+
+
 class ShiftsUpdate(RequestModel):
     shifts: Annotated[list[Shift], Field(max_length=14)]
     force: bool = False

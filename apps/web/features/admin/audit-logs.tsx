@@ -31,6 +31,7 @@ const actionLabels: Partial<Record<string, string>> = {
   "department.update": "Sửa khoa",
   "doctor.create": "Thêm bác sĩ",
   "doctor.update": "Sửa thông tin bác sĩ",
+  "doctor.photo": "Đổi ảnh bác sĩ",
   "doctor.shifts": "Đổi ca làm việc",
   "doctor.leave_create": "Thêm ngày nghỉ của bác sĩ",
   "doctor.leave_delete": "Xóa ngày nghỉ của bác sĩ",

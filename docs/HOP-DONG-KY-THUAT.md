@@ -354,6 +354,7 @@ Mọi đường dẫn có tiền tố `/api/v1`. "→" là thân trả về. Mã
 |---|---|---|---|
 | GET | `/health` | K | → `{status: "ok" \| "degraded", db: boolean, worker: boolean, server_now: Iso}`; CSDL hỏng trả 503 cùng thân; `worker` sai khi quá 60 giây không quét |
 | GET | `/hospital` | K | → `{name, type, address, hotline, emergency, email, hours: {weekday, saturday, sunday, emergency}, note, policies: {hold_minutes, book_ahead_days, max_reschedules, change_cancel_min_hours, no_show_after_minutes, no_show_lock: {count, window_days, lock_days}, max_upcoming_per_account, max_patient_profiles, review_window_days, payment}, stats: {doctors, departments, reviews, rating}, server_now}`; `policies` đọc từ `settings` |
+| GET | `/media/doctors/{file_name}` | K | ảnh bác sĩ đã tải lên (`image/webp`), lưu ở `UPLOAD_DIR` (mặc định `uploads/`) · `NOT_FOUND` |
 | GET | `/departments?q=` | K | → `{items: Department[]}` |
 | GET | `/departments/{id}` | K | → `Department & {doctors: DoctorCard[]}` · `NOT_FOUND` |
 | GET | `/doctors` | K | query: `q`, `department_id`, `date`, `session`, `title_group` (nhiều: `gs`,`ts`,`ths`,`ck`,`bs`), `gender` (nhiều), `fee_band` (nhiều: `lt250`,`250to400`,`gt400`), `accepts_bhyt`, `sort` (`earliest` mặc định, `rating`, `experience`, `fee_asc`), `page`, `page_size` → `Page<DoctorCard>`. Có `date`: chỉ giữ bác sĩ còn giờ trống ngày (buổi) đó, `next_slots` thuộc ngày đó. Không có: `next_slots` là ngày `open` gần nhất trong 7 ngày |
@@ -449,6 +450,7 @@ Mọi đường dẫn có tiền tố `/api/v1`. "→" là thân trả về. Mã
 | PATCH | `/admin/departments/{id}` | AD | các trường trên, đều tùy chọn → `Department` · `NOT_FOUND`. Không xóa khoa |
 | POST | `/admin/doctors` | AD | `{name, title, gender, department_id, years_experience, position, focus: string[], fee, accepts_bhyt, room, bio}` → 201 phần tử của `GET /admin/doctors`; chưa có ca và ảnh; `title` thuộc `GS.TS.BS`, `PGS.TS.BS`, `TS.BS`, `ThS.BS`, `BS.CKII`, `BS.CKI`, `BS` |
 | PATCH | `/admin/doctors/{id}` | AD | `{fee?, accepts_bhyt?, active?, bio?, force?: false}` → phần tử trên · `LEAVE_CONFLICT` nếu đổi `active` thành false khi còn lịch sắp tới mà `force` là false |
+| PUT | `/admin/doctors/{id}/photo` | AD | `{image}` (base64 của JPG, PNG, WebP; web thu nhỏ trước khi gửi) → phần tử trên. Máy chủ nén lại thành WebP (cạnh dài nhất 900 px), xóa ảnh tải lên cũ · `VALIDATION_ERROR`, `NOT_FOUND` |
 | PUT | `/admin/doctors/{id}/shifts` | AD | `{shifts: {weekday, session}[], force?: false}` → phần tử trên · `LEAVE_CONFLICT` nếu bỏ ca còn lịch sắp tới mà `force` là false |
 | POST | `/admin/doctors/{id}/leaves/preview` | AD | `{date, session}` → `{affected: AffectedAppointment[]}` |
 | POST | `/admin/doctors/{id}/leaves` | AD | `{date, session, reason, force?: false}` → 201 `Leave` · `LEAVE_CONFLICT`. `force=true` lưu ngày nghỉ, **không** tự hủy lịch |

@@ -13,6 +13,8 @@ COPY apps/api/app ./app
 COPY an-tam-data /srv/antam/an-tam-data
 
 RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin antam
+# Volume ảnh tải lên nhận quyền sở hữu từ thư mục này.
+RUN install -d -o antam /srv/antam/uploads
 USER 10001
 
 EXPOSE 8010

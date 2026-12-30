@@ -323,6 +323,15 @@ def freeze_clock(monkeypatch: pytest.MonkeyPatch) -> Callable[[datetime], None]:
     return apply
 
 
+@pytest.fixture(autouse=True)
+def upload_dir(monkeypatch: pytest.MonkeyPatch, tmp_path: Any) -> Any:
+    """Test không ghi ảnh vào thư mục uploads/ thật."""
+    from app.core.config import settings
+
+    monkeypatch.setattr(settings, "upload_dir", tmp_path)
+    return tmp_path
+
+
 @pytest.fixture
 def rate_limit_on(monkeypatch: pytest.MonkeyPatch) -> None:
     from app.core.config import settings

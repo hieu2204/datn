@@ -75,8 +75,25 @@ def dev_app():
     return create_app("dev")
 
 
+# Ảnh PNG 2x2 hợp lệ.
+PHOTO = (
+    "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAE0lEQVR4nGP8"
+    "//8/AwMDEwMYAAAkBgMBXaJOiAAAAABJRU5ErkJggg=="
+)
+
+
 @pytest.fixture
-def world(db, dev_app, login, new_client, make_account, make_patient, make_doctor, freeze_clock):
+def world(
+    upload_dir,
+    db,
+    dev_app,
+    login,
+    new_client,
+    make_account,
+    make_patient,
+    make_doctor,
+    freeze_clock,
+):
     """world(method, shape) → (người gọi, tham số đường dẫn, thân yêu cầu)."""
     freeze_clock(NOW)
 
@@ -245,6 +262,11 @@ def world(db, dev_app, login, new_client, make_account, make_patient, make_docto
             "services": "KB-THU",
             "mailbox": letter.id,
         }
+        photo = "0" * 32 + ".webp"
+        (upload_dir / "doctors").mkdir(exist_ok=True)
+        (upload_dir / "doctors" / photo).write_bytes(b"webp")
+        if shape == "/media/doctors/{}":
+            first["doctors"] = photo
         parts = shape.split("/")
         values = [
             leave.id if parts[index - 1] == "leaves" else first[parts[index - 1]]
@@ -254,6 +276,7 @@ def world(db, dev_app, login, new_client, make_account, make_patient, make_docto
         slot = {"doctor_id": minh_doctor.id, "starts_at": at("14:00", 1).isoformat()}
         doctor_body = {
             "PATCH /admin/doctors/{}": {"fee": 1000},
+            "PUT /admin/doctors/{}/photo": {"image": PHOTO},
             "PUT /admin/doctors/{}/shifts": {
                 "shifts": [{"weekday": 1, "session": "morning"}],
                 "force": True,

@@ -142,6 +142,23 @@ export interface paths {
         patch: operations["update_doctor_api_v1_admin_doctors__doctor_id__patch"];
         trace?: never;
     };
+    "/api/v1/admin/doctors/{doctor_id}/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Update Photo */
+        put: operations["update_photo_api_v1_admin_doctors__doctor_id__photo_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/doctors/{doctor_id}/shifts": {
         parameters: {
             query?: never;
@@ -1232,6 +1249,23 @@ export interface paths {
         };
         /** Export My Data */
         get: operations["export_my_data_api_v1_me_export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/media/doctors/{file_name}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Doctor Photo */
+        get: operations["doctor_photo_api_v1_media_doctors__file_name__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3873,6 +3907,11 @@ export interface components {
             /** Bhyt Number */
             bhyt_number?: string | null;
         };
+        /** PhotoUpload */
+        PhotoUpload: {
+            /** Image */
+            image: string;
+        };
         /** QueueItem */
         QueueItem: {
             doctor: components["schemas"]["DoctorBrief"];
@@ -4882,6 +4921,41 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["DoctorUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminDoctor"];
+                };
+            };
+            /** @description Lỗi, xem ErrorOut */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    update_photo_api_v1_admin_doctors__doctor_id__photo_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                doctor_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PhotoUpload"];
             };
         };
         responses: {
@@ -7266,6 +7340,35 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ExportOut"];
                 };
+            };
+            /** @description Lỗi, xem ErrorOut */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    doctor_photo_api_v1_media_doctors__file_name__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                file_name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Lỗi, xem ErrorOut */
             default: {

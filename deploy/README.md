@@ -68,6 +68,12 @@ mkdir -p ../backups && chmod 700 ../backups
 antam exec -T db pg_dump -U antam -d antam -Fc > ../backups/antam-$(date +%Y%m%d-%H%M%S).dump
 ```
 
+Ảnh bác sĩ tải lên nằm ngoài CSDL, sao lưu riêng:
+
+```bash
+antam exec -T api tar -C /srv/antam/uploads -czf - . > ../backups/anh-$(date +%Y%m%d-%H%M%S).tar.gz
+```
+
 Đặt lịch hằng ngày bằng cron, mã hóa và chép ra máy khác: tệp có dữ liệu cá nhân và **không** tự mã hóa. Bản sao lưu chưa phục hồi thử thì chưa tính là có. Thử trên máy cá nhân:
 
 ```powershell

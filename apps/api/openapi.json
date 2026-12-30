@@ -512,6 +512,58 @@
         }
       }
     },
+    "/api/v1/admin/doctors/{doctor_id}/photo": {
+      "put": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Update Photo",
+        "operationId": "update_photo_api_v1_admin_doctors__doctor_id__photo_put",
+        "parameters": [
+          {
+            "name": "doctor_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Doctor Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhotoUpload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminDoctor"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Lỗi, xem ErrorOut",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/admin/doctors/{doctor_id}/shifts": {
       "put": {
         "tags": [
@@ -4022,6 +4074,41 @@
                 }
               }
             }
+          },
+          "default": {
+            "description": "Lỗi, xem ErrorOut",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/media/doctors/{file_name}": {
+      "get": {
+        "tags": [
+          "media"
+        ],
+        "summary": "Doctor Photo",
+        "operationId": "doctor_photo_api_v1_media_doctors__file_name__get",
+        "parameters": [
+          {
+            "name": "file_name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "File Name"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
           },
           "default": {
             "description": "Lỗi, xem ErrorOut",
@@ -11885,6 +11972,22 @@
         "additionalProperties": false,
         "type": "object",
         "title": "PatientUpdate"
+      },
+      "PhotoUpload": {
+        "properties": {
+          "image": {
+            "type": "string",
+            "maxLength": 900000,
+            "minLength": 1,
+            "title": "Image"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "image"
+        ],
+        "title": "PhotoUpload"
       },
       "QueueItem": {
         "properties": {

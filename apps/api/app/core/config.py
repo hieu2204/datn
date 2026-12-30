@@ -33,6 +33,8 @@ class Settings(BaseSettings):
     smtp_from: str = ""
     smtp_security: Literal["starttls", "ssl", "none"] = "starttls"
     rate_limit_enabled: bool = True
+    # Ảnh quản trị viên tải lên; trên máy chủ là một volume riêng.
+    upload_dir: Path = ROOT_DIR / "uploads"
 
     @model_validator(mode="after")
     def reject_incomplete_smtp(self) -> "Settings":

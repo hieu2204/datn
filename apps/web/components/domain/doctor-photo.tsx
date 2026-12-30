@@ -21,7 +21,7 @@ export function DoctorPhoto({ name, src, sizes, className, priority = false }: D
   return (
     <div className={cn("relative shrink-0 overflow-hidden bg-hero", className)}>
       {hasPhoto ? (
-        <Image src={src} alt={`Ảnh minh họa ${name}`} fill sizes={sizes} preload={priority} onError={() => setFailedSrc(src)} className="object-cover object-top" />
+        <Image src={src} unoptimized={src.startsWith("/api/")} alt={`Ảnh minh họa ${name}`} fill sizes={sizes} preload={priority} onError={() => setFailedSrc(src)} className="object-cover object-top" />
       ) : (
         <span aria-hidden className="flex h-full items-center justify-center text-5xl font-semibold text-primary-600">
           {initials(name)}

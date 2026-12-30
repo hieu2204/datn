@@ -37,3 +37,6 @@ Thumbs.db
 .idea/
 .vscode/
 .claude/
+
+# Ảnh quản trị viên tải lên
+uploads/

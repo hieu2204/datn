@@ -30,7 +30,7 @@ export function Avatar({ name, src, size = "sm", tone = "muted", className }: Av
   const { box, px } = sizes[size];
   const shared = cn("shrink-0 rounded-full", box);
   if (src && src !== failedSrc) {
-    return <Image src={src} alt="" width={px} height={px} onError={() => setFailedSrc(src)} className={cn(shared, "bg-primary-50 object-cover", className)} />;
+    return <Image src={src} unoptimized={src.startsWith("/api/")} alt="" width={px} height={px} onError={() => setFailedSrc(src)} className={cn(shared, "bg-primary-50 object-cover", className)} />;
   }
   return (
     <span aria-hidden className={cn(shared, "inline-flex items-center justify-center font-semibold", tone === "primary" ? "bg-primary-50 text-primary-700" : "bg-muted text-ink", className)}>

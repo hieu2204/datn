@@ -110,7 +110,7 @@ def _doctors(db: Session, department_names: dict[str, str], *, ratings: bool) ->
         rows,
         refresh=(
             "name", "title", "display_name", "gender", "department_id", "years_experience",
-            "position", "focus", "photo_url", "career", "education", "room", "search_text",
+            "position", "focus", "career", "education", "room", "search_text",
         ),
     )  # fmt: skip
     shifts = [

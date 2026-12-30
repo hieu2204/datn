@@ -444,6 +444,17 @@ def update_doctor(db: Session, actor: Actor, doctor_id: str, body: DoctorUpdate)
     return _admin_doctors(db, [doctor])[0]
 
 
+def set_doctor_photo(
+    db: Session, actor: Actor, doctor_id: str, url: str
+) -> tuple[AdminDoctor, str | None]:
+    """Trả thêm ảnh cũ để xóa tệp sau khi giao dịch đã lưu."""
+    doctor = _lock_doctor(db, doctor_id)
+    old, doctor.photo_url = doctor.photo_url, url
+    audit.log(db, actor, "doctor.photo", "doctor", doctor_id, {})
+    db.flush()
+    return _admin_doctors(db, [doctor])[0], old
+
+
 def _waiting_appointments(db: Session, *conditions: Any) -> list[Appointment]:
     # Kể cả người đang trễ mà chưa bị tính vắng mặt, giống phạm vi đặt dấu.
     since = clock.now(db) - booking.no_show_wait(db)

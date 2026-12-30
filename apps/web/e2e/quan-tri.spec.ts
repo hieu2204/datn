@@ -30,10 +30,20 @@ test("thêm khoa và bác sĩ mới, người bệnh thấy ngay", async ({ open
   await expect(doctor).toBeHidden();
   await expect(admin.getByRole("table").getByText("BS Trần Thử Nghiệm")).toBeVisible();
 
+  // Tải ảnh: trình duyệt thu nhỏ, máy chủ nén lại và trang công khai hiện được.
+  await admin.getByRole("button", { name: "Sửa BS Trần Thử Nghiệm" }).click();
+  const editor = admin.getByRole("dialog", { name: "Sửa thông tin bác sĩ" });
+  await editor.getByTestId("anh-bac-si").setInputFiles("public/images/doctors/le-minh.webp");
+  await expect(editor.getByRole("button", { name: "Đổi ảnh" })).toBeVisible();
+  await admin.keyboard.press("Escape");
+
   const guest = await open(null, { expectHttp: [401] });
   await guest.goto("/chuyen-khoa/noi-tiet-thu");
   await expect(guest.getByRole("heading", { level: 1 })).toContainText("Nội tiết thử");
   await expect(guest.getByText("BS Trần Thử Nghiệm").first()).toBeVisible();
+  const photo = guest.locator('img[src*="/api/v1/media/doctors/"]').first();
+  await expect(photo).toBeVisible();
+  await expect.poll(() => photo.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
 });
 
 test("tạo nhân viên, đổi mật khẩu tạm, khóa tài khoản và xem lại trong nhật ký", async ({ open }) => {

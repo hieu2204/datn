@@ -38,6 +38,14 @@ try {
 }
 Write-Host "Saved $target ($size bytes, $($tables.Count) tables)"
 
+# Uploaded doctor photos live outside the database.
+$uploads = Join-Path $root 'uploads'
+if ($Database -eq 'antam' -and (Test-Path (Join-Path $uploads 'doctors\*'))) {
+    $photos = $target -replace '\.dump$', '-uploads.zip'
+    Compress-Archive -Path (Join-Path $uploads '*') -DestinationPath $photos
+    Write-Host "Saved $photos"
+}
+
 if ($Keep -gt 0) {
     # The date pattern keeps "antam" from matching dumps of "antam_test_x".
     $pattern = '^' + [regex]::Escape($Database) + '-\d{8}-\d{6}\.dump$'
