@@ -60,7 +60,7 @@ export function CheckIn() {
 
   return (
     <>
-      <PageHeader title="Check-in" icon={QrCode} tone="teal" description="Quét mã QR trong thư xác nhận hoặc ứng dụng của bệnh nhân" />
+      <PageHeader title="Check-in" icon={QrCode} tone="teal" description="Quét mã QR trên trang lịch hẹn của người bệnh" />
       <div className="mt-6 grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
         <div className="flex flex-col gap-5">
           <Card radius="lg" padding="none" className="overflow-hidden">

@@ -24,6 +24,7 @@ from app.schemas.admin_accounts import (
     TemporaryPassword,
 )
 from app.schemas.base import PageParams
+from app.services.account_removal import REMOVED_DOMAIN
 from app.services.auth import LOGIN_WINDOW, login_key
 from app.services.catalog import count_rows, invalid
 from app.services.staff import folded_sql
@@ -229,6 +230,8 @@ def disable_account(db: Session, actor: Actor, account_id: str) -> AdminAccount:
 
 def enable_account(db: Session, actor: Actor, account_id: str) -> AdminAccount:
     account = _lock(db, account_id)
+    if account.email.endswith(REMOVED_DOMAIN):
+        raise AppError(ErrorCode.INVALID_STATE, "Tài khoản này đã được chủ xóa, không mở lại được.")
     if account.status == AccountStatus.disabled:
         # Chưa từng xác thực email thì quay về bước chờ xác thực, không được bỏ qua.
         verified = account.email_verified_at is not None

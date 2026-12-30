@@ -278,6 +278,11 @@ def _department_search(department: Department) -> str:
     return fold(" ".join(words))
 
 
+def _doctor_search(doctor: Doctor, department_name: str) -> str:
+    words = ("bác sĩ", doctor.display_name, doctor.position, "khoa", department_name, *doctor.focus)
+    return fold(" ".join(words))
+
+
 def _department_out(db: Session, department: Department) -> DepartmentOut:
     count = db.scalar(
         select(func.count())
@@ -327,6 +332,10 @@ def update_department(
     for name, value in values.items():
         setattr(department, name, value)
     department.search_text = _department_search(department)
+    if "name" in values:
+        # Ô tìm bác sĩ có ghép tên khoa.
+        for doctor in db.scalars(select(Doctor).where(Doctor.department_id == department_id)):
+            doctor.search_text = _doctor_search(doctor, department.name)
     audit.log(db, actor, "department.update", "department", department_id, detail)
     db.flush()
     return _department_out(db, department)
@@ -338,7 +347,6 @@ def create_doctor(db: Session, actor: Actor, body: DoctorCreate) -> AdminDoctor:
     if department is None:
         raise invalid("department_id", "Không có khoa này")
     display_name = f"{body.title} {body.name}"
-    words = ("bác sĩ", display_name, body.position, "khoa", department.name, *body.focus)
     doctor = Doctor(
         id=_new_id(db, Doctor, body.name),
         display_name=display_name,
@@ -350,9 +358,10 @@ def create_doctor(db: Session, actor: Actor, body: DoctorCreate) -> AdminDoctor:
         review_count=0,
         rating_distribution=dict.fromkeys("54321", 0),
         active=True,
-        search_text=fold(" ".join(words)),
+        search_text="",
         **body.model_dump(),
     )
+    doctor.search_text = _doctor_search(doctor, department.name)
     db.add(doctor)
     db.flush()
     detail = audit.changes({}, {"display_name": display_name, "department_id": department.id})

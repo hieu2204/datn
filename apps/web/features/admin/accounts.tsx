@@ -320,7 +320,9 @@ function Manage({ account, onChanged, onIssued }: { account: Account; onChanged:
               }}
             />
           )}
-          {account.status === "disabled" ? (
+          {account.email.endsWith("@xoa.invalid") ? (
+            <p className="text-sm text-ink-muted">Người này đã tự xóa tài khoản nên không mở lại được.</p>
+          ) : account.status === "disabled" ? (
             <ConfirmDialog
               trigger={
                 <Button>

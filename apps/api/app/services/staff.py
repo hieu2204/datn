@@ -186,7 +186,8 @@ def list_day(
 def list_attention(db: Session, actor: Actor) -> list[StaffAppointment]:
     """Lịch cần gọi người bệnh để đổi hoặc hủy.
 
-    Lấy từ đầu hôm nay chứ không từ giờ hiện tại: quá giờ hẹn mà chưa ai gọi thì vẫn phải thấy.
+    Gồm cả lịch đã qua ngày: chưa ai đổi hay hủy thì nó vẫn đang "Đã xác nhận", phải thấy để đóng.
+    Lịch từ hôm nay đứng trước.
     """
     now = clock.now(db)
     day_start, _ = booking.day_bounds(clock.to_vn(now).date())
@@ -196,9 +197,8 @@ def list_attention(db: Session, actor: Actor) -> list[StaffAppointment]:
         .where(
             Appointment.needs_action_reason.is_not(None),
             Appointment.status == AppointmentStatus.confirmed,
-            Appointment.starts_at >= day_start,
         )
-        .order_by(Appointment.starts_at, Appointment.code)
+        .order_by(Appointment.starts_at < day_start, Appointment.starts_at, Appointment.code)
         .limit(ATTENTION_LIMIT)
     ).all()
     audit.log_view(db, actor, "list_attention", "appointment", "attention")
@@ -352,6 +352,10 @@ def book_at_counter(db: Session, actor: Actor, body: CounterBookingIn) -> StaffA
         patient = _find_patient(db, body.patient_id)
         if patient.account_id:
             booking.lock_account(db, patient.account_id)
+            # Trong lúc chờ khóa, người bệnh có thể vừa xóa tài khoản.
+            db.refresh(patient)
+            if patient.deleted_at:
+                raise AppError(ErrorCode.NOT_FOUND)
         now = clock.now(db)
     else:
         now = clock.now(db)

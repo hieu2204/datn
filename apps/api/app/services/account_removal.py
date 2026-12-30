@@ -36,6 +36,7 @@ _UPCOMING = (
     AppointmentStatus.in_progress,
 )
 REMOVED_NAME = "Tài khoản đã xóa"
+REMOVED_DOMAIN = "@xoa.invalid"
 
 
 def delete_own_account(db: Session, actor: Actor, password: str) -> None:
@@ -46,6 +47,9 @@ def delete_own_account(db: Session, actor: Actor, password: str) -> None:
     if not verify_password(account.password_hash, password):
         raise AppError(ErrorCode.INVALID_CREDENTIALS, "Mật khẩu không đúng.")
     rate_limit.refund(db, key, _WINDOW)
+    # Xóa rồi đăng ký lại không được là cách né khóa đặt lịch vì vắng mặt.
+    if account.booking_locked_until and account.booking_locked_until > clock.now(db):
+        raise invalid("password", "Tài khoản đang bị khóa đặt lịch, hết hạn khóa mới xóa được.")
 
     mine = Appointment.account_id == account.id
     upcoming = db.scalar(
@@ -95,7 +99,7 @@ def delete_own_account(db: Session, actor: Actor, password: str) -> None:
     )
 
     revoke_sessions(db, account.id)
-    account.email = f"da-xoa-{account.id}@xoa.invalid"
+    account.email = f"da-xoa-{account.id}{REMOVED_DOMAIN}"
     account.full_name = REMOVED_NAME
     account.phone = None
     account.google_sub = None

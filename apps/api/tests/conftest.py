@@ -56,6 +56,8 @@ def pytest_configure(config: pytest.Config) -> None:
         RATE_LIMIT_ENABLED="false",
         # Test không bao giờ được gọi API thật.
         ANTHROPIC_API_KEY="",
+        # Chi phí trong test tính theo model này, không theo AI_MODEL trong .env.
+        AI_MODEL="claude-opus-5-6",
         # .env của máy có thể bật gửi thật; test không được gửi thư ra ngoài.
         MAIL_MODE="outbox",
         SMTP_HOST="",

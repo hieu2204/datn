@@ -179,13 +179,13 @@ Migration Alembic: `0001_init`, `0002_google_sub`, `0003_account_admin`, `0004_c
 | `reviews` | id, doctor_id, appointment_id? (unique), account_id?, rating int, criteria jsonb, comment, author_label, visit_date date, status, moderated_by?, moderated_at?, created_at |
 | `kb_documents` | id, title, kind, status, ai_use, source_label, sources jsonb, summary, body_md, slug? (unique, chỉ `article`), department_id?, read_minutes?, image_url?, updated_at, updated_by? |
 | `kb_chunks` | id, document_id, position int, heading, content, search_text, ai_use, embedding vector(384)? (pgvector; trống khi không có mô hình) |
-
-Tìm tri thức: từ khóa (BM25) đủ căn cứ thì dùng luôn; chưa đủ thì trộn thứ hạng với độ gần nghĩa (`multilingual-e5-small` chạy tại chỗ, thư mục `EMBED_MODEL_DIR`, mặc định `models/e5-small`), và chỉ coi là trả lời được khi cosine ≥ 0,88. Thiếu mô hình thì chỉ dùng từ khóa. Đoạn `ai_use = none` không bao giờ có vector.
 | `conversations` | id, account_id?, guest_id?, title, triage_level, triage_pending bool, state jsonb, engine, model?, prompt_version, created_at, updated_at |
 | `messages` | id, conversation_id, seq int, role (`user`/`assistant`), content (đã che), payload jsonb, raw_content jsonb? (khối Claude, giữ nguyên), client_message_id?, engine?, stop_reason?, created_at; unique (conversation_id, seq), (conversation_id, client_message_id) |
 | `tool_logs` | id, conversation_id, message_id?, name, input jsonb, output jsonb, ok bool, error_code?, latency_ms int, created_at |
 | `ai_usage` | id, conversation_id?, account_id?, model, input_tokens, output_tokens, cache_read_tokens, cache_write_tokens, cost_usd numeric(10,6), status (`reserved`/`settled`/`failed`), created_at |
 | `audit_logs` | id, actor_id, actor_role, action, entity, entity_id, detail jsonb?, created_at |
+
+Tìm tri thức: từ khóa (BM25) đủ căn cứ thì dùng luôn; chưa đủ thì trộn thứ hạng với độ gần nghĩa (`multilingual-e5-small` chạy tại chỗ, thư mục `EMBED_MODEL_DIR`, mặc định `models/e5-small`), và chỉ coi là trả lời được khi cosine ≥ 0,88. Thiếu mô hình thì chỉ dùng từ khóa. Đoạn `ai_use = none` không bao giờ có vector.
 
 **Ràng buộc bắt buộc**
 - `slot_claims`: `CHECK (mod(extract(epoch from starts_at)::bigint, 900) = 0)`; unique `(account_id) WHERE expires_at IS NOT NULL`.
@@ -428,7 +428,7 @@ Mọi đường dẫn có tiền tố `/api/v1`. "→" là thân trả về. Mã
 | POST | `/staff/check-in` | LT | `{qr_token?: string, code?: string}` (đúng một; bỏ tiền tố `ANTAM:`) → `StaffAppointment` · `NOT_FOUND`, `CHECKIN_WRONG_DAY`, `CHECKIN_TOO_LATE`, `INVALID_STATE` |
 | POST | `/staff/appointments/{code}/cancel` | LT | `{reason (3..500)}` → `StaffAppointment` · `INVALID_STATE` (chỉ khi `confirmed` hoặc `checked_in`; đã hủy thì trả lại kết quả cũ) |
 | POST | `/staff/appointments/{code}/reschedule` | LT | `{starts_at, reason (3..500)}` → `StaffAppointment`; chỉ khi `confirmed`; trùng giờ cũ trả lại lịch, không đổi gì · `SLOT_TAKEN`, `SLOT_UNAVAILABLE`, `PATIENT_BUSY`, `INVALID_STATE`, `NOT_FOUND` |
-| GET | `/staff/attention` | LT | lịch cần xử lý từ đầu hôm nay, gần nhất trước → `{items: StaffAppointment[]}`, tối đa 200 |
+| GET | `/staff/attention` | LT | lịch cần xử lý: từ hôm nay (gần nhất trước), rồi lịch đã qua ngày chưa đóng → `{items: StaffAppointment[]}`, tối đa 200 |
 | POST | `/staff/patients/{patient_id}/phone` | LT | → `{phone: string \| null}` số đầy đủ, luôn ghi nhật ký `reveal_phone` · `NOT_FOUND` |
 | POST | `/staff/appointments/{code}/start` | LT, BS | → `StaffAppointment` · `DOCTOR_BUSY`, `INVALID_STATE` |
 | PUT | `/staff/appointments/{code}/note` | BS | `{doctor_note (≤2000)}` → `StaffAppointment` · `INVALID_STATE` (chỉ khi `in_progress`) |

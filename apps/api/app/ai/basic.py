@@ -249,6 +249,12 @@ class _Engine:
                 item.id: item
                 for item in db.scalars(select(Department).order_by(Department.sort_order))
             }
+            # Khoa mới chưa có trong từ điển: nhận theo tên và triệu chứng quản trị viên nhập.
+            self.added = {
+                item.id: [f"khoa {item.name}", f"bác sĩ {item.name}", *item.symptoms]
+                for item in self.departments.values()
+                if item.id not in symptoms.LEXICON
+            }
             self.doctors = [
                 nlu.DoctorName(row.id, row.name, row.display_name, row.department_id)
                 for row in db.execute(
@@ -259,10 +265,19 @@ class _Engine:
             ]
         self.when = nlu.parse_when(turn.text, self.today)
         self.named_doctors = nlu.find_doctors(turn.text, self.doctors)
-        self.department_id = symptoms.named_department(self.text)
+        self.department_id = symptoms.named_department(self.text) or self._named_added()
         # "bác sĩ Quyên khoa Mắt": tên khoa phân biệt hai người trùng tên.
         same = [item for item in self.named_doctors if item.department_id == self.department_id]
         self.named_doctors = same or self.named_doctors
+
+    def _named_added(self) -> str | None:
+        for department_id, (by_department, by_doctor, *_) in self.added.items():
+            if self.text.find(by_department.lower()) or self.text.find(by_doctor.lower()):
+                return department_id
+        return None
+
+    def _suggest_for(self, text: str) -> list[symptoms.Suggestion]:
+        return symptoms.suggest(text, self.added)
 
     # --- Tiện ích ---
 
@@ -397,7 +412,7 @@ class _Engine:
             self.when
             or self.named_doctors
             or self.department_id
-            or symptoms.suggest(self.turn.text)
+            or self._suggest_for(self.turn.text)
         ) or text.has(*_POLICY, *_PRICE, *_BOOK, *_MINE, _CHANGE)
         if busy or not short:
             return None
@@ -488,7 +503,7 @@ class _Engine:
         if self.locked:
             return Reply(lead)
         self.remember()
-        if symptoms.suggest(self.state.get("symptoms", "")):
+        if self._suggest_for(self.state.get("symptoms", "")):
             answer = self.suggest()
             answer.text = f"{lead} {answer.text}"
             return answer
@@ -634,7 +649,7 @@ class _Engine:
         if (
             text.has(_FOR_OTHERS)
             and not self.named_doctors
-            and not symptoms.suggest(self.turn.text)
+            and not self._suggest_for(self.turn.text)
         ):
             return self.for_others()
         if text.has(_CHANGE) or text.has(*_MINE):
@@ -684,7 +699,7 @@ class _Engine:
         if (
             text.has(_LIST_DEPARTMENTS)
             and not text.has(_UNSURE)
-            and not symptoms.suggest(self.turn.text)
+            and not self._suggest_for(self.turn.text)
         ):
             return self.list_departments()
         if name := self.unknown_department():
@@ -771,6 +786,9 @@ class _Engine:
         )
 
     def unknown_department(self) -> str | None:
+        # Khoa vừa được thêm thì không còn là khoa lạ.
+        if self.department_id:
+            return None
         match = self.text.find(
             "khoa (ung bướu|ung thư|tâm thần|tâm lý|truyền nhiễm|thẩm mỹ|dinh dưỡng|huyết học|phẫu thuật|ngoại|hồi sức|"
             "nam học|dị ứng|lão khoa|xạ trị|tiêm chủng|chấn thương chỉnh hình|lao)"
@@ -905,12 +923,12 @@ class _Engine:
     def remember(self) -> bool:
         """Gộp thông tin của tin này vào trí nhớ. True nếu tin có điều liên quan tới đặt khám."""
         state, text = self.state, self.turn.text
-        found = symptoms.suggest(text)
+        found = self._suggest_for(text)
         useful = False
         describes = bool(found) and any(item.matched for item in found)
         if describes and self.turn.action is None:
             previous = state.get("symptoms", "")
-            before = {item.department_id for item in symptoms.suggest(previous)}
+            before = {item.department_id for item in self._suggest_for(previous)}
             related = before & {item.department_id for item in found} or self.text.has(_ALSO)
             state["symptoms"] = f"{previous}. {text}"[-600:] if previous and related else text
             state["reason"] = text[:300]

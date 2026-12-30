@@ -1,5 +1,7 @@
 """Người bệnh tự xóa tài khoản."""
 
+from datetime import UTC, datetime
+
 from sqlalchemy import select
 
 from app.models import Account, Appointment, Patient
@@ -58,3 +60,16 @@ def test_refuses_wrong_password_and_upcoming_visits(
 
 def test_staff_cannot_use_it(login, make_account):
     assert _delete(login(make_account("admin"))).status_code == 403
+
+
+def test_locked_account_cannot_be_removed(db, login, make_account):
+    account = make_account(booking_locked_until=datetime(2099, 1, 1, tzinfo=UTC))
+    blocked = _delete(login(account))
+    assert "khóa đặt lịch" in blocked.json()["details"]["fields"]["password"]
+
+
+def test_admin_cannot_reopen_a_removed_account(login, make_account):
+    account = make_account()
+    assert _delete(login(account)).status_code == 204
+    reply = login(make_account("admin")).post(f"/api/v1/admin/accounts/{account.id}/enable")
+    assert reply.json()["code"] == "INVALID_STATE"

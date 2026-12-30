@@ -96,3 +96,17 @@ def test_upload_rejects_what_is_not_a_picture(login, client, make_doctor, upload
         assert admin.put(path, json={"image": data}).json()["code"] == "VALIDATION_ERROR"
     assert client.get("/api/v1/media/doctors/..%2F..%2F.env").status_code == 404
     assert not (upload_dir / "doctors").exists()
+
+
+def test_renaming_a_department_updates_doctor_search(login, client, make_doctor):
+    make_doctor()
+    admin = login("admin")
+    admin.post("/api/v1/admin/departments", json=DEPARTMENT)
+    admin.post("/api/v1/admin/doctors", json=DOCTOR | {"department_id": "noi-tiet"})
+    admin.patch("/api/v1/admin/departments/noi-tiet", json={"name": "Chuyển hóa"})
+
+    def found(word):
+        return [item["id"] for item in client.get(f"/api/v1/doctors?q={word}").json()["items"]]
+
+    assert found("chuyen hoa") == ["tran-thu"]
+    assert found("noi tiet") == []

@@ -205,7 +205,7 @@ Kết quả ngày 26/12/2026 trên máy phát triển (8 GB RAM); hai dòng đo 
 - Ở chế độ cơ bản, câu diễn đạt khác tài liệu phần lớn vẫn chưa được trả lời (19% trên bộ đo), vì ngưỡng gần nghĩa đặt cao để không trích nhầm.
 - Luật nhận dấu hiệu cấp cứu **chưa được người có chuyên môn y duyệt** và vẫn có thể bỏ sót. Các bài cẩm nang và nội dung BHYT đã dẫn nguồn nhưng chưa được người có chuyên môn duyệt.
 - Nhánh Claude mới được thử với máy chủ giả, chưa gọi API thật.
-- Gửi email qua SMTP mới thử với Gmail, chưa thử tên miền riêng. Chưa có hóa đơn, kết quả khám, quét QR bằng camera.
+- Gửi email qua SMTP mới thử với Gmail, chưa thử tên miền riêng. Chưa có hóa đơn, kết quả khám. Quét QR bằng camera chưa thử với máy ảnh thật.
 - Chưa thử trên Firefox, Safari và trình đọc màn hình.
 
 ## Cấu trúc
