@@ -35,6 +35,7 @@ class Settings(BaseSettings):
     rate_limit_enabled: bool = True
     # Ảnh quản trị viên tải lên; trên máy chủ là một volume riêng.
     upload_dir: Path = ROOT_DIR / "uploads"
+    embed_model_dir: Path = ROOT_DIR / "models" / "e5-small"
 
     @model_validator(mode="after")
     def reject_incomplete_smtp(self) -> "Settings":

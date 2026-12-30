@@ -80,6 +80,14 @@ antam exec -T api tar -C /srv/antam/uploads -czf - . > ../backups/anh-$(date +%Y
 .\scripts\restore.ps1 -File backups\antam-....dump -Database antam_test_restore
 ```
 
+## Tìm theo ngữ nghĩa
+
+Image `antam-api` đã tải sẵn mô hình embedding lúc build. Sau khi nâng cấp từ bản cũ, tính vector cho tài liệu đang có:
+
+```bash
+antam run --rm api python -m app.ai.embed_index
+```
+
 ## Cập nhật
 
 Sao lưu trước, rồi:

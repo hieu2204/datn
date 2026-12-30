@@ -77,7 +77,8 @@ services:
 
   api:
     <<: *api
-    mem_limit: 512m
+    # Gồm cả mô hình embedding nằm trong bộ nhớ.
+    mem_limit: 1g
     volumes:
       - uploads:/srv/antam/uploads
     healthcheck:

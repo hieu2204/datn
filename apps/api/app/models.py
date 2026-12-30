@@ -29,6 +29,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
+from sqlalchemy.types import UserDefinedType
 
 from app.enums import (
     AccountStatus,
@@ -74,6 +75,24 @@ def enum_type(enum: type[StrEnum], name: str | None = None) -> Enum:
         values_callable=lambda members: [member.value for member in members],
         name=name or enum.__name__.lower(),
     )
+
+
+class Vector(UserDefinedType[list[float]]):
+    """Kiểu `vector` của pgvector; chỉ ghi và so khoảng cách nên không cần thêm thư viện."""
+
+    cache_ok = True
+
+    def __init__(self, size: int) -> None:
+        self.size = size
+
+    def get_col_spec(self, **_: Any) -> str:
+        return f"vector({self.size})"
+
+    def bind_processor(self, dialect: Any) -> Any:
+        return lambda value: None if value is None else str([float(item) for item in value])
+
+    def result_processor(self, dialect: Any, coltype: Any) -> Any:
+        return lambda value: None if value is None else [float(v) for v in value[1:-1].split(",")]
 
 
 class Base(DeclarativeBase):
@@ -562,6 +581,8 @@ class KbChunk(Base):
     content: Mapped[str]
     search_text: Mapped[str]
     ai_use: Mapped[AiUse]
+    # Chỉ tải khi cần: đa số truy vấn không dùng tới.
+    embedding: Mapped[list[float] | None] = mapped_column(Vector(384), deferred=True)
 
 
 class Conversation(Base):

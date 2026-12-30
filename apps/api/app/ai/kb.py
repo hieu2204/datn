@@ -4,22 +4,24 @@
 import math
 import re
 from collections import Counter
-from dataclasses import dataclass
+from collections.abc import Sequence
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime, time
 from itertools import pairwise
 from pathlib import Path
 from typing import Any
 
 import yaml
-from sqlalchemy import delete, select
+from sqlalchemy import Float, delete, literal, select
 from sqlalchemy.orm import Session
 
+from app.ai import embed
 from app.ai.vn import Text, canon, words, words_of
 from app.core import clock, settings_store
 from app.core.config import ROOT_DIR
 from app.core.text import fold
 from app.enums import AiUse, KbKind, KbStatus
-from app.models import Department, KbChunk, KbDocument, new_id
+from app.models import Department, KbChunk, KbDocument, Vector, new_id
 from app.schemas.chat import SourceItem
 
 KNOWLEDGE_DIR = ROOT_DIR / "an-tam-data" / "knowledge"
@@ -120,6 +122,21 @@ def rebuild_chunks(db: Session, document: KbDocument) -> None:
         )
     )
     db.flush()
+    embed_chunks(db, document)
+
+
+def embed_chunks(db: Session, document: KbDocument) -> int:
+    """Tính vector cho các đoạn AI được dùng; không có mô hình thì bỏ qua."""
+    if not embed.available():
+        return 0
+    chunks = db.scalars(
+        select(KbChunk).where(KbChunk.document_id == document.id, KbChunk.ai_use != AiUse.none)
+    ).all()
+    texts = [f"{document.title}. {item.heading}. {plain_text(item.content)}" for item in chunks]
+    for chunk, vector in zip(chunks, embed.encode(texts, "passage"), strict=True):
+        chunk.embedding = vector
+    db.flush()
+    return len(chunks)
 
 
 def summarize(body_md: str) -> str:
@@ -262,6 +279,8 @@ class Hit:
     document: KbDocument
     score: float
     coverage: float
+    # Đủ gần về nghĩa dù ít trùng từ; chỉ đặt cho đoạn đứng đầu.
+    semantic: bool = False
 
 
 @dataclass(frozen=True)
@@ -272,6 +291,10 @@ class SearchResult:
 
 MIN_SCORE = 3.0
 MIN_COVERAGE = 0.5
+# Cosine tối thiểu để trả lời chỉ dựa vào nghĩa, đo bằng evals/run_retrieval.py. Câu ngoài phạm vi
+# lên tới 0,875 nên đặt cao: thà chưa trả lời còn hơn trích nhầm đoạn.
+MIN_SIMILARITY = 0.88
+_RRF_K = 10
 
 
 def _terms(tokens: list[str]) -> list[str]:
@@ -294,8 +317,11 @@ def _query_terms(query: str) -> tuple[list[str], list[str]]:
     return words_of(kept), added
 
 
-def search(db: Session, query: str, limit: int = 5) -> SearchResult:
-    """Đọc thẳng từ CSDL mỗi lần: kho chỉ vài chục đoạn, admin sửa là có hiệu lực ngay."""
+def search(db: Session, query: str, limit: int = 5, *, hybrid: bool = True) -> SearchResult:
+    """Đọc thẳng từ CSDL mỗi lần: kho chỉ vài chục đoạn, admin sửa là có hiệu lực ngay.
+
+    Từ khóa đủ căn cứ thì giữ nguyên kết quả; chưa đủ mới xét thêm độ gần nghĩa (nếu có mô hình).
+    """
     rows = db.execute(
         select(KbChunk, KbDocument)
         .join(KbDocument, KbDocument.id == KbChunk.document_id)
@@ -339,12 +365,58 @@ def search(db: Session, query: str, limit: int = 5) -> SearchResult:
             Hit(chunk, document, round(score * (0.5 + coverage / 2), 2), round(coverage, 2))
         )
     hits.sort(key=lambda hit: -hit.score)
-    best = hits[:limit]
-    return SearchResult(best, bool(best) and is_enough(best[0]))
+    if hits and is_enough(hits[0]):
+        return SearchResult(hits[:limit], True)
+    closeness = similarities(db, query) if hybrid else {}
+    if not closeness:
+        return SearchResult(hits[:limit], False)
+    return _blend(rows, hits, closeness, limit)
+
+
+def _blend(
+    rows: Sequence[Any], hits: list[Hit], closeness: dict[str, float], limit: int
+) -> SearchResult:
+    """Trộn hai bảng xếp hạng theo thứ hạng (reciprocal rank fusion), không so điểm khác thang."""
+    found = {hit.chunk.id: hit for hit in hits}
+    for chunk, document in rows:
+        if chunk.id in closeness:
+            found.setdefault(chunk.id, Hit(chunk, document, 0.0, 0.0))
+    fused: dict[str, float] = {}
+    by_meaning = sorted(closeness, key=closeness.__getitem__, reverse=True)
+    for ranking in ([hit.chunk.id for hit in hits], by_meaning):
+        for rank, chunk_id in enumerate(ranking, start=1):
+            fused[chunk_id] = fused.get(chunk_id, 0) + 1 / (_RRF_K + rank)
+    order = sorted(fused, key=fused.__getitem__, reverse=True)
+    nearest = by_meaning[0]
+    if closeness[nearest] < MIN_SIMILARITY:
+        return SearchResult([found[chunk_id] for chunk_id in order[:limit]], False)
+    order = [chunk_id for chunk_id in order if chunk_id != nearest]
+    first = replace(found[nearest], semantic=True)
+    return SearchResult([first, *(found[chunk_id] for chunk_id in order[: limit - 1])], True)
+
+
+def similarities(db: Session, query: str) -> dict[str, float]:
+    """Độ gần nghĩa (cosine) của câu hỏi với từng đoạn AI được dùng; rỗng khi không có mô hình."""
+    if not embed.available():
+        return {}
+    vector = literal(embed.encode([query], "query")[0], Vector(embed.SIZE))
+    distance = KbChunk.embedding.op("<=>", return_type=Float)(vector)
+    rows = db.execute(
+        select(KbChunk.id, distance)
+        .join(KbDocument, KbDocument.id == KbChunk.document_id)
+        .where(
+            KbChunk.embedding.is_not(None),
+            KbChunk.ai_use != AiUse.none,
+            KbDocument.ai_use != AiUse.none,
+        )
+    )
+    return {chunk_id: 1 - value for chunk_id, value in rows}
 
 
 def is_enough(hit: Hit) -> bool:
     # Bảng chọn khoa chứa rất nhiều từ thường gặp nên phải khớp gần hết câu hỏi.
+    if hit.semantic:
+        return True
     needed = 0.8 if hit.document.kind == KbKind.guide else MIN_COVERAGE
     return hit.score >= MIN_SCORE and hit.coverage >= needed
 

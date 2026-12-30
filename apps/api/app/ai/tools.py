@@ -180,7 +180,7 @@ def _search_knowledge(context: ToolContext, body: SearchKnowledge) -> ToolResult
         best = result.hits[0]
         hits = [
             hit
-            for hit in result.hits[:3]
+            for hit in result.hits[: 1 if best.semantic else 3]
             if hit is best or (hit.score >= best.score * 0.8 and hit.coverage >= best.coverage)
         ]
         items = []

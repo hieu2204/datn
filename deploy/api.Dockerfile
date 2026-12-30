@@ -11,6 +11,9 @@ COPY apps/api/alembic.ini ./
 COPY apps/api/alembic ./alembic
 COPY apps/api/app ./app
 COPY an-tam-data /srv/antam/an-tam-data
+# Mô hình tìm theo ngữ nghĩa (khoảng 135 MB), khóa phiên bản và kiểm mã băm. Hai biến giả chỉ để
+# đọc được cấu hình lúc build.
+RUN DATABASE_URL=postgresql://build APP_SECRET=build python -m app.ai.fetch_model
 
 RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin antam
 # Volume ảnh tải lên nhận quyền sở hữu từ thư mục này.

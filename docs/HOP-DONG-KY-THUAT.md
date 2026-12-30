@@ -178,7 +178,9 @@ Migration Alembic: `0001_init`, `0002_google_sub`, `0003_account_admin`, `0004_c
 | `notifications` | id, account_id, kind, title, body, link?, dedupe_key (unique), read_at?, created_at |
 | `reviews` | id, doctor_id, appointment_id? (unique), account_id?, rating int, criteria jsonb, comment, author_label, visit_date date, status, moderated_by?, moderated_at?, created_at |
 | `kb_documents` | id, title, kind, status, ai_use, source_label, sources jsonb, summary, body_md, slug? (unique, chỉ `article`), department_id?, read_minutes?, image_url?, updated_at, updated_by? |
-| `kb_chunks` | id, document_id, position int, heading, content, search_text, ai_use |
+| `kb_chunks` | id, document_id, position int, heading, content, search_text, ai_use, embedding vector(384)? (pgvector; trống khi không có mô hình) |
+
+Tìm tri thức: từ khóa (BM25) đủ căn cứ thì dùng luôn; chưa đủ thì trộn thứ hạng với độ gần nghĩa (`multilingual-e5-small` chạy tại chỗ, thư mục `EMBED_MODEL_DIR`, mặc định `models/e5-small`), và chỉ coi là trả lời được khi cosine ≥ 0,88. Thiếu mô hình thì chỉ dùng từ khóa. Đoạn `ai_use = none` không bao giờ có vector.
 | `conversations` | id, account_id?, guest_id?, title, triage_level, triage_pending bool, state jsonb, engine, model?, prompt_version, created_at, updated_at |
 | `messages` | id, conversation_id, seq int, role (`user`/`assistant`), content (đã che), payload jsonb, raw_content jsonb? (khối Claude, giữ nguyên), client_message_id?, engine?, stop_reason?, created_at; unique (conversation_id, seq), (conversation_id, client_message_id) |
 | `tool_logs` | id, conversation_id, message_id?, name, input jsonb, output jsonb, ok bool, error_code?, latency_ms int, created_at |

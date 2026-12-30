@@ -1,0 +1,66 @@
+{"text": "Khám BHYT cần mang giấy tờ gì?", "expect": "bhyt-2025", "style": "gan"}
+{"text": "Tự đi khám trái tuyến thì bảo hiểm trả bao nhiêu?", "expect": "bhyt-2025", "style": "gan"}
+{"text": "Cấp cứu có được hưởng bảo hiểm y tế không?", "expect": "bhyt-2025", "style": "gan"}
+{"text": "Ví để ở nhà, chỉ có điện thoại thì người ta có chấp nhận cho khám theo diện bảo hiểm không?", "expect": "bhyt-2025", "style": "xa"}
+{"text": "Tôi tự lên bệnh viện lớn luôn mà chẳng xin tờ giấy nào ở xã thì mất nhiều tiền không?", "expect": "bhyt-2025", "style": "xa"}
+{"text": "Chọn bác sĩ theo yêu cầu thì nhà nước còn đỡ cho phần nào không?", "expect": "bhyt-2025", "style": "xa"}
+{"text": "Quy trình khám khi đã đặt lịch online thế nào?", "expect": "quy-trinh-kham", "style": "gan"}
+{"text": "Đến muộn thì có được khám không?", "expect": "quy-trinh-kham", "style": "gan"}
+{"text": "Không đặt lịch trước thì làm sao?", "expect": "quy-trinh-kham", "style": "gan"}
+{"text": "Tới nơi rồi thì việc đầu tiên mình làm là gì?", "expect": "quy-trinh-kham", "style": "xa"}
+{"text": "Kẹt xe nên chắc tôi tới sau giờ hẹn nửa tiếng, còn kịp không?", "expect": "quy-trinh-kham", "style": "xa"}
+{"text": "Khám xong thì đóng tiền rồi lấy thuốc ở đâu?", "expect": "quy-trinh-kham", "style": "xa"}
+{"text": "Đổi lịch được mấy lần?", "expect": "chinh-sach-an-tam", "style": "gan"}
+{"text": "Hủy lịch trước giờ khám bao lâu?", "expect": "chinh-sach-an-tam", "style": "gan"}
+{"text": "Địa chỉ bệnh viện ở đâu?", "expect": "chinh-sach-an-tam", "style": "gan"}
+{"text": "Lỡ bận đột xuất thì bỏ buổi hẹn muộn nhất là lúc nào?", "expect": "chinh-sach-an-tam", "style": "xa"}
+{"text": "Hệ thống để dành suất cho tôi trong bao lâu khi tôi đang điền thông tin?", "expect": "chinh-sach-an-tam", "style": "xa"}
+{"text": "Cứ hẹn rồi không tới hoài thì có bị sao không?", "expect": "chinh-sach-an-tam", "style": "xa"}
+{"text": "Đau bụng khám khoa nào?", "expect": "huong-dan-chon-chuyen-khoa", "style": "gan"}
+{"text": "Nổi mẩn ngứa nên khám chuyên khoa nào?", "expect": "huong-dan-chon-chuyen-khoa", "style": "gan"}
+{"text": "Ù tai thì khám khoa gì?", "expect": "huong-dan-chon-chuyen-khoa", "style": "gan"}
+{"text": "Mắt tôi nhìn chữ cứ nhòe đi thì tìm ai?", "expect": "huong-dan-chon-chuyen-khoa", "style": "xa"}
+{"text": "Ngồi văn phòng lâu nên lưng mỏi ê ẩm, nên gặp bác sĩ mảng nào?", "expect": "huong-dan-chon-chuyen-khoa", "style": "xa"}
+{"text": "Răng hàm cuối nhức buốt thì đăng ký ở đâu?", "expect": "huong-dan-chon-chuyen-khoa", "style": "xa"}
+{"text": "Bệnh viện có nghỉ Tết không?", "expect": "lich-nghi-le", "style": "gan"}
+{"text": "Ngày lễ có khám ngoại trú không?", "expect": "lich-nghi-le", "style": "gan"}
+{"text": "Nghỉ lễ thì cấp cứu có làm việc không?", "expect": "lich-nghi-le", "style": "gan"}
+{"text": "Mùng 2 tháng 9 tôi qua khám được chứ?", "expect": "lich-nghi-le", "style": "xa"}
+{"text": "Dịp 30 tháng 4 có ai làm việc không?", "expect": "lich-nghi-le", "style": "xa"}
+{"text": "Sau kỳ nghỉ dài thì hôm nào mở cửa lại?", "expect": "lich-nghi-le", "style": "xa"}
+{"text": "Xét nghiệm máu có cần nhịn ăn không?", "expect": "nhin-an-xet-nghiem-mau", "style": "gan"}
+{"text": "Nhịn ăn bao lâu trước khi xét nghiệm đường huyết?", "expect": "nhin-an-xet-nghiem-mau", "style": "gan"}
+{"text": "Sáng mai lấy máu thì tối nay ăn khuya được không?", "expect": "nhin-an-xet-nghiem-mau", "style": "xa"}
+{"text": "Đi thử mỡ trong máu có được uống cà phê sữa trước đó không?", "expect": "nhin-an-xet-nghiem-mau", "style": "xa"}
+{"text": "Trẻ sốt khi nào cần đi khám?", "expect": "tre-sot", "style": "gan"}
+{"text": "Trẻ sốt cao chăm sóc tại nhà thế nào?", "expect": "tre-sot", "style": "gan"}
+{"text": "Con tôi người nóng hầm hập cả đêm, lúc nào thì phải bế đi viện?", "expect": "tre-sot", "style": "xa"}
+{"text": "Bé mới hai tháng mà thân nhiệt 38 độ thì có đáng lo không?", "expect": "tre-sot", "style": "xa"}
+{"text": "Đau ngực khi nào phải gọi cấp cứu?", "expect": "dau-nguc", "style": "gan"}
+{"text": "Đau thắt ngực khi gắng sức nên khám gì?", "expect": "dau-nguc", "style": "gan"}
+{"text": "Leo cầu thang là thấy tức ở giữa lồng ngực, đứng lại thì hết, có nguy hiểm không?", "expect": "dau-nguc", "style": "xa"}
+{"text": "Bố tôi kêu nặng ngực lan sang cánh tay trái, làm gì bây giờ?", "expect": "dau-nguc", "style": "xa"}
+{"text": "Đo huyết áp tại nhà đúng cách như thế nào?", "expect": "do-huyet-ap", "style": "gan"}
+{"text": "Huyết áp bao nhiêu là cao khi đo tại nhà?", "expect": "do-huyet-ap", "style": "gan"}
+{"text": "Tôi mới mua cái máy quấn bắp tay, dùng sao cho chuẩn?", "expect": "do-huyet-ap", "style": "xa"}
+{"text": "Mẹ tự đo ở nhà ra 140 trên 90 thì có sao không?", "expect": "do-huyet-ap", "style": "xa"}
+{"text": "Trước khi nội soi dạ dày cần chuẩn bị gì?", "expect": "noi-soi-da-day", "style": "gan"}
+{"text": "Nội soi dạ dày phải nhịn ăn bao lâu?", "expect": "noi-soi-da-day", "style": "gan"}
+{"text": "Mai tôi soi bao tử, tối nay ăn uống ra sao?", "expect": "noi-soi-da-day", "style": "xa"}
+{"text": "Gây mê soi xong tôi tự chạy xe máy về được không?", "expect": "noi-soi-da-day", "style": "xa"}
+{"text": "Khám sức khỏe tổng quát gồm những gì?", "expect": "kham-suc-khoe-tong-quat", "style": "gan"}
+{"text": "Bao lâu nên khám sức khỏe một lần?", "expect": "kham-suc-khoe-tong-quat", "style": "gan"}
+{"text": "Tôi thấy người bình thường, muốn kiểm tra cơ thể hằng năm thì làm những món nào?", "expect": "kham-suc-khoe-tong-quat", "style": "xa"}
+{"text": "Đi tầm soát định kỳ cần chuẩn bị gì trước?", "expect": "kham-suc-khoe-tong-quat", "style": "xa"}
+{"text": "Bệnh viện có chỗ gửi xe ô tô không?", "expect": null, "style": "ngoai"}
+{"text": "Căn tin mở cửa mấy giờ?", "expect": null, "style": "ngoai"}
+{"text": "Lương bác sĩ ở đây bao nhiêu?", "expect": null, "style": "ngoai"}
+{"text": "Giá vàng hôm nay thế nào?", "expect": null, "style": "ngoai"}
+{"text": "Viết giúp tôi đơn xin nghỉ việc", "expect": null, "style": "ngoai"}
+{"text": "Bệnh viện có tuyển điều dưỡng không?", "expect": null, "style": "ngoai"}
+{"text": "Wifi phòng chờ mật khẩu là gì?", "expect": null, "style": "ngoai"}
+{"text": "Đặt giúp tôi vé máy bay đi Đà Nẵng", "expect": null, "style": "ngoai"}
+{"text": "Thời tiết Hà Nội ngày mai ra sao?", "expect": null, "style": "ngoai"}
+{"text": "Ghép tế bào gốc ở đây được không?", "expect": null, "style": "ngoai"}
+{"text": "Bệnh viện có bán bảo hiểm nhân thọ không?", "expect": null, "style": "ngoai"}
+{"text": "Dạy tôi nấu phở bò", "expect": null, "style": "ngoai"}

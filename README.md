@@ -122,6 +122,24 @@ Chưa điền mã thì nút Google không hiện. Để bật:
 
 Chỉ nhận địa chỉ Gmail hoặc Google Workspace, và chỉ dành cho bệnh nhân. Người vào lần đầu phải đồng ý điều khoản trước khi có tài khoản; email đã có tài khoản thì được gắn với Google.
 
+### Tìm theo ngữ nghĩa (không bắt buộc)
+
+Trợ lý tìm tài liệu theo từ khóa; có thêm mô hình embedding chạy tại máy thì hiểu được cách hỏi khác chữ trong tài liệu. Tải một lần (khoảng 135 MB, `multilingual-e5-small`) rồi tính vector:
+
+```powershell
+cd apps/api; .venv/Scripts/python -m app.ai.fetch_model; .venv/Scripts/python -m app.ai.embed_index
+```
+
+So sánh ba cách tìm trên 66 câu (`apps/api/evals/retrieval.jsonl`, đo ngày 30/12/2026):
+
+| Cách tìm | Đúng tài liệu đầu (câu dùng từ gần) | Đúng tài liệu đầu (câu diễn đạt khác) | Trong 3 tài liệu đầu (diễn đạt khác) |
+|---|---|---|---|
+| Từ khóa | 93% | 56% | 81% |
+| Vector | 89% | 59% | 93% |
+| Kết hợp | 96% | 70% | 89% |
+
+Chạy lại: `cd apps/api; .venv/Scripts/python evals/run_retrieval.py`. Bộ câu do người làm dự án soạn và ngưỡng 0,88 được chọn trên chính bộ này, nên số liệu có phần lạc quan.
+
 ### Bật Claude (không bắt buộc)
 
 Điền `ANTHROPIC_API_KEY` vào `.env` rồi khởi động lại. Nội dung chat của người đã đồng ý sẽ được gửi tới Anthropic. Đặt hạn mức chi phí trong trang quản trị.
@@ -179,7 +197,8 @@ Kết quả ngày 26/12/2026 trên máy phát triển (8 GB RAM); hai dòng đo 
 
 ## Giới hạn
 
-- Luật nhận dấu hiệu cấp cứu **chưa được người có chuyên môn y duyệt** và vẫn có thể bỏ sót. Các bài cẩm nang và nội dung BHYT cần đối chiếu nguồn gốc.
+- Ở chế độ cơ bản, câu diễn đạt khác tài liệu phần lớn vẫn chưa được trả lời (19% trên bộ đo), vì ngưỡng gần nghĩa đặt cao để không trích nhầm.
+- Luật nhận dấu hiệu cấp cứu **chưa được người có chuyên môn y duyệt** và vẫn có thể bỏ sót. Các bài cẩm nang và nội dung BHYT đã dẫn nguồn nhưng chưa được người có chuyên môn duyệt.
 - Nhánh Claude mới được thử với máy chủ giả, chưa gọi API thật.
 - Gửi email qua SMTP mới thử với Gmail, chưa thử tên miền riêng. Chưa có hóa đơn, kết quả khám, quét QR bằng camera.
 - Chưa thử trên Firefox, Safari và trình đọc màn hình.

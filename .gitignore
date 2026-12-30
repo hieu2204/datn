@@ -40,3 +40,6 @@ Thumbs.db
 
 # Ảnh quản trị viên tải lên
 uploads/
+
+# Mô hình embedding tải bằng app.ai.fetch_model
+models/

@@ -332,6 +332,14 @@ def upload_dir(monkeypatch: pytest.MonkeyPatch, tmp_path: Any) -> Any:
     return tmp_path
 
 
+@pytest.fixture(autouse=True)
+def no_embedding_model(monkeypatch: pytest.MonkeyPatch, tmp_path: Any) -> None:
+    """Kết quả test không phụ thuộc máy có tải mô hình embedding hay chưa."""
+    from app.core.config import settings
+
+    monkeypatch.setattr(settings, "embed_model_dir", tmp_path / "khong-co-mo-hinh")
+
+
 @pytest.fixture
 def rate_limit_on(monkeypatch: pytest.MonkeyPatch) -> None:
     from app.core.config import settings
