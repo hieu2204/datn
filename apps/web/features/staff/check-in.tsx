@@ -17,6 +17,7 @@ import type { StaffAppointment } from "@/lib/api/types";
 import { errorMessage } from "@/lib/errors";
 import { formatDayMonth, formatTime } from "@/lib/format";
 import { QuickActions } from "./actions";
+import { QrScanner } from "./qr-scanner";
 import { LiveStatus, PatientCell, personFacts } from "./cells";
 import { STAFF_KEY, useQueue } from "./queries";
 
@@ -70,7 +71,7 @@ export function CheckIn() {
               </span>
               <div>
                 <h2 className="text-xl font-semibold">Sẵn sàng quét</h2>
-                <p className="mt-1 text-sm text-on-dark-muted">Đưa mã QR vào máy quét tại quầy. Bệnh nhân không có mã thì nhập tay bên dưới.</p>
+                <p className="mt-1 text-sm text-on-dark-muted">Dùng máy quét tại quầy hoặc camera. Bệnh nhân không có mã thì nhập tay bên dưới.</p>
               </div>
             </div>
             <form
@@ -98,6 +99,7 @@ export function CheckIn() {
               <Button type="submit" size="lg" fullWidth data-testid="checkin-submit" loading={mutation.isPending} disabled={!text.trim()}>
                 Check-in
               </Button>
+              <QrScanner accept={QR_PREFIX} disabled={mutation.isPending} onFound={(value) => mutation.mutate(value)} />
               <p className="text-13 text-ink-muted">Máy quét ra chữ lạ? Chuyển bộ gõ sang tiếng Anh rồi quét lại.</p>
             </form>
           </Card>
