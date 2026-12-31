@@ -218,17 +218,3 @@
   scrollbar-width: none;
   &::-webkit-scrollbar { display: none; }
 }
-
-/* In phiếu thu, đơn thuốc: chỉ giữ khối đang được in (xem lib/print.ts) và các khối bọc nó. */
-@media print {
-  /* Khối bọc ngoài bỏ chia cột để phiếu trải hết khổ giấy. */
-  body:has([data-printing]) :has([data-printing]) {
-    display: block !important;
-    width: auto !important;
-    max-width: none !important;
-  }
-  body:has([data-printing]) *:not([data-printing], [data-printing] *, :has([data-printing])),
-  [data-printing] button {
-    display: none !important;
-  }
-}

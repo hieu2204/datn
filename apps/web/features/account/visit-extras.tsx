@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CalendarPlus, Printer } from "lucide-react";
+import { CalendarPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/choice";
 import { ErrorState } from "@/components/ui/states";
@@ -9,7 +9,6 @@ import { toastError } from "@/components/ui/toast";
 import { api } from "@/lib/api/client";
 import type { Appointment } from "@/lib/api/types";
 import { formatDateTime } from "@/lib/format";
-import { printArea } from "@/lib/print";
 import { appointmentKey } from "./queries";
 
 /** Kết quả khám và đơn thuốc; bác sĩ chưa ghi thì không hiện gì. */
@@ -23,8 +22,7 @@ export function ResultPanel({ appointment }: { appointment: Appointment }) {
   const result = data?.result;
   if (!result) return null;
   return (
-    <section className="print-area rounded-lg border border-line bg-surface p-5 shadow-xs lg:p-6" data-testid="visit-result">
-      <p className="hidden text-sm font-semibold print:block">Bệnh viện An Tâm</p>
+    <section className="rounded-lg border border-line bg-surface p-5 shadow-xs lg:p-6" data-testid="visit-result">
       <h2 className="text-lg font-semibold">Kết quả khám · {appointment.patient.full_name}</h2>
       <p className="mb-3 text-13 text-ink-muted">
         Lịch {code} · {formatDateTime(appointment.starts_at)} · {appointment.doctor.display_name}
@@ -57,10 +55,6 @@ export function ResultPanel({ appointment }: { appointment: Appointment }) {
           <p className="text-sm whitespace-pre-line wrap-break-word">{result.advice}</p>
         </>
       )}
-      <Button variant="secondary" className="mt-4" onClick={(event) => printArea(event.currentTarget)}>
-        <Printer aria-hidden />
-        In kết quả
-      </Button>
     </section>
   );
 }

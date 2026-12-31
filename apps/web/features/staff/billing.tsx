@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Banknote, Printer, QrCode, ReceiptText, Undo2, X } from "lucide-react";
+import { Banknote, QrCode, ReceiptText, Undo2, X } from "lucide-react";
 import { useState } from "react";
 import { ReceiptLines, TransferQr } from "@/components/domain/receipt";
 import { PageHeader } from "@/components/layout/page-header";
@@ -18,7 +18,6 @@ import type { PaymentView } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
 import { errorMessage } from "@/lib/errors";
 import { formatDateTime, formatMoney, formatTime } from "@/lib/format";
-import { printArea } from "@/lib/print";
 import { STAFF_KEY, useBilling, useReceipt } from "./queries";
 
 const statusText = { paid: "Đã thu", pending: "Chờ chuyển khoản", cancelled: "Chưa thu", expired: "Chưa thu" } as const;
@@ -132,8 +131,7 @@ function ReceiptPanel({ code }: { code: string }) {
   const error = create.error ?? cancel.error;
 
   return (
-    <Card radius="lg" role="region" aria-label="Phiếu thu" className="print-area xl:sticky xl:top-8">
-      <p className="hidden text-sm font-semibold print:block">Bệnh viện An Tâm</p>
+    <Card radius="lg" role="region" aria-label="Phiếu thu" className="xl:sticky xl:top-8">
       <h2 className="text-lg font-semibold">Phiếu thu · {view.patient_name}</h2>
       <p className="mb-3 text-13 text-ink-muted tabular-nums">{view.code}</p>
       <ReceiptLines lines={lines} amount={amount} />
@@ -207,13 +205,8 @@ function ReceiptPanel({ code }: { code: string }) {
           />
         </div>
       )}
-      {payment?.status === "paid" && (
+      {payment?.status === "paid" && view.can_void && (
         <div className="mt-4 flex flex-col gap-2.5">
-          <Button variant="secondary" onClick={(event) => printArea(event.currentTarget)}>
-            <Printer aria-hidden />
-            In phiếu
-          </Button>
-          {view.can_void && (
             <ConfirmDialog
               trigger={
                 <Button variant="secondary" data-testid="payment-void">
@@ -234,7 +227,6 @@ function ReceiptPanel({ code }: { code: string }) {
                 <Input maxLength={300} value={reason} onChange={(event) => setReason(event.target.value)} />
               </Field>
             </ConfirmDialog>
-          )}
         </div>
       )}
       {payment?.status === "pending" && (
