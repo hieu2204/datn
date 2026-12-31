@@ -49,6 +49,8 @@ from app.enums import (
     MessageRole,
     OtpPurpose,
     OutboxStatus,
+    PaymentMethod,
+    PaymentStatus,
     Relation,
     ReviewStatus,
     Role,
@@ -132,6 +134,8 @@ class Base(DeclarativeBase):
             MessageRole,
             OtpPurpose,
             OutboxStatus,
+            PaymentMethod,
+            PaymentStatus,
             Relation,
             ReviewStatus,
             Role,
@@ -479,6 +483,63 @@ class AppointmentEvent(Base):
     hold_id: Mapped[str | None] = mapped_column(unique=True)
     data: Mapped[dict[str, Any]] = mapped_column(default=dict)
     at: Mapped[dt.datetime]
+
+
+class AppointmentService(Base):
+    """Dịch vụ bác sĩ ghi đã làm. Tên và giá chụp lúc ghi."""
+
+    __tablename__ = "appointment_services"
+    __table_args__ = (
+        UniqueConstraint("appointment_id", "service_code"),
+        CheckConstraint("price >= 0", name="price_not_negative"),
+        CheckConstraint("quantity > 0", name="quantity_positive"),
+    )
+
+    id: Mapped[StrPk]
+    appointment_id: Mapped[str] = fk("appointments.id", "CASCADE", index=True)
+    service_code: Mapped[str]
+    name: Mapped[str]
+    price: Mapped[int]
+    quantity: Mapped[int]
+    created_by: Mapped[str | None] = fk("accounts.id", "SET NULL")
+    created_at: Mapped[dt.datetime]
+
+
+class Payment(Base):
+    """Phiếu thu. `amount` là số ghi trên phiếu, `charge_amount` là số QR thật sự thu."""
+
+    __tablename__ = "payments"
+    __table_args__ = (
+        Index(
+            "uq_payments_one_active",
+            "appointment_id",
+            unique=True,
+            postgresql_where=text("status IN ('pending', 'paid')"),
+        ),
+        CheckConstraint("amount >= 0", name="amount_not_negative"),
+    )
+
+    id: Mapped[StrPk]
+    appointment_id: Mapped[str] = fk("appointments.id", "CASCADE", index=True)
+    items: Mapped[list[Any]] = mapped_column(JSONB)
+    amount: Mapped[int]
+    charge_amount: Mapped[int]
+    method: Mapped[PaymentMethod]
+    status: Mapped[PaymentStatus]
+    note: Mapped[str | None]
+    order_code: Mapped[int | None] = mapped_column(BigInteger, unique=True)
+    payment_link_id: Mapped[str | None]
+    qr_code: Mapped[str | None]
+    bin: Mapped[str | None]
+    account_number: Mapped[str | None]
+    account_name: Mapped[str | None]
+    description: Mapped[str | None]
+    # Giờ thật (không phải đồng hồ nghiệp vụ): payOS tính hạn theo giờ thật.
+    expires_at: Mapped[dt.datetime | None]
+    checked_at: Mapped[dt.datetime | None]
+    paid_at: Mapped[dt.datetime | None]
+    created_by: Mapped[str | None] = fk("accounts.id", "SET NULL")
+    created_at: Mapped[dt.datetime]
 
 
 class BookingCounter(Base):

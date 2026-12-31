@@ -152,6 +152,18 @@ class MailKind(StrEnum):
     booking_affected = "booking_affected"
 
 
+class PaymentStatus(StrEnum):
+    pending = "pending"
+    paid = "paid"
+    cancelled = "cancelled"
+    expired = "expired"
+
+
+class PaymentMethod(StrEnum):
+    cash = "cash"
+    qr = "qr"
+
+
 class ActionReason(StrEnum):
     """Vì sao một lịch hẹn cần xử lý: bệnh viện đổi lịch làm việc sau khi đã nhận đặt."""
 

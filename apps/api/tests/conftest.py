@@ -63,6 +63,11 @@ def pytest_configure(config: pytest.Config) -> None:
         SMTP_HOST="",
         GOOGLE_CLIENT_ID="",
         GOOGLE_CLIENT_SECRET="",
+        # Test không được gọi payOS thật; test thanh toán dùng client giả.
+        PAYOS_CLIENT_ID="",
+        PAYOS_API_KEY="",
+        PAYOS_CHECKSUM_KEY="",
+        PAYOS_TEST_AMOUNT="",
     )
 
 

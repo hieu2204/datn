@@ -24,6 +24,7 @@ from app.models import (
     Otp,
     Outbox,
     Patient,
+    Payment,
     Review,
     SlotClaim,
 )
@@ -82,6 +83,7 @@ def delete_own_account(db: Session, actor: Actor, password: str) -> None:
     db.execute(
         update(Appointment).where(mine).values(reason=None, cancel_reason=None, remind_email=False)
     )
+    db.execute(update(Payment).where(Payment.appointment_id.in_(appointment_ids)).values(note=None))
     for event in db.scalars(
         select(AppointmentEvent).where(AppointmentEvent.appointment_id.in_(appointment_ids))
     ):

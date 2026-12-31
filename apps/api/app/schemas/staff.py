@@ -4,7 +4,14 @@ from typing import Annotated, Literal
 
 from pydantic import Field, StringConstraints, model_validator
 
-from app.enums import ActionReason, AppointmentStatus, Channel, DayStatus, Gender
+from app.enums import (
+    ActionReason,
+    AppointmentStatus,
+    Channel,
+    DayStatus,
+    Gender,
+    PaymentStatus,
+)
 from app.schemas.base import (
     BhytNumber,
     DateStr,
@@ -17,6 +24,7 @@ from app.schemas.base import (
     ResponseModel,
 )
 from app.schemas.common import DayOut, DoctorBrief
+from app.schemas.payment import PaymentOut, ServiceLine
 
 DoctorNote = Annotated[str, StringConstraints(max_length=2000)]
 
@@ -45,7 +53,22 @@ class StaffAppointment(ResponseModel):
     checked_in_at: Iso | None
     started_at: Iso | None
     completed_at: Iso | None
+    services: list[ServiceLine]
+    payment_status: PaymentStatus | None
+    can_edit_services: bool
     allowed_actions: list[Literal["check_in", "cancel", "reschedule", "start", "note", "complete"]]
+
+
+class BillingItem(ResponseModel):
+    appointment: StaffAppointment
+    amount: int
+    payment: PaymentOut | None
+
+
+class BillingList(ResponseModel):
+    items: list[BillingItem]
+    date: DateStr
+    qr_enabled: bool
 
 
 class ChannelStats(ResponseModel):

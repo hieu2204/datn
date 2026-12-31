@@ -8,7 +8,9 @@ from app.core.db import Db, DbRoute
 from app.core.permissions import DoctorActor, ReceptionistActor, StaffActor
 from app.enums import AppointmentStatus
 from app.schemas.base import DateStr, Paging
+from app.schemas.payment import PaymentIn, PaymentView, ServicesIn
 from app.schemas.staff import (
+    BillingList,
     CancelVisitIn,
     CheckInIn,
     CounterBookingIn,
@@ -25,7 +27,7 @@ from app.schemas.staff import (
     StaffPatientList,
     StaffSearchIn,
 )
-from app.services import staff
+from app.services import payments, staff
 from app.services.booking import run_transaction
 
 router = APIRouter(prefix="/staff", tags=["staff"], route_class=DbRoute)
@@ -102,6 +104,35 @@ def save_note(actor: DoctorActor, db: Db, code: str, body: NoteIn) -> StaffAppoi
 @router.post("/appointments/{code}/complete")
 def complete_visit(actor: DoctorActor, db: Db, code: str, body: NoteIn) -> StaffAppointment:
     return run_transaction(db, lambda: staff.complete_visit(db, actor, code, body.doctor_note))
+
+
+@router.put("/appointments/{code}/services")
+def save_services(actor: DoctorActor, db: Db, code: str, body: ServicesIn) -> StaffAppointment:
+    return run_transaction(db, lambda: staff.save_services(db, actor, code, body.items))
+
+
+@router.get("/payments")
+def list_billing(actor: ReceptionistActor, db: Db, date: DateStr | None = None) -> BillingList:
+    with db.begin():
+        return staff.list_billing(db, actor, date)
+
+
+@router.get("/appointments/{code}/payment")
+def get_receipt(actor: ReceptionistActor, db: Db, code: str) -> PaymentView:
+    find = staff.locked_visit(actor, code)
+    payments.refresh_appointment(db, find)
+    with db.begin():
+        return payments.view(db, find(db))
+
+
+@router.post("/appointments/{code}/payment", status_code=201)
+def create_receipt(actor: ReceptionistActor, db: Db, code: str, body: PaymentIn) -> PaymentView:
+    return payments.create_receipt(db, actor, staff.locked_visit(actor, code), body)
+
+
+@router.post("/appointments/{code}/payment/cancel")
+def cancel_receipt(actor: ReceptionistActor, db: Db, code: str) -> PaymentView:
+    return payments.cancel_qr(db, actor, staff.locked_visit(actor, code))
 
 
 @router.get("/queue")

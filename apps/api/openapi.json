@@ -2122,6 +2122,48 @@
         }
       }
     },
+    "/api/v1/appointments/{code}/payment": {
+      "get": {
+        "tags": [
+          "appointments"
+        ],
+        "summary": "Get My Receipt",
+        "operationId": "get_my_receipt_api_v1_appointments__code__payment_get",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Code"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentView"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Lỗi, xem ErrorOut",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/appointments/{code}/cancel": {
       "post": {
         "tags": [
@@ -5012,6 +5054,242 @@
         }
       }
     },
+    "/api/v1/staff/appointments/{code}/services": {
+      "put": {
+        "tags": [
+          "staff"
+        ],
+        "summary": "Save Services",
+        "operationId": "save_services_api_v1_staff_appointments__code__services_put",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Code"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ServicesIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffAppointment"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Lỗi, xem ErrorOut",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/payments": {
+      "get": {
+        "tags": [
+          "staff"
+        ],
+        "summary": "List Billing",
+        "operationId": "list_billing_api_v1_staff_payments_get",
+        "parameters": [
+          {
+            "name": "date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Lỗi, xem ErrorOut",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/appointments/{code}/payment": {
+      "get": {
+        "tags": [
+          "staff"
+        ],
+        "summary": "Get Receipt",
+        "operationId": "get_receipt_api_v1_staff_appointments__code__payment_get",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Code"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentView"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Lỗi, xem ErrorOut",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "staff"
+        ],
+        "summary": "Create Receipt",
+        "operationId": "create_receipt_api_v1_staff_appointments__code__payment_post",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Code"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentView"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Lỗi, xem ErrorOut",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/appointments/{code}/payment/cancel": {
+      "post": {
+        "tags": [
+          "staff"
+        ],
+        "summary": "Cancel Receipt",
+        "operationId": "cancel_receipt_api_v1_staff_appointments__code__payment_cancel_post",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Code"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentView"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Lỗi, xem ErrorOut",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/staff/queue": {
       "get": {
         "tags": [
@@ -7264,6 +7542,61 @@
           "depends"
         ],
         "title": "BhytCoverage"
+      },
+      "BillingItem": {
+        "properties": {
+          "appointment": {
+            "$ref": "#/components/schemas/StaffAppointment"
+          },
+          "amount": {
+            "type": "integer",
+            "title": "Amount"
+          },
+          "payment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PaymentOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "appointment",
+          "amount",
+          "payment"
+        ],
+        "title": "BillingItem"
+      },
+      "BillingList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/BillingItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "qr_enabled": {
+            "type": "boolean",
+            "title": "Qr Enabled"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "date",
+          "qr_enabled"
+        ],
+        "title": "BillingList"
       },
       "BookingCard": {
         "properties": {
@@ -9695,6 +10028,7 @@
           "CONVERSATION_LOCKED",
           "CHAT_GUEST_DISABLED",
           "RATE_LIMITED",
+          "PAYMENT_UNAVAILABLE",
           "INTERNAL",
           "NOT_IMPLEMENTED"
         ],
@@ -12023,6 +12357,235 @@
         "type": "object",
         "title": "PatientUpdate"
       },
+      "PaymentIn": {
+        "properties": {
+          "method": {
+            "$ref": "#/components/schemas/PaymentMethod"
+          },
+          "prices": {
+            "additionalProperties": {
+              "type": "integer",
+              "maximum": 1000000000.0,
+              "minimum": 0.0
+            },
+            "type": "object",
+            "title": "Prices"
+          },
+          "bhyt_amount": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1000000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bhyt Amount"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "method"
+        ],
+        "title": "PaymentIn"
+      },
+      "PaymentMethod": {
+        "type": "string",
+        "enum": [
+          "cash",
+          "qr"
+        ],
+        "title": "PaymentMethod"
+      },
+      "PaymentOut": {
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/PaymentStatus"
+          },
+          "method": {
+            "$ref": "#/components/schemas/PaymentMethod"
+          },
+          "amount": {
+            "type": "integer",
+            "title": "Amount"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At",
+            "examples": [
+              "2026-12-23T09:00:00+07:00"
+            ]
+          },
+          "paid_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "examples": [
+                  "2026-12-23T09:00:00+07:00"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paid At"
+          },
+          "qr": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PaymentQr"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "method",
+          "amount",
+          "note",
+          "created_at",
+          "paid_at",
+          "qr"
+        ],
+        "title": "PaymentOut"
+      },
+      "PaymentQr": {
+        "properties": {
+          "qr_code": {
+            "type": "string",
+            "title": "Qr Code"
+          },
+          "bin": {
+            "type": "string",
+            "title": "Bin"
+          },
+          "account_number": {
+            "type": "string",
+            "title": "Account Number"
+          },
+          "account_name": {
+            "type": "string",
+            "title": "Account Name"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "amount": {
+            "type": "integer",
+            "title": "Amount"
+          },
+          "seconds_left": {
+            "type": "integer",
+            "title": "Seconds Left"
+          }
+        },
+        "type": "object",
+        "required": [
+          "qr_code",
+          "bin",
+          "account_number",
+          "account_name",
+          "description",
+          "amount",
+          "seconds_left"
+        ],
+        "title": "PaymentQr"
+      },
+      "PaymentStatus": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "paid",
+          "cancelled",
+          "expired"
+        ],
+        "title": "PaymentStatus"
+      },
+      "PaymentView": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "patient_name": {
+            "type": "string",
+            "title": "Patient Name"
+          },
+          "use_bhyt": {
+            "type": "boolean",
+            "title": "Use Bhyt"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/ServiceLine"
+            },
+            "type": "array",
+            "title": "Lines"
+          },
+          "amount": {
+            "type": "integer",
+            "title": "Amount"
+          },
+          "payment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PaymentOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "qr_enabled": {
+            "type": "boolean",
+            "title": "Qr Enabled"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "patient_name",
+          "use_bhyt",
+          "lines",
+          "amount",
+          "payment",
+          "qr_enabled"
+        ],
+        "title": "PaymentView"
+      },
       "PhotoUpload": {
         "properties": {
           "image": {
@@ -12575,6 +13138,69 @@
         ],
         "title": "ServiceGroup"
       },
+      "ServiceItemIn": {
+        "properties": {
+          "service_code": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 1,
+            "title": "Service Code"
+          },
+          "quantity": {
+            "type": "integer",
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Quantity"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "service_code",
+          "quantity"
+        ],
+        "title": "ServiceItemIn"
+      },
+      "ServiceLine": {
+        "properties": {
+          "service_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Service Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "price": {
+            "type": "integer",
+            "title": "Price"
+          },
+          "quantity": {
+            "type": "integer",
+            "title": "Quantity"
+          },
+          "price_from": {
+            "type": "boolean",
+            "title": "Price From"
+          }
+        },
+        "type": "object",
+        "required": [
+          "service_code",
+          "name",
+          "price",
+          "quantity",
+          "price_from"
+        ],
+        "title": "ServiceLine"
+      },
       "ServiceList": {
         "properties": {
           "groups": {
@@ -12700,6 +13326,24 @@
         "additionalProperties": false,
         "type": "object",
         "title": "ServiceUpdate"
+      },
+      "ServicesIn": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ServiceItemIn"
+            },
+            "type": "array",
+            "maxItems": 30,
+            "title": "Items"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "ServicesIn"
       },
       "Session": {
         "type": "string",
@@ -13187,6 +13831,27 @@
             ],
             "title": "Completed At"
           },
+          "services": {
+            "items": {
+              "$ref": "#/components/schemas/ServiceLine"
+            },
+            "type": "array",
+            "title": "Services"
+          },
+          "payment_status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PaymentStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "can_edit_services": {
+            "type": "boolean",
+            "title": "Can Edit Services"
+          },
           "allowed_actions": {
             "items": {
               "type": "string",
@@ -13219,6 +13884,9 @@
           "checked_in_at",
           "started_at",
           "completed_at",
+          "services",
+          "payment_status",
+          "can_edit_services",
           "allowed_actions"
         ],
         "title": "StaffAppointment"

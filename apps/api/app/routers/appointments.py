@@ -4,6 +4,7 @@ from fastapi import APIRouter, Response
 
 from app.core.db import Db, DbRoute
 from app.core.permissions import PatientActor
+from app.models import Appointment
 from app.schemas.base import Paging
 from app.schemas.booking import (
     AppointmentCreate,
@@ -15,7 +16,8 @@ from app.schemas.booking import (
     RescheduleIn,
     VisitQueue,
 )
-from app.services import booking
+from app.schemas.payment import PaymentView
+from app.services import booking, payments
 
 router = APIRouter(prefix="/appointments", tags=["appointments"], route_class=DbRoute)
 
@@ -62,6 +64,18 @@ def get_appointment(actor: PatientActor, db: Db, code: str) -> AppointmentDetail
 @router.get("/{code}/queue")
 def get_visit_queue(actor: PatientActor, db: Db, code: str) -> VisitQueue:
     return booking.get_my_queue(db, actor, code)
+
+
+@router.get("/{code}/payment")
+def get_my_receipt(actor: PatientActor, db: Db, code: str) -> PaymentView:
+    def find(session):
+        return booking.lock_appointment(
+            session, Appointment.code == code.strip().upper(), Appointment.account_id == actor.id
+        )
+
+    payments.refresh_appointment(db, find)
+    with db.begin():
+        return payments.view(db, find(db), for_patient=True)
 
 
 @router.post("/{code}/cancel")

@@ -12,14 +12,18 @@ from sqlalchemy.orm import Session, contains_eager
 from sqlalchemy.sql.elements import ColumnElement
 
 from app.core import audit, clock
+from app.core.config import settings
 from app.core.errors import AppError, ErrorCode
 from app.core.masking import mask_bhyt, mask_phone
 from app.core.security import Actor
 from app.core.text import fold
 from app.enums import AppointmentStatus, Channel, EventType, MailKind, Relation, Role
-from app.models import Account, Appointment, Department, Doctor, Patient
+from app.models import Account, Appointment, Department, Doctor, Patient, Payment
 from app.schemas.common import DoctorBrief
+from app.schemas.payment import ServiceItemIn, ServiceLine
 from app.schemas.staff import (
+    BillingItem,
+    BillingList,
     ChannelStats,
     CounterBookingIn,
     DayStats,
@@ -37,7 +41,7 @@ from app.schemas.staff import (
     StaffPatientDetail,
     WeekDay,
 )
-from app.services import booking, notifications
+from app.services import booking, notifications, payments
 from app.services.patients import contact_phones
 
 SEARCH_LIMIT = 20
@@ -57,11 +61,14 @@ def _staff_out(
     now: datetime,
     wait: timedelta,
     phones: dict[str, str | None],
+    services: dict[str, list[ServiceLine]],
+    receipts: dict[str, Payment],
 ) -> list[StaffAppointment]:
     today = clock.to_vn(now).date()
     result = []
     for item in appointments:
         is_own_doctor = actor.role == Role.doctor and actor.doctor_id == item.doctor_id
+        receipt = receipts.get(item.id)
         result.append(
             StaffAppointment(
                 code=item.code,
@@ -78,6 +85,9 @@ def _staff_out(
                 checked_in_at=item.checked_in_at,
                 started_at=item.started_at,
                 completed_at=item.completed_at,
+                services=services.get(item.id, []),
+                payment_status=receipt.status if receipt else None,
+                can_edit_services=is_own_doctor and payments.can_edit_services(item, receipt),
                 allowed_actions=_allowed_actions(actor, item, now, wait),
             )
         )
@@ -120,7 +130,16 @@ def _present(
     db: Session, actor: Actor, appointments: Sequence[Appointment], now: datetime
 ) -> list[StaffAppointment]:
     phones = contact_phones(db, (item.patient for item in appointments))
-    return _staff_out(actor, appointments, now, booking.no_show_wait(db), phones)
+    ids = [item.id for item in appointments]
+    return _staff_out(
+        actor,
+        appointments,
+        now,
+        booking.no_show_wait(db),
+        phones,
+        payments.service_lines(db, ids),
+        payments.latest(db, ids),
+    )
 
 
 def _on_day(day: date) -> tuple[ColumnElement[bool], ...]:
@@ -539,6 +558,53 @@ def complete_visit(db: Session, actor: Actor, code: str, note: str) -> StaffAppo
             f"review_invite:{appointment.id}",
         )
     return _present(db, actor, [appointment], now)[0]
+
+
+def save_services(
+    db: Session, actor: Actor, code: str, items: list[ServiceItemIn]
+) -> StaffAppointment:
+    appointment = booking.lock_appointment(db, *_visible(actor, code))
+    payments.record_services(db, actor, appointment, items)
+    return _present(db, actor, [appointment], clock.now(db))[0]
+
+
+# --- Thu phí ------------------------------------------------------------------
+
+
+def locked_visit(actor: Actor, code: str):
+    """Hàm khóa và trả lịch, để `payments` gọi lại trong từng giao dịch của nó."""
+    return lambda db: booking.lock_appointment(db, *_visible(actor, code))
+
+
+def list_billing(db: Session, actor: Actor, day: date | None) -> BillingList:
+    """Lịch đã khám trong ngày, chưa thu xếp trước."""
+    now = clock.now(db)
+    day = day or clock.to_vn(now).date()
+    appointments = db.scalars(
+        select(Appointment)
+        .options(*booking.WITH_PEOPLE)
+        .where(*_on_day(day), Appointment.status == AppointmentStatus.completed)
+        .order_by(Appointment.completed_at, Appointment.id)
+    ).all()
+    audit.log_view(db, actor, "view_billing", "appointment", day.isoformat())
+    receipts = payments.latest(db, [item.id for item in appointments])
+    items = []
+    for appointment, out in zip(appointments, _present(db, actor, appointments, now), strict=True):
+        receipt = receipts.get(appointment.id)
+        amount = (
+            receipt.amount
+            if receipt and receipt.status in payments.ACTIVE
+            else appointment.fee + payments.total(out.services)
+        )
+        items.append(
+            BillingItem(
+                appointment=out,
+                amount=amount,
+                payment=payments.payment_out(receipt) if receipt else None,
+            )
+        )
+    items.sort(key=lambda item: item.appointment.payment_status == "paid")
+    return BillingList(items=items, date=day, qr_enabled=settings.payos_enabled)
 
 
 # --- Hàng đợi, lịch bác sĩ, lịch tuần ----------------------------------------

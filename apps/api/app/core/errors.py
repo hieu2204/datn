@@ -48,12 +48,17 @@ class ErrorCode(StrEnum):
     CONVERSATION_LOCKED = "CONVERSATION_LOCKED"
     CHAT_GUEST_DISABLED = "CHAT_GUEST_DISABLED"
     RATE_LIMITED = "RATE_LIMITED"
+    PAYMENT_UNAVAILABLE = "PAYMENT_UNAVAILABLE"
     INTERNAL = "INTERNAL"
     NOT_IMPLEMENTED = "NOT_IMPLEMENTED"
 
 
 # Mã → (HTTP, câu mặc định cho người dùng).
 CATALOG: dict[ErrorCode, tuple[int, str]] = {
+    ErrorCode.PAYMENT_UNAVAILABLE: (
+        502,
+        "Chưa kết nối được cổng thanh toán. Hãy thu tiền mặt hoặc thử lại.",
+    ),
     ErrorCode.VALIDATION_ERROR: (400, "Thông tin chưa hợp lệ. Vui lòng kiểm tra lại."),
     ErrorCode.OTP_INVALID: (400, "Mã xác thực không đúng."),
     ErrorCode.OTP_EXPIRED: (400, "Mã xác thực đã hết hạn. Vui lòng lấy mã mới."),

@@ -21,7 +21,7 @@ from app.models import (
     Otp,
     RateLimit,
 )
-from app.services import booking, notifications
+from app.services import booking, notifications, payments
 
 logger = logging.getLogger("antam.worker")
 safe_logs.install()
@@ -42,6 +42,7 @@ def tick() -> None:
         mark_no_shows,
         queue_reminders,
         outbox.send_due,
+        reconcile_payments,
         purge_conversations,
         purge_expired_access,
     )
@@ -199,6 +200,16 @@ def _remind_one(kind: MailKind, appointment_id: str) -> int:
             key,
         )
         return 1
+
+
+def reconcile_payments() -> int:
+    """Người trả đóng trang rồi vẫn phải ghi nhận: hỏi payOS từng phiếu QR đang chờ."""
+    with SessionLocal() as db:
+        waiting = payments.pending_qr(db, BATCH)
+    for payment_id in waiting:
+        with SessionLocal() as db:
+            payments.refresh(db, payment_id)
+    return 0
 
 
 def purge_conversations() -> int:

@@ -4,7 +4,7 @@ from email.utils import parseaddr
 from pathlib import Path
 from typing import Literal
 
-from pydantic import SecretStr, model_validator
+from pydantic import SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ROOT_DIR = Path(__file__).resolve().parents[4]
@@ -33,9 +33,28 @@ class Settings(BaseSettings):
     smtp_from: str = ""
     smtp_security: Literal["starttls", "ssl", "none"] = "starttls"
     rate_limit_enabled: bool = True
+    # Để trống cả ba = chỉ thu tiền mặt.
+    payos_client_id: str = ""
+    payos_api_key: SecretStr = SecretStr("")
+    payos_checksum_key: SecretStr = SecretStr("")
+    # Khác 0: QR chỉ thu đúng số này, để thử bằng tiền thật mà không mất cả phí khám.
+    payos_test_amount: int = 0
     # Ảnh quản trị viên tải lên; trên máy chủ là một volume riêng.
     upload_dir: Path = ROOT_DIR / "uploads"
     embed_model_dir: Path = ROOT_DIR / "models" / "e5-small"
+
+    @field_validator("payos_test_amount", mode="before")
+    @classmethod
+    def empty_means_off(cls, value: object) -> object:
+        return value or 0
+
+    @property
+    def payos_enabled(self) -> bool:
+        return bool(
+            self.payos_client_id
+            and self.payos_api_key.get_secret_value()
+            and self.payos_checksum_key.get_secret_value()
+        )
 
     @model_validator(mode="after")
     def reject_incomplete_smtp(self) -> "Settings":
@@ -63,6 +82,8 @@ class Settings(BaseSettings):
             raise ValueError("production cần COOKIE_SECURE=true")
         if not self.rate_limit_enabled:
             raise ValueError("production không được tắt RATE_LIMIT_ENABLED")
+        if self.payos_test_amount:
+            raise ValueError("production không được đặt PAYOS_TEST_AMOUNT")
         return self
 
 
