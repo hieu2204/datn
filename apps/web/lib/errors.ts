@@ -77,6 +77,7 @@ const messages = {
     `Cuộc trò chuyện này có dấu hiệu khẩn cấp nên không đặt lịch được. Hãy gọi ${EMERGENCY_TEXT}, hoặc mở cuộc trò chuyện mới.`,
   CHAT_GUEST_DISABLED: "Bạn cần đăng nhập để trò chuyện với trợ lý.",
   RATE_LIMITED: (d) => `Bạn thao tác hơi nhanh.${waitText(d)}`,
+  PAYMENT_UNAVAILABLE: "Chưa kết nối được cổng thanh toán. Hãy thu tiền mặt hoặc thử lại.",
   INTERNAL: "Hệ thống đang gặp lỗi. Hãy thử lại sau ít phút.",
   NOT_IMPLEMENTED: "Chức năng này chưa sẵn sàng.",
   API_UNREACHABLE: "Không kết nối được máy chủ. Hãy kiểm tra mạng rồi thử lại.",

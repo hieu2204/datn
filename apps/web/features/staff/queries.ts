@@ -132,6 +132,32 @@ export function useStaffAction() {
   });
 }
 
+export function useSaveServices() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ code, items }: { code: string; items: { service_code: string; quantity: number }[] }) =>
+      api.put("/staff/appointments/{code}/services", { params: { code }, body: { items } }),
+    // Chờ tải lại xong mới cho chọn tiếp, không thì lần sau ghi đè mất dịch vụ vừa thêm.
+    onSettled: () => client.invalidateQueries({ queryKey: STAFF_KEY }),
+  });
+}
+
+export function useBilling() {
+  return useQuery({
+    queryKey: [...STAFF_KEY, "billing"],
+    queryFn: ({ signal }) => api.get("/staff/payments", { signal }),
+    refetchInterval: 5_000,
+  });
+}
+
+export function useReceipt(code: string) {
+  return useQuery({
+    queryKey: [...STAFF_KEY, "receipt", code],
+    queryFn: ({ signal }) => api.get("/staff/appointments/{code}/payment", { params: { code }, signal }),
+    refetchInterval: 5_000,
+  });
+}
+
 /** `YYYY-MM-DD` hôm nay theo giờ máy chủ, null khi chưa nhận phản hồi nào. */
 export function useToday(): string | null {
   const now = useServerNow();

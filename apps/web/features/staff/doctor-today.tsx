@@ -28,6 +28,7 @@ import { announce } from "./actions";
 import { ChannelLabel, formatMinutes, LiveStatus, personFacts, useMinutesSince } from "./cells";
 import { useNoteDraft, useNoteSaver } from "./note-drafts";
 import { useDayAppointments, useHospital, useStaffAction } from "./queries";
+import { ServicePicker } from "./service-picker";
 
 const NOTE_LIMIT = 2000;
 const pills: [AppointmentStatus, string][] = [
@@ -298,6 +299,8 @@ function CasePanel({ appointment, onTouch }: { appointment: StaffAppointment; on
           </div>
         )
       )}
+
+      <ServicePicker appointment={appointment} onTouch={onTouch} />
 
       {!canWrite && draft && draft.status !== "saved" && (
         <Alert

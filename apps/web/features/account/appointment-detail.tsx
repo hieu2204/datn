@@ -18,6 +18,7 @@ import { ErrorState } from "@/components/ui/states";
 import { AffectedNotice } from "./affected-notice";
 import { AppointmentActions, appointmentPath, hasActions, useBlockedText } from "./appointment-actions";
 import { useAppointment } from "./queries";
+import { ReceiptPanel } from "./receipt-panel";
 import { VisitQueue } from "./visit-queue";
 
 const ARRIVE_EARLY_MS = 15 * 60_000;
@@ -108,6 +109,7 @@ export function AppointmentDetailView({ code }: { code: string }) {
               </p>
             )}
           </div>
+          {appointment.status === "completed" && <ReceiptPanel code={appointment.code} />}
           {appointment.review && (
             <Panel title="Đánh giá của bạn" action={<ReviewStatusBadge status={appointment.review.status} />}>
               <ReviewItem review={appointment.review} />

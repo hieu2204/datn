@@ -575,6 +575,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/appointments/{code}/payment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get My Receipt */
+        get: operations["get_my_receipt_api_v1_appointments__code__payment_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/appointments/{code}/cancel": {
         parameters: {
             query?: never;
@@ -1549,6 +1566,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/staff/appointments/{code}/services": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save Services */
+        put: operations["save_services_api_v1_staff_appointments__code__services_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Billing */
+        get: operations["list_billing_api_v1_staff_payments_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/appointments/{code}/payment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Receipt */
+        get: operations["get_receipt_api_v1_staff_appointments__code__payment_get"];
+        put?: never;
+        /** Create Receipt */
+        post: operations["create_receipt_api_v1_staff_appointments__code__payment_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/appointments/{code}/payment/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel Receipt */
+        post: operations["cancel_receipt_api_v1_staff_appointments__code__payment_cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/staff/queue": {
         parameters: {
             query?: never;
@@ -2297,6 +2383,25 @@ export interface components {
          * @enum {string}
          */
         BhytCoverage: "yes" | "no" | "depends";
+        /** BillingItem */
+        BillingItem: {
+            appointment: components["schemas"]["StaffAppointment"];
+            /** Amount */
+            amount: number;
+            payment: components["schemas"]["PaymentOut"] | null;
+        };
+        /** BillingList */
+        BillingList: {
+            /** Items */
+            items: components["schemas"]["BillingItem"][];
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Qr Enabled */
+            qr_enabled: boolean;
+        };
         /** BookingCard */
         BookingCard: {
             /**
@@ -3037,7 +3142,7 @@ export interface components {
          * ErrorCode
          * @enum {string}
          */
-        ErrorCode: "VALIDATION_ERROR" | "OTP_INVALID" | "OTP_EXPIRED" | "OTP_LOCKED" | "RESET_TOKEN_INVALID" | "GOOGLE_EXPIRED" | "UNAUTHENTICATED" | "SESSION_EXPIRED" | "INVALID_CREDENTIALS" | "FORBIDDEN" | "PASSWORD_CHANGE_REQUIRED" | "CSRF_FAILED" | "ACCOUNT_LOCKED" | "NOT_FOUND" | "SLOT_TAKEN" | "SLOT_UNAVAILABLE" | "HOLD_EXISTS" | "HOLD_EXPIRED" | "LIMIT_UPCOMING" | "LIMIT_PROFILES" | "PATIENT_BUSY" | "PATIENT_IN_USE" | "TOO_LATE" | "MAX_RESCHEDULES" | "INVALID_STATE" | "DOCTOR_BUSY" | "CHECKIN_WRONG_DAY" | "CHECKIN_TOO_LATE" | "REVIEW_NOT_ALLOWED" | "LEAVE_CONFLICT" | "CONVERSATION_LOCKED" | "CHAT_GUEST_DISABLED" | "RATE_LIMITED" | "INTERNAL" | "NOT_IMPLEMENTED";
+        ErrorCode: "VALIDATION_ERROR" | "OTP_INVALID" | "OTP_EXPIRED" | "OTP_LOCKED" | "RESET_TOKEN_INVALID" | "GOOGLE_EXPIRED" | "UNAUTHENTICATED" | "SESSION_EXPIRED" | "INVALID_CREDENTIALS" | "FORBIDDEN" | "PASSWORD_CHANGE_REQUIRED" | "CSRF_FAILED" | "ACCOUNT_LOCKED" | "NOT_FOUND" | "SLOT_TAKEN" | "SLOT_UNAVAILABLE" | "HOLD_EXISTS" | "HOLD_EXPIRED" | "LIMIT_UPCOMING" | "LIMIT_PROFILES" | "PATIENT_BUSY" | "PATIENT_IN_USE" | "TOO_LATE" | "MAX_RESCHEDULES" | "INVALID_STATE" | "DOCTOR_BUSY" | "CHECKIN_WRONG_DAY" | "CHECKIN_TOO_LATE" | "REVIEW_NOT_ALLOWED" | "LEAVE_CONFLICT" | "CONVERSATION_LOCKED" | "CHAT_GUEST_DISABLED" | "RATE_LIMITED" | "PAYMENT_UNAVAILABLE" | "INTERNAL" | "NOT_IMPLEMENTED";
         /** ErrorData */
         ErrorData: {
             /** Code */
@@ -3929,6 +4034,79 @@ export interface components {
             /** Bhyt Number */
             bhyt_number?: string | null;
         };
+        /** PaymentIn */
+        PaymentIn: {
+            method: components["schemas"]["PaymentMethod"];
+            /** Prices */
+            prices?: {
+                [key: string]: number;
+            };
+            /** Bhyt Amount */
+            bhyt_amount?: number | null;
+            /** Note */
+            note?: string | null;
+        };
+        /**
+         * PaymentMethod
+         * @enum {string}
+         */
+        PaymentMethod: "cash" | "qr";
+        /** PaymentOut */
+        PaymentOut: {
+            status: components["schemas"]["PaymentStatus"];
+            method: components["schemas"]["PaymentMethod"];
+            /** Amount */
+            amount: number;
+            /** Note */
+            note: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             * @example 2026-12-23T09:00:00+07:00
+             */
+            created_at: string;
+            /** Paid At */
+            paid_at: string | null;
+            qr: components["schemas"]["PaymentQr"] | null;
+        };
+        /** PaymentQr */
+        PaymentQr: {
+            /** Qr Code */
+            qr_code: string;
+            /** Bin */
+            bin: string;
+            /** Account Number */
+            account_number: string;
+            /** Account Name */
+            account_name: string;
+            /** Description */
+            description: string;
+            /** Amount */
+            amount: number;
+            /** Seconds Left */
+            seconds_left: number;
+        };
+        /**
+         * PaymentStatus
+         * @enum {string}
+         */
+        PaymentStatus: "pending" | "paid" | "cancelled" | "expired";
+        /** PaymentView */
+        PaymentView: {
+            /** Code */
+            code: string;
+            /** Patient Name */
+            patient_name: string;
+            /** Use Bhyt */
+            use_bhyt: boolean;
+            /** Lines */
+            lines: components["schemas"]["ServiceLine"][];
+            /** Amount */
+            amount: number;
+            payment: components["schemas"]["PaymentOut"] | null;
+            /** Qr Enabled */
+            qr_enabled: boolean;
+        };
         /** PhotoUpload */
         PhotoUpload: {
             /** Image */
@@ -4151,6 +4329,26 @@ export interface components {
             /** Items */
             items: components["schemas"]["ServiceOut"][];
         };
+        /** ServiceItemIn */
+        ServiceItemIn: {
+            /** Service Code */
+            service_code: string;
+            /** Quantity */
+            quantity: number;
+        };
+        /** ServiceLine */
+        ServiceLine: {
+            /** Service Code */
+            service_code: string | null;
+            /** Name */
+            name: string;
+            /** Price */
+            price: number;
+            /** Quantity */
+            quantity: number;
+            /** Price From */
+            price_from: boolean;
+        };
         /** ServiceList */
         ServiceList: {
             /** Groups */
@@ -4181,6 +4379,11 @@ export interface components {
             /** Note */
             note?: string | null;
             bhyt?: components["schemas"]["BhytCoverage"] | null;
+        };
+        /** ServicesIn */
+        ServicesIn: {
+            /** Items */
+            items: components["schemas"]["ServiceItemIn"][];
         };
         /**
          * Session
@@ -4353,6 +4556,11 @@ export interface components {
             started_at: string | null;
             /** Completed At */
             completed_at: string | null;
+            /** Services */
+            services: components["schemas"]["ServiceLine"][];
+            payment_status: components["schemas"]["PaymentStatus"] | null;
+            /** Can Edit Services */
+            can_edit_services: boolean;
             /** Allowed Actions */
             allowed_actions: ("check_in" | "cancel" | "reschedule" | "start" | "note" | "complete")[];
         };
@@ -6027,6 +6235,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VisitQueue"];
+                };
+            };
+            /** @description Lỗi, xem ErrorOut */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    get_my_receipt_api_v1_appointments__code__payment_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentView"];
                 };
             };
             /** @description Lỗi, xem ErrorOut */
@@ -8012,6 +8251,169 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StaffAppointment"];
+                };
+            };
+            /** @description Lỗi, xem ErrorOut */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    save_services_api_v1_staff_appointments__code__services_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ServicesIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffAppointment"];
+                };
+            };
+            /** @description Lỗi, xem ErrorOut */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    list_billing_api_v1_staff_payments_get: {
+        parameters: {
+            query?: {
+                date?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BillingList"];
+                };
+            };
+            /** @description Lỗi, xem ErrorOut */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    get_receipt_api_v1_staff_appointments__code__payment_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentView"];
+                };
+            };
+            /** @description Lỗi, xem ErrorOut */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    create_receipt_api_v1_staff_appointments__code__payment_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentView"];
+                };
+            };
+            /** @description Lỗi, xem ErrorOut */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    cancel_receipt_api_v1_staff_appointments__code__payment_cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentView"];
                 };
             };
             /** @description Lỗi, xem ErrorOut */

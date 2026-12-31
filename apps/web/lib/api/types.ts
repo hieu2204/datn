@@ -57,6 +57,10 @@ export type StaffAppointment = Schemas["StaffAppointment"];
 export type StaffPatient = Schemas["StaffPatient"];
 export type AffectedAppointment = Schemas["AffectedAppointment"];
 
+// Thu phí
+export type PaymentView = Schemas["PaymentView"];
+export type ServiceLine = Schemas["ServiceLine"];
+
 // Chat
 export type ChatRequest = Schemas["ChatMessageIn"];
 export type ChatAction = NonNullable<ChatRequest["action"]>;

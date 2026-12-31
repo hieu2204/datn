@@ -35,6 +35,7 @@ export const staffNav: Record<StaffRole, readonly StaffNavItem[]> = {
     { label: "Hàng đợi", href: "/le-tan/hang-doi", icon: Clock },
     { label: "Check-in", href: "/le-tan/check-in", icon: QrCode },
     { label: "Đặt lịch hộ", href: "/le-tan/dat-ho", icon: Calendar },
+    { label: "Thu phí", href: "/le-tan/thu-phi", icon: ReceiptText },
     { label: "Tra cứu bệnh nhân", href: "/le-tan/tra-cuu", icon: Users },
     { label: "Lịch bác sĩ", href: "/le-tan/lich-bac-si", icon: Stethoscope },
   ],

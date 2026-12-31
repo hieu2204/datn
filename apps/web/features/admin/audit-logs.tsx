@@ -60,6 +60,10 @@ const actionLabels: Partial<Record<string, string>> = {
   view_patient: "Mở hồ sơ bệnh nhân",
   search_patient: "Tìm thấy hồ sơ bệnh nhân",
   reveal_phone: "Xem số điện thoại đầy đủ",
+  record_services: "Ghi dịch vụ đã làm",
+  view_billing: "Xem danh sách thu phí",
+  create_payment: "Lập phiếu thu",
+  cancel_payment: "Hủy mã QR thu phí",
 };
 
 const entities = [
