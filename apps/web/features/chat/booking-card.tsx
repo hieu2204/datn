@@ -149,7 +149,7 @@ export function BookingCard({ card, conversationId, locked, triageOpen, busy, on
           { icon: Clock, label: "Thời gian", value: moment },
           { icon: MapPin, label: "Địa điểm", value: doctor.room },
           { icon: FileText, label: "Lý do khám", value: card.reason },
-          { icon: Wallet, label: "Phí khám", value: `${formatMoney(fee)}, thanh toán tại quầy` },
+          { icon: Wallet, label: "Phí khám", value: `${formatMoney(fee)}, trả sau khi khám` },
         ]}
       />
       <div className="mt-4 border-t border-line pt-4">

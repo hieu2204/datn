@@ -102,7 +102,7 @@ export function StepReview(props: StepReviewProps) {
           items={[
             { icon: Wallet, label: "Phí khám", value: formatMoney(hold.fee) },
             { icon: Shield, label: "BHYT chi trả", value: useBhyt ? "Theo mức hưởng" : "Không áp dụng" },
-            { icon: Wallet, label: "Thanh toán", value: "Tại quầy khi đến khám" },
+            { icon: Wallet, label: "Thanh toán", value: "Sau khi khám, bằng tiền mặt hoặc QR" },
           ]}
         />
         <Checkbox label="Nhận email nhắc lịch trước 24 giờ và 2 giờ" checked={props.remindEmail} onCheckedChange={props.onRemindEmail} />

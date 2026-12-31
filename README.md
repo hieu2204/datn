@@ -198,7 +198,11 @@ Kết quả ngày 26/12/2026 trên máy phát triển (8 GB RAM); hai dòng đo 
 ## Hướng phát triển
 
 - Kết quả khám, chỉ định cận lâm sàng và đơn thuốc điện tử để người bệnh xem lại sau buổi khám.
-- Thanh toán trực tuyến và hóa đơn (hiện thanh toán tại quầy).
+- Hóa đơn điện tử, hoàn tiền, tính mức hưởng BHYT, webhook payOS (hiện server tự hỏi trạng thái).
+
+### Thu phí bằng QR payOS
+
+Bác sĩ ghi dịch vụ đã làm, lễ tân lập phiếu ở mục Thu phí, người bệnh trả bằng tiền mặt hoặc QR. Điền `PAYOS_CLIENT_ID`, `PAYOS_API_KEY`, `PAYOS_CHECKSUM_KEY` vào `.env` rồi khởi động lại; để trống thì chỉ thu tiền mặt. payOS không có môi trường thử nên đặt `PAYOS_TEST_AMOUNT=2000` khi thử.
 
 ## Giới hạn
 

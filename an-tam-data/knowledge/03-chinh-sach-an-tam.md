@@ -17,7 +17,7 @@ updated: 2026-12-12
 | Khóa đặt online | 3 lần vắng mặt trong 90 ngày → khóa **30 ngày** |
 | Lịch sắp tới | Tối đa **3** lịch mỗi tài khoản |
 | Hồ sơ người khám | Tối đa **5** hồ sơ mỗi tài khoản |
-| Phí đặt lịch online | Không thu. Thanh toán tại quầy sau khi khám |
+| Phí đặt lịch online | Không thu. Thanh toán sau khi khám, bằng tiền mặt hoặc chuyển khoản QR |
 | Đánh giá bác sĩ | Chỉ sau lượt khám đã hoàn thành, trong 30 ngày |
 | Giờ làm việc | T2–T6 7:00–17:00 (nghỉ trưa 11:30–13:00); T7 7:00–11:30; Chủ nhật nghỉ khám ngoại trú; Cấp cứu 24/7 |
 | Hotline | 1900 0000; Cấp cứu 115 hoặc 113 |

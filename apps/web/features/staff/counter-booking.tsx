@@ -306,7 +306,7 @@ function BookingForm({ patientId, doctorId: initialDoctor, startsAt: initialStar
           <Button size="lg" fullWidth className="mt-6" data-testid="confirm-booking" disabled={!ready} loading={mutation.isPending} onClick={submit}>
             Xác nhận đặt lịch
           </Button>
-          <p className="mt-3 text-center text-13 text-ink-muted">Phí khám thanh toán tại quầy.</p>
+          <p className="mt-3 text-center text-13 text-ink-muted">Phí khám trả sau khi khám.</p>
         </div>
       </Card>
     </div>
@@ -488,7 +488,7 @@ function Booked({ appointment, onUpdated, onAgain }: { appointment: StaffAppoint
             { icon: Calendar, label: "Ngày khám", value: formatDateLong(appointment.starts_at) },
             { icon: Clock, label: "Giờ khám", value: formatTimeRange(appointment.starts_at, appointment.ends_at) },
             { icon: MapPin, label: "Phòng khám", value: `${doctor.room}` },
-            { icon: Wallet, label: "Phí khám", value: `${formatMoney(doctor.fee)}, thanh toán tại quầy` },
+            { icon: Wallet, label: "Phí khám", value: `${formatMoney(doctor.fee)}, trả sau khi khám` },
             { icon: UserRound, label: "Bệnh nhân", value: `${patient.full_name} · ${personFacts(patient)}` },
             { icon: CalendarCheck2, label: "Đã đến", value: appointment.checked_in_at && `Check-in lúc ${formatTime(appointment.checked_in_at)}` },
           ]}

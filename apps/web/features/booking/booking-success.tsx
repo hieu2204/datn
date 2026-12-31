@@ -113,7 +113,7 @@ function Success({ code }: { code: string }) {
               { icon: MapPin, label: "Địa điểm", value: doctor.room },
               { icon: User, label: "Người khám", value: patientLabel(appointment.patient) },
               { icon: Shield, label: "Hình thức", value: appointment.use_bhyt ? "Khám BHYT" : "Khám dịch vụ" },
-              { icon: Wallet, label: "Phí khám", value: `${formatMoney(appointment.fee)}, thanh toán tại quầy` },
+              { icon: Wallet, label: "Phí khám", value: `${formatMoney(appointment.fee)}, trả sau khi khám` },
             ]}
           />
           {confirmed && (

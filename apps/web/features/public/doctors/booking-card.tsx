@@ -117,7 +117,7 @@ export function BookingCard({ doctor, cancelHours }: BookingCardProps) {
         </>
       )}
       <p className="mt-4 text-13 text-ink-muted">
-        Phí khám {formatMoney(doctor.fee)}, thanh toán tại quầy.{cancelHours !== null && ` Hủy miễn phí trước giờ khám ${cancelHours} tiếng.`}
+        Phí khám {formatMoney(doctor.fee)}, trả sau khi khám.{cancelHours !== null && ` Hủy miễn phí trước giờ khám ${cancelHours} tiếng.`}
       </p>
     </section>
   );

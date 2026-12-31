@@ -51,7 +51,7 @@ POLICIES = {
     "max_patient_profiles": 5,
     "review_requires_completed_visit": True,
     "review_window_days": 30,
-    "payment": "Thanh toán tại quầy sau khi khám. Đặt lịch online không mất phí.",
+    "payment": "Thanh toán sau khi khám, bằng tiền mặt hoặc QR. Đặt lịch online không mất phí.",
 }
 
 # 15 chuyên khoa. color = cặp biến dept/<id>/bg|fg trong Figma.

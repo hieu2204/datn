@@ -122,7 +122,7 @@ export function BookingSummary({ title = "Thông tin lịch hẹn", doctor, star
           { icon: User, label: "Người khám", value: patientName },
           { icon: FileText, label: "Lý do khám", value: reason },
           { icon: Shield, label: "Hình thức", value: useBhyt === undefined ? null : useBhyt ? "Khám BHYT" : "Khám dịch vụ" },
-          { icon: Wallet, label: "Phí khám", value: doctor ? `${formatMoney(fee ?? doctor.fee)}, thanh toán tại quầy` : null },
+          { icon: Wallet, label: "Phí khám", value: doctor ? `${formatMoney(fee ?? doctor.fee)}, trả sau khi khám` : null },
         ]}
       />
       {children && <div className="flex flex-col gap-4">{children}</div>}
@@ -163,7 +163,7 @@ export function AppointmentDetails({ appointment, actions }: { appointment: Appo
           { icon: User, label: "Người khám", value: patientLabel(appointment.patient) },
           { icon: FileText, label: "Lý do khám", value: appointment.reason },
           { icon: Shield, label: "Hình thức", value: appointment.use_bhyt ? "Khám BHYT" : "Khám dịch vụ" },
-          { icon: Wallet, label: "Phí khám", value: `${formatMoney(appointment.fee)}, thanh toán tại quầy` },
+          { icon: Wallet, label: "Phí khám", value: `${formatMoney(appointment.fee)}, trả sau khi khám` },
           { icon: MessageCircle, label: "Kênh đặt", value: `${channelLabels[appointment.channel]} · ${formatDateTime(appointment.created_at)}` },
           { icon: RefreshCw, label: "Số lần đã đổi", value: `${appointment.reschedule_count}/${appointment.max_reschedules}` },
           { label: "Lý do hủy", value: appointment.cancel_reason },

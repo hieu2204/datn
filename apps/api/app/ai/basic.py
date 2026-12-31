@@ -829,7 +829,7 @@ class _Engine:
                 if exact
                 else "Bảng giá không có đúng dịch vụ bạn hỏi, đây là các mục gần nhất:"
             )
-        tail = "Thanh toán tại quầy sau khi khám. Chi phí thực tế tùy chỉ định của bác sĩ."
+        tail = "Thanh toán sau khi khám, bằng tiền mặt hoặc QR. Chi phí thực tế tùy chỉ định của bác sĩ."
         return Reply("\n".join([lead, *lines, "", tail]), sources=[tools.PRICE_SOURCE])
 
     @staticmethod

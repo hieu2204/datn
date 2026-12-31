@@ -76,7 +76,7 @@ export default async function TermsPage() {
             </>
           ),
         },
-        { id: "chi-phi", title: "Chi phí", content: <p>{data?.policies.payment ?? "Đặt lịch trực tuyến không mất phí. Thanh toán tại quầy sau khi khám."} Trang web không thu tiền và không lưu thông tin thẻ ngân hàng.</p> },
+        { id: "chi-phi", title: "Chi phí", content: <p>{data?.policies.payment ?? "Đặt lịch trực tuyến không mất phí. Thanh toán sau khi khám, bằng tiền mặt hoặc QR."} Dịch vụ bác sĩ chỉ định được tính thêm vào phí khám. Chuyển khoản QR được xử lý qua payOS. Chúng tôi không lưu thông tin thẻ hay mật khẩu ngân hàng.</p> },
         {
           id: "tro-ly-ai",
           title: "Trợ lý AI",

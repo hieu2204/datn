@@ -33,7 +33,7 @@ export default async function PricesPage() {
         )}
         <aside aria-label="Lưu ý về chi phí" className="flex flex-col gap-5 lg:sticky lg:top-24">
           <Alert tone="info" title="Thanh toán">
-            {hospital.data?.policies.payment ?? "Thanh toán tại quầy sau khi khám."} Phí khám của từng bác sĩ ghi ở hồ sơ bác sĩ.
+            {hospital.data?.policies.payment ?? "Thanh toán sau khi khám, bằng tiền mặt hoặc QR."} Phí khám của từng bác sĩ ghi ở hồ sơ bác sĩ.
           </Alert>
           <section className="rounded-lg border border-line bg-surface p-5 shadow-xs">
             <h2 className="flex items-center gap-2.5 font-semibold">
