@@ -197,7 +197,7 @@ Kết quả ngày 26/12/2026 trên máy phát triển (8 GB RAM); hai dòng đo 
 
 ## Hướng phát triển
 
-- Kết quả khám, chỉ định cận lâm sàng và đơn thuốc điện tử để người bệnh xem lại sau buổi khám.
+- Chỉ định cận lâm sàng kèm tệp kết quả xét nghiệm, đơn thuốc điện tử liên thông.
 - Hóa đơn điện tử, hoàn tiền, tính mức hưởng BHYT, webhook payOS (hiện server tự hỏi trạng thái).
 
 ### Thu phí bằng QR payOS
@@ -208,8 +208,8 @@ Bác sĩ ghi dịch vụ đã làm, lễ tân lập phiếu ở mục Thu phí, 
 
 - Ở chế độ cơ bản, câu diễn đạt khác tài liệu phần lớn vẫn chưa được trả lời (19% trên bộ đo), vì ngưỡng gần nghĩa đặt cao để không trích nhầm.
 - Luật nhận dấu hiệu cấp cứu **chưa được người có chuyên môn y duyệt** và vẫn có thể bỏ sót. Các bài cẩm nang và nội dung BHYT đã dẫn nguồn nhưng chưa được người có chuyên môn duyệt.
-- Nhánh Claude mới được thử với máy chủ giả, chưa gọi API thật.
-- Gửi email qua SMTP mới thử với Gmail, chưa thử tên miền riêng. Chưa có hóa đơn, kết quả khám. Quét QR bằng camera chưa thử với máy ảnh thật.
+- Nhánh Claude mới gọi API thật vài lượt thử (claude-haiku-5-5), chưa đo trên bộ câu đánh giá.
+- Gửi email qua SMTP mới thử với Gmail, chưa thử tên miền riêng. Chưa có hóa đơn điện tử. Quét QR bằng camera chưa thử với máy ảnh thật.
 - Chưa thử trên Firefox, Safari và trình đọc màn hình.
 
 ## Cấu trúc
