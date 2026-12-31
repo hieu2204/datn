@@ -61,7 +61,7 @@ def test_cash_receipt_can_be_voided_once(db, desk, visit):
 
 
 def test_unpaid_list_keeps_earlier_days(desk, visit):
-    old = visit(when=at("07:00", -3))
+    old = visit(when=at("07:00", -3), completed_at=NOW - timedelta(days=3))
     paid = visit()
     desk.post(staff(paid, "payment"), json={"method": "cash"})
     today = desk.get("/api/v1/staff/payments").json()["items"]
@@ -102,14 +102,15 @@ def test_history_lists_only_earlier_visits_with_this_doctor(minh, visit):
     assert [(row["code"], row["doctor_note"]) for row in items] == [(old.code, "Lần trước")]
 
 
-def test_counter_profile_moves_to_the_account(db, desk, an, visit, make_patient):
+def test_counter_profile_moves_to_the_account(login, desk, an, visit, make_patient):
     walk_in = make_patient(None, full_name="Người Tại Quầy")
     item = visit(patient=walk_in)
     url = f"/api/v1/staff/patients/{walk_in.id}/link"
     assert_error(desk.post(url, json={"email": "khong-co@antam.example"}), "VALIDATION_ERROR")
     response = desk.post(url, json={"email": an.account.email.upper()})
     assert response.status_code == 200, response.json()
-    assert response.json()["has_account"]
+    approve(login("admin"))
+    assert desk.get(f"/api/v1/staff/patients/{walk_in.id}").json()["has_account"]
     codes = [row["code"] for row in an.get("/api/v1/appointments?tab=completed").json()["items"]]
     assert item.code in codes
     assert_error(desk.post(url, json={"email": an.account.email}), "VALIDATION_ERROR")
@@ -162,12 +163,20 @@ def test_earlier_slot_at_most_once_a_day_as_time_passes(db, an, visit, monkeypat
     assert len(rows) == 1
 
 
-def test_wrong_link_can_be_undone(desk, an, visit, walk_in):
+def approve(admin):
+    (row,) = admin.get("/api/v1/admin/link-requests").json()["items"]
+    response = admin.post(f"/api/v1/admin/link-requests/{row['id']}/approve")
+    assert response.status_code == 200, response.json()
+
+
+def test_wrong_link_can_be_undone(login, desk, an, visit, walk_in):
     item = visit(patient=walk_in)
     url = f"/api/v1/staff/patients/{walk_in.id}/link"
     holder = desk.post("/api/v1/staff/accounts/lookup", json={"email": an.account.email})
     assert holder.json() == {"full_name": an.account.full_name}
-    assert desk.post(url, json={"email": an.account.email}).json()["can_unlink"]
+    desk.post(url, json={"email": an.account.email})
+    approve(login("admin"))
+    assert desk.get(f"/api/v1/staff/patients/{walk_in.id}").json()["can_unlink"]
     assert an.get(f"/api/v1/appointments/{item.code}").status_code == 200
     undone = desk.delete(url).json()
     assert not undone["has_account"] and not undone["can_unlink"]

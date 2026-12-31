@@ -1,6 +1,6 @@
 """Lễ tân và bác sĩ (hợp đồng mục 8.4)."""
 
-from typing import Annotated, Literal
+from typing import Annotated, ClassVar, Literal
 
 from pydantic import Field, StringConstraints, model_validator
 
@@ -10,6 +10,7 @@ from app.enums import (
     Channel,
     DayStatus,
     Gender,
+    LinkRequestStatus,
     PaymentStatus,
 )
 from app.schemas.base import (
@@ -18,6 +19,7 @@ from app.schemas.base import (
     FullName,
     Iso,
     Page,
+    PatchModel,
     Phone,
     Reason,
     RequestModel,
@@ -56,7 +58,20 @@ class StaffAppointment(ResponseModel):
     services: list[ServiceLine]
     payment_status: PaymentStatus | None
     can_edit_services: bool
-    allowed_actions: list[Literal["check_in", "cancel", "reschedule", "start", "note", "complete"]]
+    # Lần vắng mặt đã được gỡ, không tính vào khóa đặt lịch.
+    no_show_excused: bool
+    allowed_actions: list[
+        Literal[
+            "check_in",
+            "cancel",
+            "reschedule",
+            "start",
+            "note",
+            "complete",
+            "restore_arrival",
+            "excuse_no_show",
+        ]
+    ]
 
 
 class BillingItem(ResponseModel):
@@ -92,6 +107,8 @@ class StaffAppointmentPage(Page[StaffAppointment]):
     stats: DayStats
     date: DateStr
     server_now: Iso
+    # Chỉ bác sĩ nhận: ca còn "Đang khám" từ ngày trước, phải hoàn thành thì mới khám tiếp được.
+    unfinished: list[StaffAppointment]
 
 
 class StaffAppointmentList(ResponseModel):
@@ -147,6 +164,10 @@ class RescheduleVisitIn(RequestModel):
     reason: Annotated[str, StringConstraints(min_length=3, max_length=500)]
 
 
+class NoShowFixIn(RequestModel):
+    reason: Annotated[str, StringConstraints(min_length=3, max_length=500)]
+
+
 class NoteIn(RequestModel):
     doctor_note: DoctorNote
 
@@ -177,10 +198,60 @@ class StaffPatientList(ResponseModel):
     items: list[StaffPatient]
 
 
+class StaffPatientUpdate(PatchModel):
+    nullable: ClassVar[frozenset[str]] = frozenset({"bhyt_number"})
+
+    full_name: FullName | None = None
+    dob: DateStr | None = None
+    gender: Gender | None = None
+    phone: Phone | None = None
+    # Số đầy đủ để thay thẻ; null để xóa; không gửi thì giữ nguyên.
+    bhyt_number: BhytNumber | None = None
+
+
+class PendingLink(ResponseModel):
+    account_name: str
+    requested_at: Iso
+
+
 class StaffPatientDetail(StaffPatient):
     appointments: list[StaffAppointment]
     # Chỉ hồ sơ do quầy nối mới gỡ được; hồ sơ người bệnh tự tạo thì không.
     can_unlink: bool
+    # Lễ tân chỉ sửa được hồ sơ chưa thuộc tài khoản nào.
+    can_edit: bool
+    pending_link: PendingLink | None
+
+
+class LinkRequestPatient(ResponseModel):
+    id: str
+    full_name: str
+    gender: Gender
+    dob: DateStr
+    phone_masked: str | None
+    bhyt_masked: str | None
+    appointment_count: int
+
+
+class LinkRequestAccount(ResponseModel):
+    full_name: str
+    email: str
+    phone_masked: str | None
+
+
+class LinkRequestOut(ResponseModel):
+    id: str
+    status: LinkRequestStatus
+    patient: LinkRequestPatient
+    account: LinkRequestAccount
+    requested_by_name: str | None
+    requested_at: Iso
+    decided_at: Iso | None
+    reject_reason: str | None
+
+
+class LinkRequestRejectIn(RequestModel):
+    reason: Annotated[str, StringConstraints(min_length=3, max_length=300)]
 
 
 class DoctorScheduleItem(ResponseModel):

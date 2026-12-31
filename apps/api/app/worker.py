@@ -116,6 +116,7 @@ def _lock_after_no_show(db, appointment: Appointment, now: datetime) -> None:
         select(func.count()).where(
             Appointment.account_id == appointment.account_id,
             Appointment.status == AppointmentStatus.no_show,
+            Appointment.no_show_excused_at.is_(None),
             Appointment.starts_at >= window_start,
         )
     )

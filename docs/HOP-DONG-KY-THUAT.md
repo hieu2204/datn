@@ -68,6 +68,7 @@ Trình duyệt chỉ gọi `http://localhost:3100/api/v1/...`; `next.config.ts` 
 | `AI_MODEL` | `claude-opus-5-6` | chỉ là giá trị khởi tạo; sau đó đọc `settings` |
 | `MAIL_MODE` | `outbox` | `outbox` không gửi thật; `smtp` gửi qua các biến `SMTP_*` |
 | `PAYOS_CLIENT_ID`, `PAYOS_API_KEY`, `PAYOS_CHECKSUM_KEY` | trống | trống = chỉ thu tiền mặt. Người dùng tự điền |
+| `IP_OTP_LIMIT`, `IP_CHAT_LIMIT` | `60`, `100` | trần gửi mã/đăng ký và trần chat khách theo IP mỗi giờ |
 | `PAYOS_TEST_AMOUNT` | trống | số tiền QR thật sự thu khi thử; `production` từ chối khởi động nếu đặt |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`, `SMTP_SECURITY` | trống | chỉ dùng khi `MAIL_MODE=smtp`; `SMTP_SECURITY` là `starttls`, `ssl` hoặc `none`. Người dùng tự điền |
 
@@ -123,6 +124,7 @@ Cấm dùng `now()`, `clock_timestamp()` của SQL và `datetime.now()` trong lu
 | `ActionReason` | `doctor_leave` Bác sĩ nghỉ · `holiday` Nghỉ lễ · `shift_removed` Bác sĩ đổi ca · `doctor_inactive` Bác sĩ ngừng nhận khám |
 | `PaymentStatus` | `pending` Chờ trả · `paid` Đã thu · `cancelled` Đã hủy · `expired` Hết hạn |
 | `PaymentMethod` | `cash` Tiền mặt · `qr` Chuyển khoản QR |
+| `LinkRequestStatus` | `pending`, `approved`, `rejected` |
 
 ### Vòng đời lịch hẹn
 
@@ -134,6 +136,7 @@ Cấm dùng `now()`, `clock_timestamp()` của SQL và `datetime.now()` trong lu
 | `confirmed` → `cancelled` | bệnh nhân | `starts_at - now >= 4 giờ` |
 | `confirmed` → `cancelled` | lễ tân | không xét hạn 4 giờ, bắt buộc có lý do; người bệnh có tài khoản nhận thư và thông báo |
 | `confirmed` → `no_show` | worker | `now > starts_at + 30 phút` |
+| `no_show` → `checked_in` | lễ tân | đúng ngày hẹn, bắt buộc có lý do (đánh vắng nhầm) |
 | `checked_in` → `in_progress` | lễ tân, hoặc bác sĩ của lịch | bác sĩ chưa có ca `in_progress` khác |
 | `in_progress` → `completed` | bác sĩ của lịch | |
 
@@ -163,7 +166,7 @@ Chuyển khác → `INVALID_STATE`. Gọi hủy lần hai trên lịch đã hủ
 
 ## 4. CSDL
 
-Migration Alembic: `0001_init`, `0002_google_sub`, `0003_account_admin`, `0004_care_flow`. `id` là `text` PK trừ khi ghi khác. `?` = cho phép null. `ts` = `timestamptz`.
+Migration Alembic: `0001_init`, `0002_google_sub`, `0003_account_admin`, `0004_care_flow`, `0005`, `0006`, `0007_visits`, `0008_link_requests`. `id` là `text` PK trừ khi ghi khác. `?` = cho phép null. `ts` = `timestamptz`.
 
 | Bảng | Cột |
 |---|---|
@@ -187,6 +190,7 @@ Migration Alembic: `0001_init`, `0002_google_sub`, `0003_account_admin`, `0004_c
 | `appointment_services` | id, appointment_id, service_code, name, price int, quantity int, created_by?, created_at; unique (appointment_id, service_code) |
 | `payments` | id, appointment_id, items jsonb, amount int, charge_amount int, method, status, note?, order_code bigint? (unique), payment_link_id?, qr_code?, bin?, account_number?, account_name?, description?, expires_at?, checked_at?, paid_at?, created_by?, created_at; unique (appointment_id) WHERE status IN (`pending`, `paid`) |
 | `visit_results` | appointment_id (PK), diagnosis, advice, prescription jsonb, updated_by?, updated_at |
+| `link_requests` | id, patient_id, account_id, status (`LinkRequestStatus`), requested_by, requested_at, decided_by?, decided_at?, reject_reason?; unique (patient_id) khi `pending` |
 | `booking_counters` | date (PK), last_no int |
 | `outbox` | id, kind, to_email, subject, html, text, dedupe_key (unique), status (`pending`/`sent`/`failed`), attempts int, next_attempt_at, sent_at?, is_secret bool (OTP), account_id?, appointment_id?, created_at |
 | `notifications` | id, account_id, kind, title, body, link?, dedupe_key (unique), read_at?, created_at |
@@ -271,7 +275,7 @@ Ký hiệu quyền dưới đây: **K** mọi người kể cả khách · **BN*
 | Chat | khách 10 / giờ / cookie, cộng trần 200 / giờ cho mọi khách; tài khoản 30 / giờ |
 | Tin mức đỏ, vàng | miễn giới hạn trên; trần riêng mỗi giờ: khách 30, mọi khách 1000, tài khoản 60. Vượt trần vẫn trả hướng dẫn cấp cứu và khóa đặt lịch, chỉ không lưu tin |
 
-Không giới hạn theo IP (sau proxy mọi IP là 127.0.0.1). Bật/tắt trong test bằng `RATE_LIMIT_ENABLED` (mặc định `true`). Luật cấp cứu chạy **trước** giới hạn chat.
+Đăng nhập và nhập mã đếm theo (email, IP) kèm trần riêng theo email; gửi mã, đăng ký và chat khách có thêm trần theo IP (`IP_OTP_LIMIT`, `IP_CHAT_LIMIT`). Bản triển khai chỉ tin địa chỉ do Caddy chuyển tiếp. Bật/tắt trong test bằng `RATE_LIMIT_ENABLED` (mặc định `true`). Luật cấp cứu chạy **trước** giới hạn chat.
 
 ## 6. Lỗi
 
@@ -354,14 +358,15 @@ interface StaffAppointment {
   doctor_note: string | null;              // chỉ bác sĩ của lịch
   needs_action_reason: ActionReason | null;
   use_bhyt: boolean; checked_in_at: Iso | null; started_at: Iso | null; completed_at: Iso | null;
-  allowed_actions: ("check_in" | "cancel" | "reschedule" | "start" | "note" | "complete")[];  // đã tính theo vai trò và giờ
+  allowed_actions: ("check_in" | "cancel" | "reschedule" | "start" | "note" | "complete" | "restore_arrival" | "excuse_no_show")[];  // đã tính theo vai trò và giờ
 }
 interface AffectedAppointment { code: string; starts_at: Iso; patient_name: string; phone_masked: string | null }
 interface ServiceLine { service_code: string | null; name: string; price: number; quantity: number; price_from: boolean }  // null = phí khám
 interface Payment { status: PaymentStatus; method: PaymentMethod; amount: number; note: string | null; created_at: Iso; paid_at: Iso | null;
   qr: { qr_code: string; bin: string; account_number: string; account_name: string; description: string; amount: number; seconds_left: number } | null }
-interface PaymentView { code: string; patient_name: string; use_bhyt: boolean; lines: ServiceLine[]; amount: number; payment: Payment | null; qr_enabled: boolean }
-// StaffAppointment có thêm: services: ServiceLine[]; payment_status: PaymentStatus | null; can_edit_services: boolean
+interface PaymentView { code: string; patient_name: string; use_bhyt: boolean; lines: ServiceLine[]; amount: number; payment: Payment | null; qr_enabled: boolean; can_void: boolean; amount_received: number }
+// StaffAppointment có thêm: services: ServiceLine[]; payment_status: PaymentStatus | null; can_edit_services: boolean; no_show_excused: boolean
+// Appointment có thêm: notify_earlier: boolean
 ```
 
 QR: web vẽ bằng `qrcode.react`, nội dung `ANTAM:<qr_token>`. Ghi chú bác sĩ không trả cho bệnh nhân trong đợt này.
@@ -410,7 +415,7 @@ Mọi đường dẫn có tiền tố `/api/v1`. "→" là thân trả về. Mã
 | POST | `/me/change-password` | TK | `{current_password, new_password}` → 204 · `INVALID_CREDENTIALS` |
 | POST | `/me/ai-consent` | BN | `{accepted: boolean}` → `{me: Me}` |
 | POST | `/me/delete` | BN | `{password}` → 204, xóa cookie. Ẩn danh tài khoản và hồ sơ; xóa hội thoại, thư, thông báo, mã xác thực, nội dung đánh giá; giữ lịch đã khám và điểm đánh giá · `INVALID_CREDENTIALS`, `VALIDATION_ERROR` khi còn lịch chưa khám, `RATE_LIMITED` |
-| GET | `/me/export` | BN | → JSON `{account, patients, appointments, reviews, conversations}`, `Content-Disposition: attachment` |
+| GET | `/me/export` | BN | → JSON `{account, patients, appointments, reviews, conversations}` (mỗi lịch kèm `services`, `payments`, và `result` khi đã khám), `Content-Disposition: attachment` |
 | GET | `/patients` | BN | → `{items: Patient[], limit: number}` |
 | POST | `/patients` | BN | `{full_name, relation, dob, gender, phone?: string \| null, bhyt_number?: string \| null}` → 201 `Patient` · `LIMIT_PROFILES` |
 | PATCH | `/patients/{id}` | BN | các trường trên, đều tùy chọn → `Patient` · `NOT_FOUND` |
@@ -444,28 +449,34 @@ Mọi đường dẫn có tiền tố `/api/v1`. "→" là thân trả về. Mã
 
 | | Đường dẫn | Quyền | Yêu cầu → trả về · lỗi riêng |
 |---|---|---|---|
-| GET | `/staff/appointments?date=&doctor_id=&status=&page=` | LT, BS | `date` mặc định hôm nay; bác sĩ chỉ thấy lịch của mình → `Page<StaffAppointment> & {stats: DayStats, date, server_now}` |
+| GET | `/staff/appointments?date=&doctor_id=&status=&page=` | LT, BS | `date` mặc định hôm nay; bác sĩ chỉ thấy lịch của mình → `Page<StaffAppointment> & {stats: DayStats, date, server_now, unfinished}`; `unfinished` là ca đang khám từ ngày trước của bác sĩ |
 | POST | `/staff/appointments/search` | LT | `{q}` mã lịch, SĐT hoặc họ tên (POST để SĐT không vào URL) → `{items: StaffAppointment[]}`, tối đa 20 |
 | GET | `/staff/appointments/{code}` | LT, BS | → `StaffAppointment`, ghi audit · `NOT_FOUND` |
 | POST | `/staff/appointments` | LT | đặt hộ: `{doctor_id, starts_at, patient_id?: string, new_patient?: {full_name, dob, gender, phone, bhyt_number?}, reason?, use_bhyt}` (đúng một trong hai) → 201 `StaffAppointment` · `SLOT_TAKEN`, `SLOT_UNAVAILABLE`, `PATIENT_BUSY` |
 | POST | `/staff/check-in` | LT | `{qr_token?: string, code?: string}` (đúng một; bỏ tiền tố `ANTAM:`) → `StaffAppointment` · `NOT_FOUND`, `CHECKIN_WRONG_DAY`, `CHECKIN_TOO_LATE`, `INVALID_STATE` |
 | POST | `/staff/appointments/{code}/cancel` | LT | `{reason (3..500)}` → `StaffAppointment` · `INVALID_STATE` (chỉ khi `confirmed` hoặc `checked_in`; đã hủy thì trả lại kết quả cũ) |
 | POST | `/staff/appointments/{code}/reschedule` | LT | `{starts_at, reason (3..500)}` → `StaffAppointment`; chỉ khi `confirmed`; trùng giờ cũ trả lại lịch, không đổi gì · `SLOT_TAKEN`, `SLOT_UNAVAILABLE`, `PATIENT_BUSY`, `INVALID_STATE`, `NOT_FOUND` |
-| GET | `/staff/attention` | LT | lịch cần xử lý: từ hôm nay (gần nhất trước), rồi lịch đã qua ngày chưa đóng → `{items: StaffAppointment[]}`, tối đa 200 |
+| GET | `/staff/attention` | LT | lịch cần xử lý: từ hôm nay (gần nhất trước), rồi lịch đã qua ngày chưa đóng (gồm `checked_in` từ ngày trước) → `{items: StaffAppointment[]}`, tối đa 200 |
 | POST | `/staff/patients/{patient_id}/phone` | LT | → `{phone: string \| null}` số đầy đủ, luôn ghi nhật ký `reveal_phone` · `NOT_FOUND` |
 | POST | `/staff/appointments/{code}/start` | LT, BS | → `StaffAppointment` · `DOCTOR_BUSY`, `INVALID_STATE` |
 | PUT | `/staff/appointments/{code}/note` | BS | `{doctor_note (≤2000)}` → `StaffAppointment` · `INVALID_STATE` (chỉ khi `in_progress`) |
 | POST | `/staff/appointments/{code}/complete` | BS | `{doctor_note}` → `StaffAppointment` · `INVALID_STATE` |
 | PUT | `/staff/appointments/{code}/services` | BS | `{items: {service_code, quantity (1..20)}[]}` thay toàn bộ → `StaffAppointment` · `INVALID_STATE` |
-| GET | `/staff/payments?date=` | LT | lịch đã khám trong ngày → `{items: {appointment: StaffAppointment, amount, payment: Payment \| null}[], date, qr_enabled}` |
+| GET | `/staff/payments?date=&unpaid=` | LT | lịch khám, hoàn thành hoặc thu trong ngày (`unpaid=true`: chưa thu trong 60 ngày) → `{items: {appointment: StaffAppointment, amount, payment: Payment \| null}[], date, qr_enabled}` |
 | GET | `/staff/appointments/{code}/payment` | LT | → `PaymentView` · `NOT_FOUND` |
 | POST | `/staff/appointments/{code}/payment` | LT | `{method, prices?: {mã: giá}, bhyt_amount?, note?}` → 201 `PaymentView`; `cash` ghi `paid` ngay, đang có QR chờ thì `qr` trả lại phiếu cũ · `INVALID_STATE`, `PAYMENT_UNAVAILABLE` |
-| POST | `/staff/appointments/{code}/payment/cancel` | LT | hủy QR đang chờ (đã trả thì trả về phiếu `paid`) → `PaymentView` · `PAYMENT_UNAVAILABLE` |
+| POST | `/staff/appointments/{code}/payment/cancel` | LT | hủy QR đang chờ (đã trả thì trả về phiếu `paid`) → `PaymentView` · `PAYMENT_UNAVAILABLE`, `INVALID_STATE` khi khách đã trả một phần |
 | POST | `/staff/appointments/{code}/payment/void` | LT | `{reason (3..300)}` hủy phiếu **tiền mặt** thu trong ngày → `PaymentView` · `INVALID_STATE` |
 | GET | `/staff/appointments/{code}/result` | BS | → `{result: VisitResult \| null, can_edit}` · `NOT_FOUND` |
 | PUT | `/staff/appointments/{code}/result` | BS | `{diagnosis, advice, prescription: {name, dose, quantity, instruction}[]}`; khi đang khám hoặc trong 24 giờ sau khi hoàn thành; bỏ trống hết thì xóa → như GET · `INVALID_STATE` |
 | GET | `/staff/appointments/{code}/history` | BS | → `{items: PastVisit[]}`, tối đa 10 lần khám xong trước đó của người này với chính bác sĩ, ghi audit |
-| POST | `/staff/patients/{patient_id}/link` | LT | `{email}` gắn hồ sơ lập tại quầy vào tài khoản người bệnh → `StaffPatientDetail` · `VALIDATION_ERROR` |
+| POST | `/staff/patients/{patient_id}/link` | LT | `{email}` gửi yêu cầu nối hồ sơ quầy vào tài khoản, chờ quản trị duyệt → `StaffPatientDetail` · `VALIDATION_ERROR` |
+| PATCH | `/staff/patients/{patient_id}` | LT | `{full_name?, dob?, gender?, phone?, bhyt_number?}` sửa hồ sơ chưa thuộc tài khoản → `StaffPatientDetail` (có `can_edit`, `pending_link`) · `INVALID_STATE`, `VALIDATION_ERROR` |
+| POST | `/staff/appointments/{code}/arrived` | LT | `{reason (3..500)}` đưa lịch đánh vắng nhầm trong ngày về đã đến → `StaffAppointment` · `INVALID_STATE`, `CHECKIN_WRONG_DAY` |
+| POST | `/staff/appointments/{code}/excuse-no-show` | LT | `{reason (3..500)}` lần vắng này không tính vào khóa đặt lịch → `StaffAppointment` · `INVALID_STATE` |
+| GET | `/admin/link-requests?status=pending&page=` | AD | → `Page<LinkRequestOut>` = `{id, status, patient, account, requested_by_name, requested_at, decided_at, reject_reason}` |
+| POST | `/admin/link-requests/{request_id}/approve` | AD | gắn hồ sơ và lịch, báo người bệnh → `LinkRequestOut` · `NOT_FOUND`, `INVALID_STATE`, `VALIDATION_ERROR` |
+| POST | `/admin/link-requests/{request_id}/reject` | AD | `{reason (3..300)}` → `LinkRequestOut` · `NOT_FOUND`, `INVALID_STATE` |
 | DELETE | `/staff/patients/{patient_id}/link` | LT | Gỡ hồ sơ do quầy đã nối nhầm; `StaffPatientDetail.can_unlink` cho biết gỡ được |
 | POST | `/staff/accounts/lookup` | LT | `{email}` → `{full_name}`, để đối chiếu trước khi nối |
 | GET | `/staff/queue?doctor_id=` | LT | → `{items: {doctor: DoctorBrief, current: StaffAppointment \| null, waiting: StaffAppointment[], remaining_confirmed: number}[], server_now}`; `waiting` = `checked_in`, xếp theo giờ hẹn rồi giờ đến |
@@ -479,7 +490,7 @@ Mọi đường dẫn có tiền tố `/api/v1`. "→" là thân trả về. Mã
 | | Đường dẫn | Quyền | Yêu cầu → trả về · lỗi riêng |
 |---|---|---|---|
 | GET | `/admin/overview?days=7` | AD | → `{from, to, appointments: {total, ai_chat, no_show}, by_day: {date, web, ai_chat, counter, closed: boolean}[], ai: {conversations, tool_calls, tool_errors, avg_latency_ms, unanswered, cost_usd, monthly_budget_usd}, recent_tools: {at, name, ok, error_code, latency_ms}[], kb: {id, title, chunk_count, status, ai_use}[]}` |
-| GET | `/admin/revenue?days=7` | AD | → `{from, to, cash, qr, total, receipts, unpaid, by_day: {date, cash, qr}[]}` (days 1..90, theo ngày thu) |
+| GET | `/admin/revenue?days=7` | AD | → `{from, to, cash, qr, total, receipts, unpaid, by_day: {date, cash, qr}[], voided_count, voided_amount, voided: {code, amount, method, paid_at, reason}[]}` (days 1..90, theo ngày thu; phiếu đã hủy không tính vào tổng) |
 | GET | `/admin/settings` | AD | → `{booking: {hold_minutes, book_ahead_days, max_reschedules, change_cancel_min_hours, no_show_after_minutes, no_show_lock_count, no_show_lock_window_days, no_show_lock_days, max_upcoming, max_patient_profiles, review_window_days, slot_minutes}, ai: {model, effort, monthly_budget_usd, warn_percent, daily_budget_usd, claude_turns_per_user_day, allow_guest, allow_booking, retention_days, has_api_key: boolean, month_cost_usd, model_options: string[]}, email: {sender_name, reply_to, sent_7d, failed_7d}, updated_at}` |
 | PUT | `/admin/settings` | AD | `{booking?: {...}, ai?: {...}, email?: {...}}` chỉ gửi trường cần đổi; các trường `slot_minutes`, `has_api_key`, `month_cost_usd`, `model_options`, `sent_7d`, `failed_7d` bị từ chối → như GET, ghi audit |
 | GET | `/admin/reviews?status=pending&page=` | AD | → `Page<Review & {doctor: DoctorBrief, created_at}>` |
@@ -488,7 +499,7 @@ Mọi đường dẫn có tiền tố `/api/v1`. "→" là thân trả về. Mã
 | POST | `/admin/departments` | AD | `{name, short_name, group, location, description, symptoms: string[]}` → 201 `Department`; `id` sinh từ tên · `VALIDATION_ERROR` khi trùng tên |
 | PATCH | `/admin/departments/{id}` | AD | các trường trên, đều tùy chọn → `Department` · `NOT_FOUND`. Không xóa khoa |
 | POST | `/admin/doctors` | AD | `{name, title, gender, department_id, years_experience, position, focus: string[], fee, accepts_bhyt, room, bio}` → 201 phần tử của `GET /admin/doctors`; chưa có ca và ảnh; `title` thuộc `GS.TS.BS`, `PGS.TS.BS`, `TS.BS`, `ThS.BS`, `BS.CKII`, `BS.CKI`, `BS` |
-| PATCH | `/admin/doctors/{id}` | AD | `{fee?, accepts_bhyt?, active?, bio?, force?: false}` → phần tử trên · `LEAVE_CONFLICT` nếu đổi `active` thành false khi còn lịch sắp tới mà `force` là false |
+| PATCH | `/admin/doctors/{id}` | AD | `{fee?, accepts_bhyt?, active?, bio?, name?, title?, department_id?, position?, focus?, room?, force?: false}` → phần tử trên · `LEAVE_CONFLICT` nếu đổi `active` thành false khi còn lịch sắp tới mà `force` là false |
 | PUT | `/admin/doctors/{id}/photo` | AD | `{image}` (base64 của JPG, PNG, WebP; web thu nhỏ trước khi gửi) → phần tử trên. Máy chủ nén lại thành WebP (cạnh dài nhất 900 px), xóa ảnh tải lên cũ · `VALIDATION_ERROR`, `NOT_FOUND` |
 | PUT | `/admin/doctors/{id}/shifts` | AD | `{shifts: {weekday, session}[], force?: false}` → phần tử trên · `LEAVE_CONFLICT` nếu bỏ ca còn lịch sắp tới mà `force` là false |
 | POST | `/admin/doctors/{id}/leaves/preview` | AD | `{date, session}` → `{affected: AffectedAppointment[]}` |
@@ -538,7 +549,7 @@ Mọi đường dẫn có tiền tố `/api/v1`. "→" là thân trả về. Mã
 | GET | `/dev/mailbox/{id}` | K | phần tử trên + `{html, text}` |
 | GET | `/dev/clock` | K | `{now, real_now, offset_seconds}` |
 
-Hai route `/dev/mailbox` chỉ dùng cho test tự động: khi `MAIL_MODE=smtp` chúng trả 404. Web không có trang xem thư.
+Hai route `/dev/mailbox` chỉ trả khi yêu cầu tới từ localhost, và chỉ dùng cho test tự động: khi `MAIL_MODE=smtp` chúng trả 404. Web không có trang xem thư.
 
 ## 9. Chat SSE
 
@@ -658,12 +669,12 @@ Tệp trong `apps/web/app`. Nhóm thư mục cho biết chủ sở hữu.
 | `(auth)` (7) | `/dang-nhap?next=&google=` (bệnh nhân), `/nhan-vien/dang-nhap?next=` (lễ tân, bác sĩ, admin), `/dang-ky`, `/dang-ky/google?next=`, `/xac-thuc-otp?email=&muc-dich=`, `/quen-mat-khau`, `/dat-lai-mat-khau`, `/nhan-vien/doi-mat-khau` |
 | `(account)` (4) | `/tai-khoan` (tổng quan), `/tai-khoan/lich-hen`, `/tai-khoan/lich-hen/[ma]`, `/tai-khoan/lich-hen/[ma]/danh-gia`, `/tai-khoan/ho-so`, `/tai-khoan/thong-bao`, `/tai-khoan/cai-dat` |
 | `(booking)` (5) | `/dat-lich?buoc=&khoa=&bac-si=&ngay=&gio=`, `/dat-lich/thanh-cong/[ma]`, `/tai-khoan/lich-hen/[ma]/doi-lich`, `/tro-ly?c=&q=` |
-| `(staff)` (6) | `/le-tan`, `/le-tan/can-xu-ly`, `/le-tan/hang-doi`, `/le-tan/check-in`, `/le-tan/dat-ho`, `/le-tan/tra-cuu`, `/le-tan/thu-phi`, `/le-tan/lich-bac-si`, `/bs`, `/bs/tuan`, `/quan-tri`, `/quan-tri/bac-si`, `/quan-tri/bang-gia`, `/quan-tri/tai-khoan`, `/quan-tri/danh-gia`, `/quan-tri/tri-thuc`, `/quan-tri/log-ai`, `/quan-tri/nhat-ky`, `/quan-tri/cai-dat` |
+| `(staff)` (6) | `/le-tan`, `/le-tan/can-xu-ly`, `/le-tan/hang-doi`, `/le-tan/check-in`, `/le-tan/dat-ho`, `/le-tan/tra-cuu`, `/le-tan/thu-phi`, `/le-tan/lich-bac-si`, `/bs`, `/bs/tuan`, `/quan-tri`, `/quan-tri/bac-si`, `/quan-tri/bang-gia`, `/quan-tri/tai-khoan`, `/quan-tri/danh-gia`, `/quan-tri/tri-thuc`, `/quan-tri/log-ai`, `/quan-tri/nhat-ky`, `/quan-tri/noi-ho-so`, `/quan-tri/cai-dat` |
 | gói 0 | `layout.tsx`, `not-found.tsx`, `error.tsx`, `/ui` |
 
 Tham số email trong `/xac-thuc-otp` giữ ở `sessionStorage`, không đưa lên URL; URL chỉ có `muc-dich`. Liên kết giữa các gói chỉ đi qua URL trên. Từ hồ sơ bác sĩ sang đặt lịch: `/dat-lich?buoc=2&bac-si=<id>&ngay=<YYYY-MM-DD>&gio=<HH:mm>`. Lý do khám chỉ nằm trong bộ nhớ, không ghi `localStorage` hay URL.
 
-`data-testid` bắt buộc: `slot-{HHmm}`, `hold-countdown`, `confirm-booking`, `appointment-code`, `chat-input`, `chat-send`, `ai-booking-card`, `ai-appointment-reschedule`, `confirm-reschedule`, `ai-emergency`, `ai-triage-yes`, `ai-triage-no`, `ai-mode-badge`, `checkin-input`, `checkin-submit`, `action-check-in`, `action-start`, `action-complete`, `doctor-note`, `review-submit`, `review-approve`, `setting-hold-minutes`, `settings-save`, `nav-count`, `attention-list`, `reveal-phone`, `patient-phone`, `action-cancel`, `action-reschedule`, `reschedule-dialog`, `reschedule-submit`, `note-status`, `note-leave-dialog`, `staff-logout`, `pending-reviews`, `audit-changes`, `service-picker`, `payment-cash`, `payment-qr`, `payment-cancel`, `payment-status`, `payment-void`, `billing-unpaid`, `visit-result`, `result-editor`, `result-save`, `past-visits`, `link-account`, `unlink-account`, `revenue`.
+`data-testid` bắt buộc: `slot-{HHmm}`, `hold-countdown`, `confirm-booking`, `appointment-code`, `chat-input`, `chat-send`, `ai-booking-card`, `ai-appointment-reschedule`, `confirm-reschedule`, `ai-emergency`, `ai-triage-yes`, `ai-triage-no`, `ai-mode-badge`, `checkin-input`, `checkin-submit`, `action-check-in`, `action-start`, `action-complete`, `doctor-note`, `review-submit`, `review-approve`, `setting-hold-minutes`, `settings-save`, `nav-count`, `attention-list`, `reveal-phone`, `patient-phone`, `action-cancel`, `action-reschedule`, `reschedule-dialog`, `reschedule-submit`, `note-status`, `note-leave-dialog`, `staff-logout`, `pending-reviews`, `audit-changes`, `service-picker`, `payment-cash`, `payment-qr`, `payment-cancel`, `payment-status`, `payment-void`, `billing-unpaid`, `visit-result`, `result-editor`, `result-save`, `past-visits`, `link-account`, `unlink-account`, `revenue`, `revenue-voided`, `payment-received`, `unfinished-visit`, `complete-services`, `action-restore-arrival`, `action-excuse-no-show`, `edit-patient`, `link-pending`, `link-requests`, `link-approve`, `link-reject`.
 
 **Client chung (gói 0):** `lib/api/schema.d.ts` sinh từ `apps/api/openapi.json` bằng `openapi-typescript`, không khai lại kiểu; `lib/api/client.ts` có `api.get/post/put/patch/del` và ném `ApiError {code, message, details, status}`; `lib/api/sse.ts` có `streamChat(body, {onEvent, signal})`; `lib/errors.ts`, `lib/format.ts` (`formatDate`, `formatTime`, `formatMoney`, `formatWeekday`, luôn múi giờ `Asia/Ho_Chi_Minh`), `lib/labels.ts` (nhãn enum), `lib/session.tsx` (`useMe()`).
 

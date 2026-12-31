@@ -173,6 +173,14 @@ class ActionReason(StrEnum):
     doctor_inactive = "doctor_inactive"
 
 
+class LinkRequestStatus(StrEnum):
+    """Yêu cầu nối hồ sơ lập tại quầy vào tài khoản, chờ quản trị viên duyệt."""
+
+    pending = "pending"
+    approved = "approved"
+    rejected = "rejected"
+
+
 class ConsentPurpose(StrEnum):
     terms = "terms"
     health_data = "health_data"

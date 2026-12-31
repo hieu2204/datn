@@ -45,6 +45,7 @@ from app.enums import (
     KbKind,
     KbStatus,
     LeaveSession,
+    LinkRequestStatus,
     MailKind,
     MessageRole,
     OtpPurpose,
@@ -130,6 +131,7 @@ class Base(DeclarativeBase):
             KbKind,
             KbStatus,
             LeaveSession,
+            LinkRequestStatus,
             MailKind,
             MessageRole,
             OtpPurpose,
@@ -248,6 +250,31 @@ class Patient(Base):
     created_by: Mapped[str | None] = fk("accounts.id", "SET NULL")
     deleted_at: Mapped[dt.datetime | None]
     created_at: Mapped[dt.datetime]
+
+
+class LinkRequest(Base):
+    """Lễ tân xin nối hồ sơ lập tại quầy vào tài khoản; chỉ khi duyệt mới gắn lịch."""
+
+    __tablename__ = "link_requests"
+    __table_args__ = (
+        Index(
+            "uq_link_requests_one_pending",
+            "patient_id",
+            unique=True,
+            postgresql_where=text("status = 'pending'"),
+        ),
+        Index(None, "status", "requested_at"),
+    )
+
+    id: Mapped[StrPk]
+    patient_id: Mapped[str] = fk("patients.id", "CASCADE")
+    account_id: Mapped[str] = fk("accounts.id", "CASCADE")
+    status: Mapped[LinkRequestStatus]
+    requested_by: Mapped[str | None] = fk("accounts.id", "SET NULL")
+    requested_at: Mapped[dt.datetime]
+    decided_by: Mapped[str | None] = fk("accounts.id", "SET NULL")
+    decided_at: Mapped[dt.datetime | None]
+    reject_reason: Mapped[str | None]
 
 
 # --- Danh mục ----------------------------------------------------------------
@@ -439,6 +466,8 @@ class Appointment(Base):
     # không bị tính vắng mặt, và người bệnh đổi hay hủy không vướng hạn giờ, số lần đổi.
     needs_action_reason: Mapped[ActionReason | None]
     needs_action_at: Mapped[dt.datetime | None]
+    # Lần vắng được lễ tân gỡ (đánh nhầm, có lý do): vẫn là no_show nhưng không tính vào khóa.
+    no_show_excused_at: Mapped[dt.datetime | None]
 
     doctor: Mapped[Doctor] = relationship()
     patient: Mapped[Patient] = relationship()

@@ -966,11 +966,15 @@ def apply_cancel(
 
 def set_notify_earlier(db: Session, actor: Actor, code: str, enabled: bool) -> AppointmentOut:
     appointment = lock_appointment(db, *_own_appointment(actor, code))
-    if enabled and appointment.status != AppointmentStatus.confirmed:
-        raise AppError(ErrorCode.INVALID_STATE, details={"status": appointment.status})
+    now = clock.now(db)
+    if enabled:
+        # Báo giờ sớm chỉ có ích khi còn đổi được lịch: cùng điều kiện với nút Đổi lịch.
+        if error := _reschedule_error(appointment, now, settings_store.get_group(db, "booking")):
+            raise error
+        _require_not_locked(db.get_one(Account, actor.id), now)
     appointment.notify_earlier = enabled
     db.flush()
-    return to_appointment_outs(db, [appointment], clock.now(db))[0]
+    return to_appointment_outs(db, [appointment], now)[0]
 
 
 def notify_earlier_slot(db: Session, appointment: Appointment) -> bool:
@@ -1379,6 +1383,14 @@ def upcoming_counts(db: Session, patient_ids: Sequence[str], now: datetime) -> d
     return {patient_id: count for patient_id, count in rows}
 
 
+def stale_checked_in(now: datetime) -> ColumnElement[bool]:
+    """Lịch đã đến từ ngày trước mà chưa được đóng."""
+    today_start, _ = day_bounds(clock.to_vn(now).date())
+    return and_(
+        Appointment.status == AppointmentStatus.checked_in, Appointment.starts_at < today_start
+    )
+
+
 def reminder_key(kind: MailKind, appointment: Appointment) -> str:
     prefix = {MailKind.remind_24h: "remind24", MailKind.remind_2h: "remind2"}[kind]
     return f"{prefix}:{appointment.id}:{clock.vn_iso(appointment.starts_at)}"
@@ -1438,12 +1450,23 @@ def list_my_appointments(
         name: sum(by_status[status] for status in statuses)
         for name, statuses in TAB_STATUSES.items()
     }
+    # Đã đến mà qua ngày vẫn chưa được khám thì không còn là lịch sắp tới: hiện ở mục đã hủy/vắng,
+    # trạng thái giữ nguyên để lễ tân đóng ở danh sách Cần xử lý.
+    stale = stale_checked_in(now)
+    left = db.scalar(select(func.count()).where(Appointment.account_id == actor.id, stale))
+    counts[AppointmentTab.upcoming] -= left
+    counts[AppointmentTab.cancelled] += left
+    wanted = Appointment.status.in_(TAB_STATUSES[tab])
+    if tab == AppointmentTab.upcoming:
+        wanted = and_(wanted, ~stale)
+    elif tab == AppointmentTab.cancelled:
+        wanted = or_(wanted, stale)
     soonest_first = tab == AppointmentTab.upcoming
     order = Appointment.starts_at if soonest_first else Appointment.starts_at.desc()
     appointments = db.scalars(
         select(Appointment)
         .options(*WITH_PEOPLE)
-        .where(Appointment.account_id == actor.id, Appointment.status.in_(TAB_STATUSES[tab]))
+        .where(Appointment.account_id == actor.id, wanted)
         .order_by(order, Appointment.id)
         .offset((page - 1) * page_size)
         .limit(page_size)

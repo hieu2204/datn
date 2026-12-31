@@ -16,6 +16,7 @@ from app.schemas.staff import (
     CounterBookingIn,
     DoctorsSchedule,
     MyWeek,
+    NoShowFixIn,
     NoteIn,
     PatientPhone,
     QueueOut,
@@ -25,6 +26,7 @@ from app.schemas.staff import (
     StaffAppointmentPage,
     StaffPatientDetail,
     StaffPatientList,
+    StaffPatientUpdate,
     StaffSearchIn,
 )
 from app.schemas.visit import AccountHolder, LinkAccountIn, PastVisitList, ResultIn, StaffResult
@@ -90,6 +92,20 @@ def reschedule_visit(
     actor: ReceptionistActor, db: Db, code: str, body: RescheduleVisitIn
 ) -> StaffAppointment:
     return run_transaction(db, lambda: staff.reschedule_visit(db, actor, code, body))
+
+
+@router.post("/appointments/{code}/arrived")
+def restore_arrival(
+    actor: ReceptionistActor, db: Db, code: str, body: NoShowFixIn
+) -> StaffAppointment:
+    return run_transaction(db, lambda: staff.restore_arrival(db, actor, code, body.reason))
+
+
+@router.post("/appointments/{code}/excuse-no-show")
+def excuse_no_show(
+    actor: ReceptionistActor, db: Db, code: str, body: NoShowFixIn
+) -> StaffAppointment:
+    return run_transaction(db, lambda: staff.excuse_no_show(db, actor, code, body.reason))
 
 
 @router.post("/appointments/{code}/start")
@@ -165,7 +181,8 @@ def get_visit_history(actor: DoctorActor, db: Db, code: str) -> PastVisitList:
 def link_patient(
     actor: ReceptionistActor, db: Db, patient_id: str, body: LinkAccountIn
 ) -> StaffPatientDetail:
-    return run_transaction(db, lambda: staff.link_account(db, actor, patient_id, body.email))
+    # Chỉ gửi yêu cầu; quản trị viên duyệt ở /admin/link-requests mới gắn vào tài khoản.
+    return run_transaction(db, lambda: staff.request_link(db, actor, patient_id, body.email))
 
 
 @router.delete("/patients/{patient_id}/link")
@@ -195,6 +212,13 @@ def search_patients(actor: ReceptionistActor, db: Db, body: StaffSearchIn) -> St
 def get_staff_patient(actor: ReceptionistActor, db: Db, patient_id: str) -> StaffPatientDetail:
     with db.begin():
         return staff.get_patient(db, actor, patient_id)
+
+
+@router.patch("/patients/{patient_id}")
+def update_staff_patient(
+    actor: ReceptionistActor, db: Db, patient_id: str, body: StaffPatientUpdate
+) -> StaffPatientDetail:
+    return run_transaction(db, lambda: staff.update_patient(db, actor, patient_id, body))
 
 
 @router.post("/patients/{patient_id}/phone")

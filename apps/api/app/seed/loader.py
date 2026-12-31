@@ -108,10 +108,8 @@ def _doctors(db: Session, department_names: dict[str, str], *, ratings: bool) ->
         db,
         Doctor,
         rows,
-        refresh=(
-            "name", "title", "display_name", "gender", "department_id", "years_experience",
-            "position", "focus", "career", "education", "room", "search_text",
-        ),
+        # Họ tên, học vị, khoa, chức vụ, chuyên sâu, phòng do quản trị viên sửa được: không ghi đè.
+        refresh=("gender", "years_experience", "career", "education"),
     )  # fmt: skip
     shifts = [
         {"id": f"{item['id']}-{shift['weekday']}-{shift['session']}", "doctor_id": item["id"]}

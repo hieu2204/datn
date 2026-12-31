@@ -1,33 +1,83 @@
 """Đưa CSDL về trạng thái đầu buổi demo (hợp đồng mục 12)."""
 
-from datetime import datetime, timedelta
+from datetime import date, datetime, time, timedelta
 from math import ceil
 
-from sqlalchemy import delete, insert
+from sqlalchemy import delete, insert, select
 from sqlalchemy.orm import Session
 
 from app.core import clock
 from app.core.settings_store import SLOT_MINUTES
-from app.enums import AppointmentStatus, Channel, EventType, Role
+from app.enums import (
+    AppointmentStatus,
+    Channel,
+    EventType,
+    PaymentMethod,
+    PaymentStatus,
+    Role,
+)
 from app.models import (
     Account,
     AiUsage,
     Appointment,
     AppointmentEvent,
+    AppointmentService,
     Base,
     BookingCounter,
     Doctor,
     DoctorLeave,
     Patient,
+    Payment,
+    Service,
     SlotClaim,
+    VisitResult,
     new_id,
 )
+from app.schemas.payment import ServiceLine
 from app.seed import loader
-from app.seed.timeline import Plan, Planned, build
+from app.seed.timeline import VN_TZ, Calendar, Plan, Planned, build
+from app.services import payments
 
 SLOT = timedelta(minutes=SLOT_MINUTES)
 NO_SHOW_AFTER = timedelta(minutes=30)
 LOCK = timedelta(days=30)
+
+# Lượt khám có kết quả và phiếu thu để demo. Dữ liệu giả, không phải bệnh án thật.
+# (người khám, bác sĩ, giờ, cách trả, lý do, chẩn đoán, dặn dò, dịch vụ, thuốc)
+DEMO_VISITS = (
+    (
+        "p-du", "le-minh", "08:15", "cash", "Đau đầu, chóng mặt",
+        "Tăng huyết áp độ 1", "Giảm muối, đo huyết áp mỗi sáng, tái khám sau 1 tháng.",
+        ("XN-CTM", "XN-GLU"), (("Amlodipin 5mg", "1 viên buổi sáng", "30 viên"),),
+    ),
+    (
+        "p-khoa", "le-minh", "08:45", "qr", "Mệt mỏi, khát nước nhiều",
+        "Theo dõi rối loạn đường huyết", "Nhịn ăn sáng để xét nghiệm lại sau 2 tuần.",
+        ("XN-GLU", "XN-HBA1C"), (),
+    ),
+    (
+        "p-du-con", "nguyen-lan", "14:15", "cash", "Bé sốt, ho 2 ngày",
+        "Viêm mũi họng cấp", "Cho bé uống nhiều nước, khám lại nếu sốt quá 3 ngày.",
+        ("XN-CTM",), (("Paracetamol 250mg", "1 gói khi sốt trên 38,5 độ", "10 gói"),),
+    ),
+    (
+        "p-khoa", "le-minh", "09:15", "cash", "Tái khám huyết áp",
+        "Huyết áp ổn định", "Tiếp tục đơn cũ, tập thể dục đều.",
+        (), (("Amlodipin 5mg", "1 viên buổi sáng", "30 viên"),),
+    ),
+    (
+        "p-du-con", "nguyen-lan", "15:15", "qr", "Bé biếng ăn",
+        "Rối loạn tiêu hóa nhẹ", "Chia nhỏ bữa ăn, theo dõi cân nặng hằng tuần.",
+        (), (("Men vi sinh", "1 gói mỗi ngày", "14 gói"),),
+    ),
+)  # fmt: skip
+# Lịch đã khám sẵn của hồ sơ p-hoa (tài khoản An) cũng có kết quả và phiếu để xem.
+HOA_VISIT = (
+    "p-hoa", "pham-quang", None, "qr", None,
+    "Viêm dạ dày", "Ăn đúng bữa, hạn chế đồ chua cay.",
+    (), (("Omeprazol 20mg", "1 viên trước ăn sáng", "14 viên"),),
+)  # fmt: skip
+DOCTOR_ACCOUNTS = {"le-minh": "acc-bs-minh", "nguyen-lan": "acc-bs-lan"}
 
 
 def reset(db: Session, real_now: datetime | None = None) -> Plan:
@@ -40,7 +90,9 @@ def reset(db: Session, real_now: datetime | None = None) -> Plan:
     clock.set_offset(db, ceil((plan.now - clock.real_now()).total_seconds()))
     loader.load(db)
     _leaves(db, plan)
+    visits = _visits(plan)
     _appointments(db, plan)
+    _records(db, visits)
     db.execute(
         insert(BookingCounter),
         [{"date": day, "last_no": last_no} for day, last_no in plan.counters.items()],
@@ -52,6 +104,110 @@ def _leaves(db: Session, plan: Plan) -> None:
     db.add_all(
         DoctorLeave(**leave, created_by="acc-admin", created_at=plan.now) for leave in plan.leaves
     )
+
+
+def _recent_day(calendar: Calendar, doctor_id: str, demo_day: date, turn: int) -> date:
+    """Một ngày bác sĩ có ca trong 6 ngày trước ngày demo, rải theo `turn`."""
+    session = "morning" if doctor_id == "le-minh" else "afternoon"
+    days = [
+        day
+        for day in (demo_day - timedelta(days=back) for back in range(1, 7))
+        if calendar.works(doctor_id, day, session)
+    ]
+    if not days:
+        return calendar.find(doctor_id, demo_day - timedelta(days=1), session, -1)
+    return days[turn % len(days)]
+
+
+def _visits(plan: Plan) -> list[tuple[Planned, tuple]]:
+    """Thêm các lượt khám demo vào kế hoạch; trả kèm nội dung để ghi kết quả và phiếu."""
+    calendar, demo_day = Calendar.from_seed(), plan.now.date()
+    hoa = next(item for item in plan.appointments if item.patient_id == HOA_VISIT[0])
+    visits = [(hoa, HOA_VISIT)]
+    for turn, spec in enumerate(DEMO_VISITS):
+        patient_id, doctor_id, clock_time, _, reason, *_ = spec
+        day = _recent_day(calendar, doctor_id, demo_day, turn)
+        starts_at = datetime.combine(day, time.fromisoformat(clock_time), VN_TZ)
+        item = Planned(
+            patient_id=patient_id,
+            doctor_id=doctor_id,
+            starts_at=starts_at,
+            status="completed",
+            channel="web",
+            # Dải số riêng, không đụng số của lịch mẫu và lịch sử.
+            no=70 + turn,
+            created_at=starts_at - timedelta(days=2),
+            reason=reason,
+        )
+        plan.appointments.append(item)
+        plan.counters[day] = max(plan.counters.get(day, 0), item.no)
+        visits.append((item, spec))
+    return visits
+
+
+def _records(db: Session, visits: list[tuple[Planned, tuple]]) -> None:
+    """Dịch vụ, kết quả khám và phiếu đã thu của các lượt khám demo."""
+    for item, (*_, method, _reason, diagnosis, advice, codes, medicines) in visits:
+        appointment = db.scalars(select(Appointment).where(Appointment.code == item.code)).one()
+        done = appointment.completed_at
+        doctor_account = DOCTOR_ACCOUNTS.get(item.doctor_id)
+        for code in codes:
+            service = db.get_one(Service, code)
+            db.add(
+                AppointmentService(
+                    id=new_id(),
+                    appointment_id=appointment.id,
+                    service_code=code,
+                    name=service.name,
+                    price=service.price,
+                    quantity=1,
+                    created_by=doctor_account,
+                    created_at=done,
+                )
+            )
+        prescription = [
+            {"name": name, "dose": dose, "quantity": quantity, "instruction": ""}
+            for name, dose, quantity in medicines
+        ]
+        db.add(
+            VisitResult(
+                appointment_id=appointment.id,
+                diagnosis=f"{diagnosis} (dữ liệu demo)",
+                advice=advice,
+                prescription=prescription,
+                updated_by=doctor_account,
+                updated_at=done,
+            )
+        )
+        db.flush()
+        fee = ServiceLine(
+            service_code=None,
+            name=payments.FEE_NAME,
+            price=appointment.fee,
+            quantity=1,
+            price_from=False,
+        )
+        lines = [fee, *payments.service_lines(db, [appointment.id])[appointment.id]]
+        amount, note = payments.total(lines), "Phiếu demo"
+        if appointment.use_bhyt:
+            amount, note = amount // 5, "Phiếu demo, người bệnh trả 20% sau BHYT"
+        paid_at = done + timedelta(minutes=10)
+        db.add(
+            Payment(
+                id=new_id(),
+                appointment_id=appointment.id,
+                items=[line.model_dump() for line in lines],
+                amount=amount,
+                charge_amount=amount,
+                method=PaymentMethod(method),
+                status=PaymentStatus.paid,
+                note=note,
+                paid_at=paid_at,
+                created_by="acc-letan",
+                created_at=paid_at,
+            )
+        )
+    db.flush()
 
 
 def _appointments(db: Session, plan: Plan) -> None:
@@ -133,8 +289,7 @@ def _events(item: Planned, appointment: Appointment) -> list[AppointmentEvent]:
     )
     front_desk = ("acc-letan", Role.receptionist)
     # Chỉ hai bác sĩ có tài khoản mẫu; lịch của bác sĩ khác để trống người thao tác.
-    accounts = {"le-minh": "acc-bs-minh", "nguyen-lan": "acc-bs-lan"}
-    doctor = (accounts.get(appointment.doctor_id), Role.doctor)
+    doctor = (DOCTOR_ACCOUNTS.get(appointment.doctor_id), Role.doctor)
     confirmed, checked_in = AppointmentStatus.confirmed, AppointmentStatus.checked_in
     in_progress = AppointmentStatus.in_progress
 

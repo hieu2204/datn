@@ -74,6 +74,7 @@ from app.schemas.admin import (
     SettingsOut,
     SettingsUpdate,
     ShiftsUpdate,
+    VoidedReceipt,
 )
 from app.schemas.base import PageParams
 from app.schemas.catalog import DepartmentOut
@@ -88,7 +89,13 @@ MODEL_OPTIONS = ["claude-opus-5-6", "claude-opus-5-5", "claude-sonnet-5-6", "cla
 RECENT_TOOLS = 10
 # Có thể là email riêng của một người: nhật ký chỉ ghi là đã đổi.
 PERSONAL_SETTINGS = {"email.reply_to"}
-DOCTOR_FIELDS_LOGGED = {"fee", "accepts_bhyt", "active"}
+DOCTOR_FIELDS_LOGGED = {
+    "name", "title", "department_id", "position", "focus", "room", "fee", "accepts_bhyt", "active",
+}  # fmt: skip
+# Đổi một trong các cột này thì ô tìm bác sĩ phải ghép lại.
+DOCTOR_SEARCH_FIELDS = {"name", "title", "department_id", "position", "focus"}
+# Đầu ghi chú do payments.void_cash viết khi hủy phiếu đã thu.
+VOID_NOTE = "Hủy phiếu đã thu: "
 # Lịch chưa khám xong; đổi ca hay thêm ngày nghỉ phải báo cho những người này.
 WAITING = (AppointmentStatus.confirmed, AppointmentStatus.checked_in)
 
@@ -401,6 +408,10 @@ def _admin_doctors(db: Session, doctors: Sequence[Doctor]) -> list[AdminDoctor]:
     return [
         AdminDoctor(
             **DoctorBrief.model_validate(doctor).model_dump(),
+            name=doctor.name,
+            position=doctor.position,
+            focus=doctor.focus,
+            bio=doctor.bio,
             active=doctor.active,
             accepts_bhyt=doctor.accepts_bhyt,
             shifts=shifts[doctor.id],
@@ -449,12 +460,25 @@ def update_doctor(db: Session, actor: Actor, doctor_id: str, body: DoctorUpdate)
     if body.active is False and was_active:
         _reject_conflict(_affected(db, _waiting_appointments(db, his)), body.force)
     values = body.model_dump(exclude_unset=True, exclude={"force"})
+    department = None
+    if "department_id" in values:
+        department = db.get(Department, values["department_id"])
+        if department is None:
+            raise invalid("department_id", "Không có khoa này")
+    if values.keys() & {"name", "title"}:
+        title, name = values.get("title", doctor.title), values.get("name", doctor.name)
+        values["display_name"] = f"{title} {name}"
     logged = values.keys() & DOCTOR_FIELDS_LOGGED
     detail = audit.changes(
         {name: getattr(doctor, name) for name in logged}, {name: values[name] for name in logged}
     )
     for name, value in values.items():
         setattr(doctor, name, value)
+    # Lịch đã đặt giữ nguyên giờ, phí và khoa đã ghi trên lịch; chỉ hồ sơ bác sĩ đổi.
+    if department is not None:
+        doctor.department = department
+    if values.keys() & DOCTOR_SEARCH_FIELDS:
+        doctor.search_text = _doctor_search(doctor, doctor.department.name)
     audit.log(db, actor, "doctor.update", "doctor", doctor_id, detail)
     db.flush()
     if doctor.active != was_active:
@@ -751,6 +775,7 @@ def get_revenue(db: Session, days: int) -> RevenueOut:
         for day in (first + timedelta(days=index) for index in range(days))
     ]
     cash, qr = sum(day.cash for day in by_day), sum(day.qr for day in by_day)
+    voided = _voided_receipts(db, start, end)
     return RevenueOut(
         from_date=first,
         to_date=last,
@@ -760,4 +785,31 @@ def get_revenue(db: Session, days: int) -> RevenueOut:
         receipts=receipts,
         unpaid=unpaid,
         by_day=by_day,
+        voided_count=len(voided),
+        voided_amount=sum(item.amount for item in voided),
+        voided=voided,
     )
+
+
+def _voided_receipts(db: Session, start: datetime, end: datetime) -> list[VoidedReceipt]:
+    """Phiếu đã hủy mà vẫn có giờ thu (hủy mã QR chưa trả thì không có), mới nhất trước."""
+    rows = db.execute(
+        select(Payment, Appointment.code)
+        .join(Appointment, Appointment.id == Payment.appointment_id)
+        .where(
+            Payment.status == PaymentStatus.cancelled,
+            Payment.paid_at >= start,
+            Payment.paid_at < end,
+        )
+        .order_by(Payment.paid_at.desc(), Payment.id)
+    )
+    return [
+        VoidedReceipt(
+            code=code,
+            amount=payment.amount,
+            method=payment.method,
+            paid_at=payment.paid_at,
+            reason=(payment.note or "").rpartition(VOID_NOTE)[2],
+        )
+        for payment, code in rows
+    ]

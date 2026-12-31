@@ -5,7 +5,16 @@ from typing import Annotated, ClassVar, Literal
 
 from pydantic import Field, StringConstraints
 
-from app.enums import AiUse, BhytCoverage, Gender, KbStatus, LeaveSession, MailKind, OutboxStatus
+from app.enums import (
+    AiUse,
+    BhytCoverage,
+    Gender,
+    KbStatus,
+    LeaveSession,
+    MailKind,
+    OutboxStatus,
+    PaymentMethod,
+)
 from app.schemas.base import DateStr, Email, Iso, Page, PatchModel, RequestModel, ResponseModel
 from app.schemas.common import AffectedAppointment, DoctorBrief, LeaveOut, ReviewOut, Shift
 
@@ -70,6 +79,16 @@ class RevenueDay(ResponseModel):
     qr: int
 
 
+class VoidedReceipt(ResponseModel):
+    """Phiếu đã thu rồi bị hủy, để đối soát két."""
+
+    code: str
+    amount: int
+    method: PaymentMethod
+    paid_at: Iso
+    reason: str
+
+
 class RevenueOut(ResponseModel):
     from_date: DateStr = Field(alias="from")
     to_date: DateStr = Field(alias="to")
@@ -80,6 +99,10 @@ class RevenueOut(ResponseModel):
     # Lịch đã khám trong khoảng này mà chưa có phiếu đã thu.
     unpaid: int
     by_day: list[RevenueDay]
+    # Phiếu hủy sau khi thu, theo ngày thu; không nằm trong các tổng ở trên.
+    voided_count: int
+    voided_amount: int
+    voided: list[VoidedReceipt]
 
 
 class BookingSettings(ResponseModel):
@@ -184,6 +207,10 @@ class ModerateReviewIn(RequestModel):
 
 
 class AdminDoctor(DoctorBrief):
+    name: str
+    position: str
+    focus: list[str]
+    bio: str
     active: bool
     accepts_bhyt: bool
     shifts: list[Shift]
@@ -194,18 +221,24 @@ class AdminDoctorPage(Page[AdminDoctor]):
     pass
 
 
+DoctorTitle = Literal["GS.TS.BS", "PGS.TS.BS", "TS.BS", "ThS.BS", "BS.CKII", "BS.CKI", "BS"]
+Fee = Annotated[int, Field(ge=0, le=100_000_000)]
+Tags = Annotated[list[ShortText], Field(max_length=20)]
+
+
 class DoctorUpdate(PatchModel):
-    fee: Annotated[int, Field(ge=0, le=100_000_000)] | None = None
+    name: ShortText | None = None
+    title: DoctorTitle | None = None
+    department_id: str | None = None
+    position: ShortText | None = None
+    focus: Tags | None = None
+    room: ShortText | None = None
+    fee: Fee | None = None
     accepts_bhyt: bool | None = None
     active: bool | None = None
     bio: Annotated[str, StringConstraints(max_length=5000)] | None = None
     # Vẫn ngừng nhận khám dù còn lịch hẹn sắp tới.
     force: bool = False
-
-
-DoctorTitle = Literal["GS.TS.BS", "PGS.TS.BS", "TS.BS", "ThS.BS", "BS.CKII", "BS.CKI", "BS"]
-Fee = Annotated[int, Field(ge=0, le=100_000_000)]
-Tags = Annotated[list[ShortText], Field(max_length=20)]
 
 
 class DepartmentCreate(RequestModel):

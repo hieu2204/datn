@@ -11,7 +11,7 @@ from collections.abc import Sequence
 from datetime import timedelta
 from typing import Any
 
-from sqlalchemy import delete, select
+from sqlalchemy import and_, delete, or_, select
 from sqlalchemy.orm import Session
 
 from app import payos
@@ -19,8 +19,8 @@ from app.core import audit, clock
 from app.core.config import settings
 from app.core.errors import AppError, ErrorCode
 from app.core.security import Actor
-from app.enums import AppointmentStatus, PaymentMethod, PaymentStatus
-from app.models import Appointment, AppointmentService, Payment, Service, new_id
+from app.enums import AppointmentStatus, PaymentMethod, PaymentStatus, Role
+from app.models import Appointment, AppointmentService, AuditLog, Payment, Service, new_id
 from app.schemas.payment import (
     PaymentIn,
     PaymentOut,
@@ -41,10 +41,22 @@ CHECK_EVERY = timedelta(seconds=5)
 # Quá lâu mà chưa có liên kết payOS thì coi như lần tạo đã hỏng giữa chừng.
 CREATE_TIMEOUT = timedelta(minutes=1)
 ACTIVE = (PaymentStatus.pending, PaymentStatus.paid)
+ENDED = (PaymentStatus.cancelled, PaymentStatus.expired)
+# Mã đã hủy hoặc hết hạn vẫn có thể có tiền về muộn: worker hỏi thêm một thời gian, thưa hơn.
+LATE_WINDOW = timedelta(hours=1)
+LATE_CHECK_EVERY = timedelta(minutes=1)
+# Liên kết payOS đã kết thúc. PENDING, PROCESSING, UNDERPAID và trạng thái lạ coi như còn sống.
+LINK_ENDED = ("CANCELLED", "EXPIRED", "FAILED")
+# Tiền QR đã nhận mà không thành phiếu "đã thu" được lưu trong nhật ký, chờ lễ tân đối soát.
+RECEIVED_ACTION = "qr_money_received"
 
 
 def _invalid(field: str, message: str) -> AppError:
     return AppError(ErrorCode.VALIDATION_ERROR, message, {"fields": {field: message}})
+
+
+def _money(value: int) -> str:
+    return f"{value:,}".replace(",", ".") + "đ"
 
 
 # --- Đọc ---------------------------------------------------------------------
@@ -92,6 +104,21 @@ def total(lines: Sequence[ServiceLine]) -> int:
     return sum(line.price * line.quantity for line in lines)
 
 
+def _received(db: Session, appointment_id: str) -> dict[str, int]:
+    """Tiền QR đã nhận nhưng chưa khớp phiếu, theo từng phiếu (số lớn nhất payOS từng báo)."""
+    found: dict[str, int] = {}
+    for detail in db.scalars(
+        select(AuditLog.detail).where(
+            AuditLog.entity == "appointment",
+            AuditLog.entity_id == appointment_id,
+            AuditLog.action == RECEIVED_ACTION,
+        )
+    ):
+        key = detail["payment_id"]
+        found[key] = max(found.get(key, 0), detail["amount"])
+    return found
+
+
 def payment_out(payment: Payment) -> PaymentOut:
     qr = None
     if payment.status == PaymentStatus.pending and payment.qr_code:
@@ -127,6 +154,9 @@ def view(db: Session, appointment: Appointment, *, for_patient: bool = False) ->
     else:
         lines = [_fee_line(appointment), *service_lines(db, [appointment.id])[appointment.id]]
         amount = total(lines)
+    received = {} if for_patient else _received(db, appointment.id)
+    if payment and payment.status == PaymentStatus.paid:
+        received.pop(payment.id, None)
     return PaymentView(
         code=appointment.code,
         patient_name=appointment.patient.full_name,
@@ -136,6 +166,7 @@ def view(db: Session, appointment: Appointment, *, for_patient: bool = False) ->
         payment=payment_out(payment) if payment else None,
         qr_enabled=settings.payos_enabled,
         can_void=not for_patient and _can_void(db, payment),
+        amount_received=sum(received.values()),
     )
 
 
@@ -152,7 +183,7 @@ def _notify(db: Session, appointment: Appointment, payment: Payment, event: str)
     """Báo người bệnh có tài khoản; mỗi sự việc của một phiếu chỉ báo một lần."""
     if not appointment.account_id:
         return
-    money = f"{payment.amount:,}".replace(",", ".") + "đ"
+    money = _money(payment.amount)
     title, body = {
         "pending": ("Có phiếu thu chờ thanh toán", f"Lịch {appointment.code}: {money}."),
         "paid": ("Đã nhận thanh toán", f"Lịch {appointment.code}: đã thu {money}."),
@@ -177,7 +208,8 @@ def void_cash(db: Session, actor: Actor, appointment: Appointment, reason: str) 
     payment.status = PaymentStatus.cancelled
     note = f"Hủy phiếu đã thu: {reason}"
     payment.note = f"{payment.note} · {note}" if payment.note else note
-    audit.log(db, actor, "void_payment", "appointment", appointment.id)
+    detail = {"amount": payment.amount, "reason": reason}
+    audit.log(db, actor, "void_payment", "appointment", appointment.id, detail)
     db.flush()
     _notify(db, appointment, payment, "void")
     return view(db, appointment)
@@ -259,6 +291,9 @@ def _new_receipt(db: Session, actor: Actor, appointment: Appointment, body: Paym
     if appointment.use_bhyt:
         if body.bhyt_amount is None or not note:
             raise _invalid("bhyt_amount", "Lịch BHYT cần số tiền người bệnh trả và ghi chú")
+        if body.bhyt_amount > amount:
+            message = f"Số tiền người bệnh trả không được lớn hơn tổng phiếu {_money(amount)}"
+            raise _invalid("bhyt_amount", message)
         amount = body.bhyt_amount
     elif body.bhyt_amount is not None:
         raise _invalid("bhyt_amount", "Lịch này không dùng BHYT")
@@ -344,36 +379,60 @@ def _lock(db: Session, payment_id: str) -> Payment:
     ).one()
 
 
+def _record_received(db: Session, payment: Payment, amount: int) -> None:
+    """Ghi một lần cho mỗi số tiền mới. Nơi gọi đã khóa phiếu."""
+    if amount <= _received(db, payment.appointment_id).get(payment.id, 0):
+        return
+    logger.warning("Phiếu %s chưa khớp nhưng đã nhận %s đồng", payment.id, amount)
+    # Hệ thống tự ghi: đứng tên người lập mã QR.
+    actor = Actor(id=payment.created_by or "system", email="", full_name="", role=Role.receptionist)
+    detail = {"payment_id": payment.id, "amount": amount}
+    audit.log(db, actor, RECEIVED_ACTION, "appointment", payment.appointment_id, detail)
+
+
 def _settle(db: Session, payment_id: str, link: dict[str, Any]) -> None:
     """Ghi trạng thái payOS trả về. Gọi lại nhiều lần không đổi kết quả."""
     payment = _lock(db, payment_id)
-    if payment.status != PaymentStatus.pending:
+    if payment.status == PaymentStatus.paid:
         return
     status = link.get("status")
-    if status == "PAID" and link.get("amountPaid", 0) >= payment.charge_amount:
+    received = link.get("amountPaid") or 0
+    waiting = payment.status == PaymentStatus.pending
+    if waiting and status == "PAID" and received >= payment.charge_amount:
         payment.status = PaymentStatus.paid
         payment.paid_at = clock.now(db)
         _notify(db, db.get_one(Appointment, payment.appointment_id), payment, "paid")
-    elif status == "CANCELLED":
+        return
+    # Trả thiếu, hoặc tiền về sau khi phiếu đã hủy hay hết hạn.
+    _record_received(db, payment, received)
+    if not waiting:
+        return
+    if status in ("CANCELLED", "FAILED"):
         payment.status = PaymentStatus.cancelled
     elif status == "EXPIRED" or payment.expires_at <= clock.real_now():
         payment.status = PaymentStatus.expired
-        if received := link.get("amountPaid"):
-            logger.warning("Phiếu %s hết hạn nhưng đã nhận %s đồng", payment.id, received)
 
 
 def refresh(db: Session, payment_id: str, *, force: bool = False) -> None:
-    """Hỏi payOS về một phiếu QR đang chờ, tối đa 5 giây một lần. Lỗi mạng thì để lần sau."""
+    """Hỏi payOS về một phiếu QR đang chờ, tối đa 5 giây một lần. Lỗi mạng thì để lần sau.
+
+    Phiếu vừa hủy hoặc hết hạn cũng được hỏi lại (mỗi phút) để bắt tiền về muộn.
+    """
     with db.begin():
         payment = _lock(db, payment_id)
         now = clock.real_now()
-        if payment.status != PaymentStatus.pending:
+        if payment.status == PaymentStatus.paid:
             return
-        if not payment.qr_code:
+        every = CHECK_EVERY
+        if payment.status in ENDED:
+            if not payment.qr_code or payment.expires_at + LATE_WINDOW <= now:
+                return
+            every = LATE_CHECK_EVERY
+        elif not payment.qr_code:
             if payment.expires_at - QR_LIFETIME + CREATE_TIMEOUT <= now:
                 payment.status = PaymentStatus.cancelled
             return
-        if not force and payment.checked_at and now - payment.checked_at < CHECK_EVERY:
+        if not force and payment.checked_at and now - payment.checked_at < every:
             return
         payment.checked_at = now
         order_code = payment.order_code
@@ -405,7 +464,7 @@ def refresh_appointment(db: Session, find: Any) -> None:
 
 
 def cancel_qr(db: Session, actor: Actor, find: Any) -> PaymentView:
-    """Hủy mã QR đang chờ. payOS báo đã trả thì ghi đã thu, không hủy."""
+    """Hủy mã QR đang chờ. payOS báo đã trả đủ thì ghi đã thu; trả một phần thì từ chối hủy."""
     with db.begin():
         appointment = find(db)
         payment_id = pending_id(db, appointment.id)
@@ -413,16 +472,36 @@ def cancel_qr(db: Session, actor: Actor, find: Any) -> PaymentView:
             return view(db, appointment)
         payment = db.get_one(Payment, payment_id)
         order_code, has_link = payment.order_code, payment.qr_code is not None
+        charge, expires_at = payment.charge_amount, payment.expires_at
 
-    link = None
+    link, partial = None, 0
     if has_link:
         try:
             link = payos.get_link(order_code)
-            if link.get("status") == "PENDING":
+            status, received = link.get("status"), link.get("amountPaid") or 0
+            full = status == "PAID" and received >= charge
+            ended = status in LINK_ENDED or expires_at <= clock.real_now()
+            if received > 0 and not full and not ended:
+                partial = received
+            elif status not in ("PAID", *LINK_ENDED) and received == 0:
                 link = payos.cancel_link(order_code)
         except payos.PayosError as error:
             logger.warning("Không hủy được liên kết payOS: %s", error)
             raise AppError(ErrorCode.PAYMENT_UNAVAILABLE) from error
+
+    if partial:
+        # Ghi số đã nhận và commit trước, rồi mới báo lỗi.
+        with db.begin():
+            _settle(db, payment_id, link)
+        message = (
+            f"Khách đã chuyển {_money(partial)} trên {_money(charge)} nên không hủy được mã. "
+            "Hãy đối soát khoản đã nhận trước."
+        )
+        raise AppError(
+            ErrorCode.INVALID_STATE,
+            message,
+            {"status": PaymentStatus.pending, "amount_received": partial},
+        )
 
     with db.begin():
         if link:
@@ -437,10 +516,15 @@ def cancel_qr(db: Session, actor: Actor, find: Any) -> PaymentView:
 
 
 def pending_qr(db: Session, limit: int) -> Sequence[str]:
-    """Phiếu QR đang chờ, để worker đối soát."""
+    """Phiếu QR đang chờ hoặc vừa đóng, để worker đối soát. Đang chờ xếp trước."""
+    late = and_(
+        Payment.status.in_(ENDED),
+        Payment.qr_code.is_not(None),
+        Payment.expires_at > clock.real_now() - LATE_WINDOW,
+    )
     return db.scalars(
         select(Payment.id)
-        .where(Payment.status == PaymentStatus.pending)
-        .order_by(Payment.checked_at.nulls_first())
+        .where(or_(Payment.status == PaymentStatus.pending, late))
+        .order_by(Payment.status != PaymentStatus.pending, Payment.checked_at.nulls_first())
         .limit(limit)
     ).all()

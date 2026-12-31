@@ -58,6 +58,8 @@ class PaymentView(ResponseModel):
     qr_enabled: bool
     # Phiếu tiền mặt thu trong ngày còn hủy được khi bấm nhầm.
     can_void: bool
+    # Tiền QR đã nhận nhưng chưa thành phiếu "đã thu", cần đối soát. Người bệnh luôn thấy 0.
+    amount_received: int
 
 
 class VoidIn(RequestModel):

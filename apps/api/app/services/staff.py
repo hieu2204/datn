@@ -22,12 +22,23 @@ from app.enums import (
     AppointmentStatus,
     Channel,
     EventType,
+    LinkRequestStatus,
     MailKind,
     PaymentStatus,
     Relation,
     Role,
 )
-from app.models import Account, Appointment, AuditLog, Department, Doctor, Patient, Payment
+from app.models import (
+    Account,
+    Appointment,
+    AuditLog,
+    Department,
+    Doctor,
+    LinkRequest,
+    Patient,
+    Payment,
+    new_id,
+)
 from app.schemas.common import DoctorBrief
 from app.schemas.payment import ServiceItemIn, ServiceLine
 from app.schemas.staff import (
@@ -38,8 +49,12 @@ from app.schemas.staff import (
     DayStats,
     DoctorScheduleItem,
     DoctorsSchedule,
+    LinkRequestAccount,
+    LinkRequestOut,
+    LinkRequestPatient,
     MyWeek,
     PatientPhone,
+    PendingLink,
     QueueItem,
     QueueOut,
     RescheduleVisitIn,
@@ -48,6 +63,7 @@ from app.schemas.staff import (
     StaffPatient,
     StaffPatientBrief,
     StaffPatientDetail,
+    StaffPatientUpdate,
     WeekDay,
 )
 from app.schemas.visit import AccountHolder
@@ -98,6 +114,7 @@ def _staff_out(
                 services=services.get(item.id, []),
                 payment_status=receipt.status if receipt else None,
                 can_edit_services=is_own_doctor and payments.can_edit_services(item, receipt),
+                no_show_excused=item.no_show_excused_at is not None,
                 allowed_actions=_allowed_actions(actor, item, now, wait),
             )
         )
@@ -120,6 +137,10 @@ def _allowed_actions(
 ) -> list[str]:
     status = appointment.status
     if actor.role == Role.receptionist:
+        if status == AppointmentStatus.no_show:
+            today = clock.to_vn(appointment.starts_at).date() == clock.to_vn(now).date()
+            actions = ["restore_arrival"] if today else []
+            return actions if appointment.no_show_excused_at else [*actions, "excuse_no_show"]
         if status == AppointmentStatus.confirmed:
             if now > appointment.starts_at + wait and not appointment.needs_action_reason:
                 return []  # Worker sắp tính vắng mặt.
@@ -196,6 +217,18 @@ def list_day(
         .offset((page - 1) * page_size)
         .limit(page_size)
     ).all()
+    unfinished: Sequence[Appointment] = []
+    if actor.role == Role.doctor:
+        today_start, _ = booking.day_bounds(clock.to_vn(now).date())
+        unfinished = db.scalars(
+            select(Appointment)
+            .options(*booking.WITH_PEOPLE)
+            .where(
+                Appointment.doctor_id == doctor_id,
+                Appointment.status == AppointmentStatus.in_progress,
+                Appointment.starts_at < today_start,
+            )
+        ).all()
     audit.log_view(db, actor, "list_appointments", "appointment", day.isoformat())
     return StaffAppointmentPage(
         items=_present(db, actor, appointments, now),
@@ -209,6 +242,7 @@ def list_day(
         ),
         date=day,
         server_now=now,
+        unfinished=_present(db, actor, unfinished, now),
     )
 
 
@@ -216,7 +250,7 @@ def list_attention(db: Session, actor: Actor) -> list[StaffAppointment]:
     """Lịch cần gọi người bệnh để đổi hoặc hủy.
 
     Gồm cả lịch đã qua ngày: chưa ai đổi hay hủy thì nó vẫn đang "Đã xác nhận", phải thấy để đóng.
-    Lịch từ hôm nay đứng trước.
+    Kèm lịch "Đã đến" bỏ quên từ ngày trước. Lịch từ hôm nay đứng trước.
     """
     now = clock.now(db)
     day_start, _ = booking.day_bounds(clock.to_vn(now).date())
@@ -224,8 +258,13 @@ def list_attention(db: Session, actor: Actor) -> list[StaffAppointment]:
         select(Appointment)
         .options(*booking.WITH_PEOPLE)
         .where(
-            Appointment.needs_action_reason.is_not(None),
-            Appointment.status == AppointmentStatus.confirmed,
+            or_(
+                and_(
+                    Appointment.needs_action_reason.is_not(None),
+                    Appointment.status == AppointmentStatus.confirmed,
+                ),
+                booking.stale_checked_in(now),
+            )
         )
         .order_by(Appointment.starts_at < day_start, Appointment.starts_at, Appointment.code)
         .limit(ATTENTION_LIMIT)
@@ -355,18 +394,53 @@ def get_patient(db: Session, actor: Actor, patient_id: str) -> StaffPatientDetai
         **dict(_staff_patients(db, [patient], now)[0]),
         appointments=_present(db, actor, appointments, now),
         can_unlink=patient.account_id is not None and _link_log(db, patient.id) is not None,
+        can_edit=patient.account_id is None,
+        pending_link=_pending_link(db, patient.id),
     )
+
+
+def _pending_link(db: Session, patient_id: str) -> PendingLink | None:
+    row = db.execute(
+        select(Account.full_name, LinkRequest.requested_at)
+        .join(Account, Account.id == LinkRequest.account_id)
+        .where(
+            LinkRequest.patient_id == patient_id,
+            LinkRequest.status == LinkRequestStatus.pending,
+        )
+    ).one_or_none()
+    return PendingLink(account_name=row[0], requested_at=row[1]) if row else None
+
+
+def update_patient(
+    db: Session, actor: Actor, patient_id: str, body: StaffPatientUpdate
+) -> StaffPatientDetail:
+    """Sửa hồ sơ nhập sai tại quầy. Hồ sơ đã thuộc tài khoản thì chỉ người bệnh tự sửa."""
+    patient = _find_patient(db, patient_id, lock=True)
+    if patient.account_id:
+        raise AppError(
+            ErrorCode.INVALID_STATE, "Hồ sơ đã thuộc tài khoản web, người bệnh tự sửa ở đó."
+        )
+    changes = body.model_dump(exclude_unset=True)
+    if "dob" in changes and changes["dob"] > clock.today(db):
+        raise _field_error("dob", "Ngày sinh không được ở tương lai")
+    if "bhyt_number" in changes:
+        changes["bhyt_masked"] = mask_bhyt(changes.pop("bhyt_number"))
+    changed = sorted(name for name, value in changes.items() if getattr(patient, name) != value)
+    if changed:
+        for name in changed:
+            setattr(patient, name, changes[name])
+        # Chỉ ghi tên trường: nhật ký không chứa thông tin cá nhân của người bệnh.
+        audit.log(db, actor, "update_patient", "patient", patient.id, {"fields": changed})
+        db.flush()
+    return get_patient(db, actor, patient.id)
 
 
 def _field_error(field: str, message: str) -> AppError:
     return AppError(ErrorCode.VALIDATION_ERROR, message, {"fields": {field: message}})
 
 
-def link_account(db: Session, actor: Actor, patient_id: str, email: str) -> StaffPatientDetail:
-    """Gắn hồ sơ lập tại quầy vào tài khoản. Lễ tân đã kiểm giấy tờ; không tự gắn theo SĐT."""
-    # Khóa hồ sơ trước rồi mới tới tài khoản, cùng thứ tự với đặt lịch tại quầy.
-    patient = _find_patient(db, patient_id, lock=True)
-    account = _patient_account(db, email, lock=True)
+def _require_linkable(db: Session, patient: Patient, account: Account) -> Sequence[Patient]:
+    """Điều kiện nối, xét cả lúc gửi yêu cầu và lúc duyệt. Trả các hồ sơ tài khoản đang có."""
     if patient.account_id:
         raise _field_error("email", "Hồ sơ này đã thuộc một tài khoản")
     mine = db.scalars(
@@ -375,6 +449,127 @@ def link_account(db: Session, actor: Actor, patient_id: str, email: str) -> Staf
     limit = settings_store.get(db, "booking.max_patient_profiles")
     if len(mine) >= limit:
         raise _field_error("email", f"Tài khoản đã đủ {limit} hồ sơ")
+    return mine
+
+
+def request_link(db: Session, actor: Actor, patient_id: str, email: str) -> StaffPatientDetail:
+    """Lễ tân đã xem giấy tờ thì gửi yêu cầu; quản trị viên duyệt mới gắn lịch và báo người bệnh."""
+    patient = _find_patient(db, patient_id, lock=True)
+    account = _patient_account(db, email)
+    _require_linkable(db, patient, account)
+    if _pending_link(db, patient.id):
+        raise _field_error("email", "Hồ sơ này đang có yêu cầu nối chờ duyệt")
+    now = clock.now(db)
+    db.add(
+        LinkRequest(
+            id=new_id(),
+            patient_id=patient.id,
+            account_id=account.id,
+            status=LinkRequestStatus.pending,
+            requested_by=actor.id,
+            requested_at=now,
+        )
+    )
+    audit.log(db, actor, "request_link", "patient", patient.id, {"account_id": account.id})
+    db.flush()
+    return get_patient(db, actor, patient_id)
+
+
+def _link_request_outs(db: Session, rows: Sequence[LinkRequest]) -> list[LinkRequestOut]:
+    patient_ids = [row.patient_id for row in rows]
+    account_ids = {row.account_id for row in rows} | {row.requested_by for row in rows}
+    patients = {
+        item.id: item for item in db.scalars(select(Patient).where(Patient.id.in_(patient_ids)))
+    }
+    accounts = {
+        item.id: item for item in db.scalars(select(Account).where(Account.id.in_(account_ids)))
+    }
+    counts = dict(
+        db.execute(
+            select(Appointment.patient_id, func.count())
+            .where(Appointment.patient_id.in_(patient_ids))
+            .group_by(Appointment.patient_id)
+        ).all()
+    )
+    result = []
+    for row in rows:
+        patient, account = patients[row.patient_id], accounts[row.account_id]
+        sender = accounts.get(row.requested_by)
+        result.append(
+            LinkRequestOut(
+                id=row.id,
+                status=row.status,
+                patient=LinkRequestPatient(
+                    id=patient.id,
+                    full_name=patient.full_name,
+                    gender=patient.gender,
+                    dob=patient.dob,
+                    phone_masked=mask_phone(patient.phone),
+                    bhyt_masked=patient.bhyt_masked,
+                    appointment_count=counts.get(patient.id, 0),
+                ),
+                account=LinkRequestAccount(
+                    full_name=account.full_name,
+                    email=account.email,
+                    phone_masked=mask_phone(account.phone),
+                ),
+                requested_by_name=sender.full_name if sender else None,
+                requested_at=row.requested_at,
+                decided_at=row.decided_at,
+                reject_reason=row.reject_reason,
+            )
+        )
+    return result
+
+
+def list_link_requests(
+    db: Session, actor: Actor, status: LinkRequestStatus, page: int, page_size: int
+) -> tuple[list[LinkRequestOut], int]:
+    wanted = LinkRequest.status == status
+    total = db.scalar(select(func.count()).select_from(LinkRequest).where(wanted))
+    # Đang chờ: cũ nhất trước. Đã xử lý: mới nhất trước.
+    order = (
+        LinkRequest.requested_at
+        if status == LinkRequestStatus.pending
+        else LinkRequest.decided_at.desc()
+    )
+    rows = db.scalars(
+        select(LinkRequest)
+        .where(wanted)
+        .order_by(order, LinkRequest.id)
+        .offset((page - 1) * page_size)
+        .limit(page_size)
+    ).all()
+    audit.log_view(db, actor, "list_link_requests", "link_request", status.value)
+    return _link_request_outs(db, rows), total
+
+
+def _pending_request(db: Session, request_id: str) -> LinkRequest:
+    request = db.scalars(
+        select(LinkRequest).where(LinkRequest.id == request_id).with_for_update()
+    ).one_or_none()
+    if request is None:
+        raise AppError(ErrorCode.NOT_FOUND, "Không tìm thấy yêu cầu nối hồ sơ.")
+    if request.status != LinkRequestStatus.pending:
+        raise AppError(
+            ErrorCode.INVALID_STATE,
+            "Yêu cầu này đã được xử lý. Hãy tải lại trang.",
+            {"status": request.status},
+        )
+    return request
+
+
+def approve_link(db: Session, actor: Actor, request_id: str) -> LinkRequestOut:
+    request = _pending_request(db, request_id)
+    # Khóa hồ sơ trước rồi mới tới tài khoản, cùng thứ tự với đặt lịch tại quầy.
+    patient = _find_patient(db, request.patient_id, lock=True)
+    account = db.scalars(
+        select(Account).where(Account.id == request.account_id).with_for_update()
+    ).one()
+    if account.status != AccountStatus.active:
+        raise _field_error("request_id", "Tài khoản không còn hoạt động, hãy từ chối yêu cầu")
+    mine = _require_linkable(db, patient, account)
+    now = clock.now(db)
     relation = patient.relation
     patient.account_id = account.id
     if patient.relation == Relation.self and any(p.relation == Relation.self for p in mine):
@@ -384,6 +579,8 @@ def link_account(db: Session, actor: Actor, patient_id: str, email: str) -> Staf
         .where(Appointment.patient_id == patient.id, Appointment.account_id.is_(None))
         .values(account_id=account.id)
     )
+    request.status = LinkRequestStatus.approved
+    request.decided_by, request.decided_at = actor.id, now
     audit.log(
         db,
         actor,
@@ -399,10 +596,21 @@ def link_account(db: Session, actor: Actor, patient_id: str, email: str) -> Staf
         "Đã thêm hồ sơ khám vào tài khoản",
         f"Bệnh viện đã nối hồ sơ {patient.full_name} vào tài khoản của bạn.",
         "/tai-khoan/ho-so",
-        f"profile_linked:{patient.id}",
+        f"profile_linked:{request.id}",
     )
     db.flush()
-    return get_patient(db, actor, patient_id)
+    return _link_request_outs(db, [request])[0]
+
+
+def reject_link(db: Session, actor: Actor, request_id: str, reason: str) -> LinkRequestOut:
+    request = _pending_request(db, request_id)
+    now = clock.now(db)
+    request.status = LinkRequestStatus.rejected
+    request.decided_by, request.decided_at = actor.id, now
+    request.reject_reason = reason
+    audit.log(db, actor, "reject_link", "patient", request.patient_id)
+    db.flush()
+    return _link_request_outs(db, [request])[0]
 
 
 def reveal_phone(db: Session, actor: Actor, patient_id: str) -> PatientPhone:
@@ -558,6 +766,77 @@ def check_in(db: Session, actor: Actor, value: str) -> StaffAppointment:
     return _present(db, actor, [appointment], now)[0]
 
 
+def restore_arrival(db: Session, actor: Actor, code: str, reason: str) -> StaffAppointment:
+    """Người bệnh đã đến nhưng bị tính vắng: đưa lại thành "Đã đến", chỉ trong ngày hẹn."""
+    appointment = booking.lock_appointment(db, *_visible(actor, code))
+    now = clock.now(db)
+    _require_status(appointment, AppointmentStatus.no_show)
+    if clock.to_vn(appointment.starts_at).date() != clock.to_vn(now).date():
+        raise AppError(ErrorCode.CHECKIN_WRONG_DAY, details={"starts_at": appointment.starts_at})
+    appointment.status = AppointmentStatus.checked_in
+    appointment.checked_in_at = appointment.updated_at = now
+    appointment.no_show_excused_at = None
+    booking.add_event(
+        db,
+        appointment,
+        EventType.checked_in,
+        now,
+        actor=actor,
+        from_status=AppointmentStatus.no_show,
+    )
+    audit.log(db, actor, "restore_arrival", "appointment", appointment.id, {"reason": reason})
+    db.flush()
+    _release_booking_lock(db, appointment, now)
+    return _present(db, actor, [appointment], now)[0]
+
+
+def excuse_no_show(db: Session, actor: Actor, code: str, reason: str) -> StaffAppointment:
+    """Gỡ lần vắng đánh nhầm: lịch vẫn là vắng mặt nhưng không tính vào khóa đặt lịch."""
+    appointment = booking.lock_appointment(db, *_visible(actor, code))
+    now = clock.now(db)
+    _require_status(appointment, AppointmentStatus.no_show)
+    if appointment.no_show_excused_at is None:
+        appointment.no_show_excused_at = appointment.updated_at = now
+        audit.log(db, actor, "excuse_no_show", "appointment", appointment.id, {"reason": reason})
+        db.flush()
+        _release_booking_lock(db, appointment, now)
+    return _present(db, actor, [appointment], now)[0]
+
+
+def _release_booking_lock(db: Session, appointment: Appointment, now: datetime) -> None:
+    """Bớt một lần vắng mà lần khóa đang chạy không còn đủ số thì mở khóa."""
+    if not appointment.account_id:
+        return
+    # `lock_appointment` đã khóa dòng tài khoản.
+    account = db.get_one(Account, appointment.account_id)
+    until = account.booking_locked_until
+    if not until or until <= now:
+        return
+    policy = settings_store.get_group(db, "booking")
+    # Lần khóa được đặt lúc `until - số ngày khóa`, xét các lần vắng trong cửa sổ trước đó.
+    since = until - timedelta(days=policy["no_show_lock_days"] + policy["no_show_lock_window_days"])
+    count = db.scalar(
+        select(func.count()).where(
+            Appointment.account_id == account.id,
+            Appointment.status == AppointmentStatus.no_show,
+            Appointment.no_show_excused_at.is_(None),
+            Appointment.starts_at >= since,
+        )
+    )
+    if count >= policy["no_show_lock_count"]:
+        return
+    account.booking_locked_until = None
+    notifications.notify(
+        db,
+        account.id,
+        "booking_unlocked",
+        "Đã mở lại đặt lịch",
+        "Bệnh viện đã gỡ một lần vắng mặt tính nhầm, bạn có thể đặt lịch lại.",
+        None,
+        f"booking_unlocked:{appointment.id}",
+    )
+
+
 def cancel_visit(db: Session, actor: Actor, code: str, reason: str) -> StaffAppointment:
     """Bệnh viện hủy hộ: không xét hạn 4 giờ, người bệnh có tài khoản được báo như khi tự hủy."""
     appointment = booking.lock_appointment(db, *_visible(actor, code))
@@ -700,7 +979,9 @@ def list_billing(db: Session, actor: Actor, day: date | None, unpaid: bool = Fal
         collected = select(Payment.appointment_id).where(
             Payment.status == PaymentStatus.paid, Payment.paid_at >= start, Payment.paid_at < end
         )
-        wanted = (or_(and_(*_on_day(day)), Appointment.id.in_(collected)),)
+        # Kèm ca ngày trước bác sĩ mới bấm hoàn thành trong ngày này.
+        finished = and_(Appointment.completed_at >= start, Appointment.completed_at < end)
+        wanted = (or_(and_(*_on_day(day)), finished, Appointment.id.in_(collected)),)
     appointments = db.scalars(
         select(Appointment)
         .options(*booking.WITH_PEOPLE)

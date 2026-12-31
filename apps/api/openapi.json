@@ -4093,6 +4093,166 @@
         }
       }
     },
+    "/api/v1/admin/link-requests": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "List Link Requests",
+        "operationId": "list_link_requests_api_v1_admin_link_requests_get",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/LinkRequestStatus",
+              "default": "pending"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 10000,
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Page Size"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_LinkRequestOut_"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Lỗi, xem ErrorOut",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/link-requests/{request_id}/approve": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Approve Link Request",
+        "operationId": "approve_link_request_api_v1_admin_link_requests__request_id__approve_post",
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Request Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkRequestOut"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Lỗi, xem ErrorOut",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/link-requests/{request_id}/reject": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Reject Link Request",
+        "operationId": "reject_link_request_api_v1_admin_link_requests__request_id__reject_post",
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Request Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkRequestRejectIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkRequestOut"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Lỗi, xem ErrorOut",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/me": {
       "get": {
         "tags": [
@@ -5047,6 +5207,110 @@
         }
       }
     },
+    "/api/v1/staff/appointments/{code}/arrived": {
+      "post": {
+        "tags": [
+          "staff"
+        ],
+        "summary": "Restore Arrival",
+        "operationId": "restore_arrival_api_v1_staff_appointments__code__arrived_post",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Code"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NoShowFixIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffAppointment"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Lỗi, xem ErrorOut",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/appointments/{code}/excuse-no-show": {
+      "post": {
+        "tags": [
+          "staff"
+        ],
+        "summary": "Excuse No Show",
+        "operationId": "excuse_no_show_api_v1_staff_appointments__code__excuse_no_show_post",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Code"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NoShowFixIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffAppointment"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Lỗi, xem ErrorOut",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/staff/appointments/{code}/start": {
       "post": {
         "tags": [
@@ -5888,6 +6152,56 @@
             }
           }
         }
+      },
+      "patch": {
+        "tags": [
+          "staff"
+        ],
+        "summary": "Update Staff Patient",
+        "operationId": "update_staff_patient_api_v1_staff_patients__patient_id__patch",
+        "parameters": [
+          {
+            "name": "patient_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Patient Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffPatientUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffPatientDetail"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Lỗi, xem ErrorOut",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/staff/patients/{patient_id}/phone": {
@@ -6306,6 +6620,25 @@
           "department": {
             "$ref": "#/components/schemas/DeptBrief"
           },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "position": {
+            "type": "string",
+            "title": "Position"
+          },
+          "focus": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Focus"
+          },
+          "bio": {
+            "type": "string",
+            "title": "Bio"
+          },
           "active": {
             "type": "boolean",
             "title": "Active"
@@ -6338,6 +6671,10 @@
           "room",
           "fee",
           "department",
+          "name",
+          "position",
+          "focus",
+          "bio",
           "active",
           "accepts_bhyt",
           "shifts",
@@ -10183,6 +10520,93 @@
       },
       "DoctorUpdate": {
         "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "GS.TS.BS",
+                  "PGS.TS.BS",
+                  "TS.BS",
+                  "ThS.BS",
+                  "BS.CKII",
+                  "BS.CKI",
+                  "BS"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "department_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department Id"
+          },
+          "position": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position"
+          },
+          "focus": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "maxLength": 200,
+                  "minLength": 1
+                },
+                "type": "array",
+                "maxItems": 20
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Focus"
+          },
+          "room": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Room"
+          },
           "fee": {
             "anyOf": [
               {
@@ -11716,6 +12140,193 @@
         ],
         "title": "LinkAccountIn"
       },
+      "LinkRequestAccount": {
+        "properties": {
+          "full_name": {
+            "type": "string",
+            "title": "Full Name"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "phone_masked": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone Masked"
+          }
+        },
+        "type": "object",
+        "required": [
+          "full_name",
+          "email",
+          "phone_masked"
+        ],
+        "title": "LinkRequestAccount"
+      },
+      "LinkRequestOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/LinkRequestStatus"
+          },
+          "patient": {
+            "$ref": "#/components/schemas/LinkRequestPatient"
+          },
+          "account": {
+            "$ref": "#/components/schemas/LinkRequestAccount"
+          },
+          "requested_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requested By Name"
+          },
+          "requested_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Requested At",
+            "examples": [
+              "2026-12-23T09:00:00+07:00"
+            ]
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "examples": [
+                  "2026-12-23T09:00:00+07:00"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "reject_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reject Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "patient",
+          "account",
+          "requested_by_name",
+          "requested_at",
+          "decided_at",
+          "reject_reason"
+        ],
+        "title": "LinkRequestOut"
+      },
+      "LinkRequestPatient": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "full_name": {
+            "type": "string",
+            "title": "Full Name"
+          },
+          "gender": {
+            "$ref": "#/components/schemas/Gender"
+          },
+          "dob": {
+            "type": "string",
+            "format": "date",
+            "title": "Dob"
+          },
+          "phone_masked": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone Masked"
+          },
+          "bhyt_masked": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bhyt Masked"
+          },
+          "appointment_count": {
+            "type": "integer",
+            "title": "Appointment Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "full_name",
+          "gender",
+          "dob",
+          "phone_masked",
+          "bhyt_masked",
+          "appointment_count"
+        ],
+        "title": "LinkRequestPatient"
+      },
+      "LinkRequestRejectIn": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 3,
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "title": "LinkRequestRejectIn"
+      },
+      "LinkRequestStatus": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "approved",
+          "rejected"
+        ],
+        "title": "LinkRequestStatus",
+        "description": "Yêu cầu nối hồ sơ lập tại quầy vào tài khoản, chờ quản trị viên duyệt."
+      },
       "LoginCard": {
         "properties": {
           "type": {
@@ -12176,6 +12787,22 @@
           "phone"
         ],
         "title": "NewPatientIn"
+      },
+      "NoShowFixIn": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "title": "NoShowFixIn"
       },
       "NoShowLock": {
         "properties": {
@@ -12640,6 +13267,37 @@
           "kb"
         ],
         "title": "OverviewOut"
+      },
+      "Page_LinkRequestOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LinkRequestOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "page_size": {
+            "type": "integer",
+            "title": "Page Size"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
+        "title": "Page[LinkRequestOut]"
       },
       "PastVisit": {
         "properties": {
@@ -13197,6 +13855,10 @@
           "can_void": {
             "type": "boolean",
             "title": "Can Void"
+          },
+          "amount_received": {
+            "type": "integer",
+            "title": "Amount Received"
           }
         },
         "type": "object",
@@ -13208,9 +13870,32 @@
           "amount",
           "payment",
           "qr_enabled",
-          "can_void"
+          "can_void",
+          "amount_received"
         ],
         "title": "PaymentView"
+      },
+      "PendingLink": {
+        "properties": {
+          "account_name": {
+            "type": "string",
+            "title": "Account Name"
+          },
+          "requested_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Requested At",
+            "examples": [
+              "2026-12-23T09:00:00+07:00"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "account_name",
+          "requested_at"
+        ],
+        "title": "PendingLink"
       },
       "PhotoUpload": {
         "properties": {
@@ -13600,6 +14285,21 @@
             },
             "type": "array",
             "title": "By Day"
+          },
+          "voided_count": {
+            "type": "integer",
+            "title": "Voided Count"
+          },
+          "voided_amount": {
+            "type": "integer",
+            "title": "Voided Amount"
+          },
+          "voided": {
+            "items": {
+              "$ref": "#/components/schemas/VoidedReceipt"
+            },
+            "type": "array",
+            "title": "Voided"
           }
         },
         "type": "object",
@@ -13611,7 +14311,10 @@
           "total",
           "receipts",
           "unpaid",
-          "by_day"
+          "by_day",
+          "voided_count",
+          "voided_amount",
+          "voided"
         ],
         "title": "RevenueOut"
       },
@@ -14618,6 +15321,10 @@
             "type": "boolean",
             "title": "Can Edit Services"
           },
+          "no_show_excused": {
+            "type": "boolean",
+            "title": "No Show Excused"
+          },
           "allowed_actions": {
             "items": {
               "type": "string",
@@ -14627,7 +15334,9 @@
                 "reschedule",
                 "start",
                 "note",
-                "complete"
+                "complete",
+                "restore_arrival",
+                "excuse_no_show"
               ]
             },
             "type": "array",
@@ -14653,6 +15362,7 @@
           "services",
           "payment_status",
           "can_edit_services",
+          "no_show_excused",
           "allowed_actions"
         ],
         "title": "StaffAppointment"
@@ -14709,6 +15419,13 @@
             "examples": [
               "2026-12-23T09:00:00+07:00"
             ]
+          },
+          "unfinished": {
+            "items": {
+              "$ref": "#/components/schemas/StaffAppointment"
+            },
+            "type": "array",
+            "title": "Unfinished"
           }
         },
         "type": "object",
@@ -14719,7 +15436,8 @@
           "page_size",
           "stats",
           "date",
-          "server_now"
+          "server_now",
+          "unfinished"
         ],
         "title": "StaffAppointmentPage"
       },
@@ -14925,6 +15643,20 @@
           "can_unlink": {
             "type": "boolean",
             "title": "Can Unlink"
+          },
+          "can_edit": {
+            "type": "boolean",
+            "title": "Can Edit"
+          },
+          "pending_link": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PendingLink"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -14939,7 +15671,9 @@
           "has_account",
           "upcoming_count",
           "appointments",
-          "can_unlink"
+          "can_unlink",
+          "can_edit",
+          "pending_link"
         ],
         "title": "StaffPatientDetail"
       },
@@ -14958,6 +15692,72 @@
           "items"
         ],
         "title": "StaffPatientList"
+      },
+      "StaffPatientUpdate": {
+        "properties": {
+          "full_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100,
+                "minLength": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Full Name"
+          },
+          "dob": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dob"
+          },
+          "gender": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Gender"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 20
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "bhyt_number": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 30
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bhyt Number"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "StaffPatientUpdate"
       },
       "StaffResult": {
         "properties": {
@@ -15441,6 +16241,43 @@
           "reason"
         ],
         "title": "VoidIn"
+      },
+      "VoidedReceipt": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "amount": {
+            "type": "integer",
+            "title": "Amount"
+          },
+          "method": {
+            "$ref": "#/components/schemas/PaymentMethod"
+          },
+          "paid_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Paid At",
+            "examples": [
+              "2026-12-23T09:00:00+07:00"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "amount",
+          "method",
+          "paid_at",
+          "reason"
+        ],
+        "title": "VoidedReceipt",
+        "description": "Phiếu đã thu rồi bị hủy, để đối soát két."
       },
       "WeekDay": {
         "properties": {

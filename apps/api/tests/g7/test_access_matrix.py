@@ -21,6 +21,7 @@ from app.models import (
     DoctorLeave,
     Holiday,
     KbDocument,
+    LinkRequest,
     Message,
     Notification,
     Otp,
@@ -73,6 +74,8 @@ STATUS = {
     "/appointments/{}/review": "completed",
     "/appointments/{}/queue": "checked_in",
     "/me/delete": "completed",
+    "/staff/appointments/{}/arrived": "no_show",
+    "/staff/appointments/{}/excuse-no-show": "no_show",
 }
 # Endpoint mà cùng vai trò nhưng khác chủ phải nhận 404.
 PATIENT_OWNED = re.compile(r"^/(patients|holds|appointments|chat/conversations)/\{\}")
@@ -265,6 +268,19 @@ def world(
                 created_at=NOW,
             )
         )
+        request_id = "yeu-cau-noi"
+        if shape.startswith("/admin/link-requests"):
+            walk_in = make_patient(None, full_name="Người Tại Quầy")
+            db.add(
+                LinkRequest(
+                    id=request_id,
+                    patient_id=walk_in.id,
+                    account_id=people["binh"].account.id,
+                    status="pending",
+                    requested_by=people["reception"].account.id,
+                    requested_at=NOW,
+                )
+            )
         db.commit()
 
         first = {
@@ -282,6 +298,7 @@ def world(
             "ai-logs": chat.id,
             "accounts": people["reception"].account.id,
             "services": "KB-THU",
+            "link-requests": request_id,
             "mailbox": letter.id,
         }
         photo = "0" * 32 + ".webp"
@@ -397,6 +414,10 @@ def world(
             "PUT /appointments/{}/notify-earlier": {"enabled": True},
             "POST /staff/patients/{}/link": {"email": EMAIL},
             "POST /staff/accounts/lookup": {"email": "khong-co@antam.example"},
+            "PATCH /staff/patients/{}": {"full_name": "Người Được Sửa"},
+            "POST /staff/appointments/{}/arrived": {"reason": "Quầy quên check-in"},
+            "POST /staff/appointments/{}/excuse-no-show": {"reason": "Quầy quên check-in"},
+            "POST /admin/link-requests/{}/reject": {"reason": "Sai người"},
             "POST /admin/accounts": {
                 "email": "nhanvien-moi@antam.example",
                 "full_name": "Nhân Viên Mới",
@@ -470,6 +491,8 @@ EXPECTED_REFUSAL = {
     # Hồ sơ mẫu do người bệnh tự tạo, không phải quầy nối.
     ("DELETE", "/staff/patients/{}/link"): "VALIDATION_ERROR",
     ("POST", "/staff/accounts/lookup"): "VALIDATION_ERROR",
+    # Hồ sơ mẫu đã có tài khoản.
+    ("PATCH", "/staff/patients/{}"): "INVALID_STATE",
 }
 IGNORED_TABLES = {"sessions", "audit_logs", "rate_limits"}
 
