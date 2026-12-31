@@ -396,6 +396,7 @@ def world(
             "PUT /staff/appointments/{}/result": {"diagnosis": "Khỏe"},
             "PUT /appointments/{}/notify-earlier": {"enabled": True},
             "POST /staff/patients/{}/link": {"email": EMAIL},
+            "POST /staff/accounts/lookup": {"email": "khong-co@antam.example"},
             "POST /admin/accounts": {
                 "email": "nhanvien-moi@antam.example",
                 "full_name": "Nhân Viên Mới",
@@ -466,6 +467,9 @@ EXPECTED_REFUSAL = {
     ("POST", "/auth/google/complete"): "GOOGLE_EXPIRED",
     # Hồ sơ mẫu đã có tài khoản.
     ("POST", "/staff/patients/{}/link"): "VALIDATION_ERROR",
+    # Hồ sơ mẫu do người bệnh tự tạo, không phải quầy nối.
+    ("DELETE", "/staff/patients/{}/link"): "VALIDATION_ERROR",
+    ("POST", "/staff/accounts/lookup"): "VALIDATION_ERROR",
 }
 IGNORED_TABLES = {"sessions", "audit_logs", "rate_limits"}
 

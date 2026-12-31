@@ -145,3 +145,46 @@ def test_first_save_survives_a_clock_that_reads_the_database(monkeypatch, minh, 
     item = visit(AppointmentStatus.in_progress)
     monkeypatch.setattr(clock, "now", lambda db: db.scalar(select(literal(NOW))))
     assert minh.put(staff(item, "result"), json=RESULT).status_code == 200
+
+
+@pytest.fixture
+def walk_in(make_patient):
+    return make_patient(None, full_name="Người Tại Quầy")
+
+
+def test_earlier_slot_at_most_once_a_day_as_time_passes(db, an, visit, monkeypatch):
+    item = visit(AppointmentStatus.confirmed, when=at("09:00", 5))
+    an.put(f"/api/v1/appointments/{item.code}/notify-earlier", json={"enabled": True})
+    for hours in (0, 3, 6):
+        monkeypatch.setattr(clock, "now", lambda db, hours=hours: NOW + timedelta(hours=hours))
+        worker.offer_earlier_slots()
+    rows = db.scalars(select(Notification).where(Notification.kind == "earlier_slot")).all()
+    assert len(rows) == 1
+
+
+def test_wrong_link_can_be_undone(desk, an, visit, walk_in):
+    item = visit(patient=walk_in)
+    url = f"/api/v1/staff/patients/{walk_in.id}/link"
+    holder = desk.post("/api/v1/staff/accounts/lookup", json={"email": an.account.email})
+    assert holder.json() == {"full_name": an.account.full_name}
+    assert desk.post(url, json={"email": an.account.email}).json()["can_unlink"]
+    assert an.get(f"/api/v1/appointments/{item.code}").status_code == 200
+    undone = desk.delete(url).json()
+    assert not undone["has_account"] and not undone["can_unlink"]
+    assert_error(an.get(f"/api/v1/appointments/{item.code}"), "NOT_FOUND")
+    assert_error(desk.delete(url), "VALIDATION_ERROR")
+
+
+def test_own_profile_cannot_be_unlinked(desk, an):
+    url = f"/api/v1/staff/patients/{an.patient.id}/link"
+    assert not desk.get(f"/api/v1/staff/patients/{an.patient.id}").json()["can_unlink"]
+    assert_error(desk.delete(url), "VALIDATION_ERROR")
+
+
+def test_older_visit_paid_today_stays_on_the_billing_list(desk, visit):
+    item = visit(when=at("09:00", -1), completed_at=NOW - timedelta(days=1))
+    assert desk.get("/api/v1/staff/payments").json()["items"] == []
+    pay = desk.post(f"/api/v1/staff/appointments/{item.code}/payment", json={"method": "cash"})
+    assert pay.status_code == 201, pay.json()
+    rows = desk.get("/api/v1/staff/payments").json()["items"]
+    assert [row["appointment"]["code"] for row in rows] == [item.code]

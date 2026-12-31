@@ -59,5 +59,9 @@ class NotifyEarlierIn(RequestModel):
     enabled: bool
 
 
+class AccountHolder(ResponseModel):
+    full_name: str
+
+
 class LinkAccountIn(RequestModel):
     email: Annotated[str, StringConstraints(min_length=3, max_length=254, to_lower=True)]

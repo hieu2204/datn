@@ -27,7 +27,7 @@ from app.schemas.staff import (
     StaffPatientList,
     StaffSearchIn,
 )
-from app.schemas.visit import LinkAccountIn, PastVisitList, ResultIn, StaffResult
+from app.schemas.visit import AccountHolder, LinkAccountIn, PastVisitList, ResultIn, StaffResult
 from app.services import payments, staff, visits
 from app.services.booking import run_transaction
 
@@ -166,6 +166,17 @@ def link_patient(
     actor: ReceptionistActor, db: Db, patient_id: str, body: LinkAccountIn
 ) -> StaffPatientDetail:
     return run_transaction(db, lambda: staff.link_account(db, actor, patient_id, body.email))
+
+
+@router.delete("/patients/{patient_id}/link")
+def unlink_patient(actor: ReceptionistActor, db: Db, patient_id: str) -> StaffPatientDetail:
+    return run_transaction(db, lambda: staff.unlink_account(db, actor, patient_id))
+
+
+@router.post("/accounts/lookup")
+def lookup_account(actor: ReceptionistActor, db: Db, body: LinkAccountIn) -> AccountHolder:
+    with db.begin():
+        return staff.find_account_holder(db, actor, body.email)
 
 
 @router.get("/queue")

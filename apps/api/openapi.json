@@ -5675,6 +5675,87 @@
             }
           }
         }
+      },
+      "delete": {
+        "tags": [
+          "staff"
+        ],
+        "summary": "Unlink Patient",
+        "operationId": "unlink_patient_api_v1_staff_patients__patient_id__link_delete",
+        "parameters": [
+          {
+            "name": "patient_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Patient Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffPatientDetail"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Lỗi, xem ErrorOut",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/accounts/lookup": {
+      "post": {
+        "tags": [
+          "staff"
+        ],
+        "summary": "Lookup Account",
+        "operationId": "lookup_account_api_v1_staff_accounts_lookup_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkAccountIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountHolder"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Lỗi, xem ErrorOut",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/staff/queue": {
@@ -5970,6 +6051,19 @@
   },
   "components": {
     "schemas": {
+      "AccountHolder": {
+        "properties": {
+          "full_name": {
+            "type": "string",
+            "title": "Full Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "full_name"
+        ],
+        "title": "AccountHolder"
+      },
       "AccountStatus": {
         "type": "string",
         "enum": [
@@ -14827,6 +14921,10 @@
             },
             "type": "array",
             "title": "Appointments"
+          },
+          "can_unlink": {
+            "type": "boolean",
+            "title": "Can Unlink"
           }
         },
         "type": "object",
@@ -14840,7 +14938,8 @@
           "dob",
           "has_account",
           "upcoming_count",
-          "appointments"
+          "appointments",
+          "can_unlink"
         ],
         "title": "StaffPatientDetail"
       },

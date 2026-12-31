@@ -974,7 +974,8 @@ def set_notify_earlier(db: Session, actor: Actor, code: str, enabled: bool) -> A
 
 
 def notify_earlier_slot(db: Session, appointment: Appointment) -> bool:
-    """Bác sĩ còn giờ trống ở ngày sớm hơn thì báo, mỗi ô giờ một lần. Không tự đổi lịch."""
+    """Bác sĩ còn giờ trống ở ngày sớm hơn thì báo, mỗi lịch tối đa một lần một ngày.
+    Không tự đổi lịch."""
     now = clock.now(db)
     if _reschedule_error(appointment, now, settings_store.get_group(db, "booking")):
         return False
@@ -995,7 +996,7 @@ def notify_earlier_slot(db: Session, appointment: Appointment) -> bool:
                 "Có giờ khám sớm hơn",
                 f"Lịch {appointment.code}: bác sĩ còn trống lúc {when:%H:%M ngày %d/%m}.",
                 appointment_link(appointment.code),
-                f"earlier_slot:{appointment.id}:{when:%Y%m%d%H%M}",
+                f"earlier_slot:{appointment.id}:{today:%Y%m%d}",
             )
             return True
     return False

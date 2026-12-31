@@ -179,6 +179,8 @@ class StaffPatientList(ResponseModel):
 
 class StaffPatientDetail(StaffPatient):
     appointments: list[StaffAppointment]
+    # Chỉ hồ sơ do quầy nối mới gỡ được; hồ sơ người bệnh tự tạo thì không.
+    can_unlink: bool
 
 
 class DoctorScheduleItem(ResponseModel):

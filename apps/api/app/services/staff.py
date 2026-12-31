@@ -27,7 +27,7 @@ from app.enums import (
     Relation,
     Role,
 )
-from app.models import Account, Appointment, Department, Doctor, Patient, Payment
+from app.models import Account, Appointment, AuditLog, Department, Doctor, Patient, Payment
 from app.schemas.common import DoctorBrief
 from app.schemas.payment import ServiceItemIn, ServiceLine
 from app.schemas.staff import (
@@ -50,6 +50,7 @@ from app.schemas.staff import (
     StaffPatientDetail,
     WeekDay,
 )
+from app.schemas.visit import AccountHolder
 from app.services import booking, notifications, payments, visits
 from app.services.patients import contact_phones
 
@@ -353,6 +354,7 @@ def get_patient(db: Session, actor: Actor, patient_id: str) -> StaffPatientDetai
     return StaffPatientDetail(
         **dict(_staff_patients(db, [patient], now)[0]),
         appointments=_present(db, actor, appointments, now),
+        can_unlink=patient.account_id is not None and _link_log(db, patient.id) is not None,
     )
 
 
@@ -362,18 +364,9 @@ def _field_error(field: str, message: str) -> AppError:
 
 def link_account(db: Session, actor: Actor, patient_id: str, email: str) -> StaffPatientDetail:
     """Gắn hồ sơ lập tại quầy vào tài khoản. Lễ tân đã kiểm giấy tờ; không tự gắn theo SĐT."""
-    account = db.scalars(
-        select(Account)
-        .where(
-            Account.email == email,
-            Account.role == Role.patient,
-            Account.status == AccountStatus.active,
-        )
-        .with_for_update()
-    ).one_or_none()
-    if account is None:
-        raise _field_error("email", "Không có tài khoản người bệnh nào dùng email này")
-    patient = _find_patient(db, patient_id)
+    # Khóa hồ sơ trước rồi mới tới tài khoản, cùng thứ tự với đặt lịch tại quầy.
+    patient = _find_patient(db, patient_id, lock=True)
+    account = _patient_account(db, email, lock=True)
     if patient.account_id:
         raise _field_error("email", "Hồ sơ này đã thuộc một tài khoản")
     mine = db.scalars(
@@ -382,6 +375,7 @@ def link_account(db: Session, actor: Actor, patient_id: str, email: str) -> Staf
     limit = settings_store.get(db, "booking.max_patient_profiles")
     if len(mine) >= limit:
         raise _field_error("email", f"Tài khoản đã đủ {limit} hồ sơ")
+    relation = patient.relation
     patient.account_id = account.id
     if patient.relation == Relation.self and any(p.relation == Relation.self for p in mine):
         patient.relation = Relation.other
@@ -390,7 +384,14 @@ def link_account(db: Session, actor: Actor, patient_id: str, email: str) -> Staf
         .where(Appointment.patient_id == patient.id, Appointment.account_id.is_(None))
         .values(account_id=account.id)
     )
-    audit.log(db, actor, "link_patient", "patient", patient.id)
+    audit.log(
+        db,
+        actor,
+        "link_patient",
+        "patient",
+        patient.id,
+        {"account_id": account.id, "relation": relation.value},
+    )
     notifications.notify(
         db,
         account.id,
@@ -411,10 +412,57 @@ def reveal_phone(db: Session, actor: Actor, patient_id: str) -> PatientPhone:
     return PatientPhone(phone=contact_phones(db, [patient])[patient.id])
 
 
-def _find_patient(db: Session, patient_id: str) -> Patient:
-    patient = db.scalars(
-        select(Patient).where(Patient.id == patient_id, Patient.deleted_at.is_(None))
+def _patient_account(db: Session, email: str, *, lock: bool = False) -> Account:
+    statement = select(Account).where(
+        Account.email == email,
+        Account.role == Role.patient,
+        Account.status == AccountStatus.active,
+    )
+    account = db.scalars(statement.with_for_update() if lock else statement).one_or_none()
+    if account is None:
+        raise _field_error("email", "Không có tài khoản người bệnh nào dùng email này")
+    return account
+
+
+def find_account_holder(db: Session, actor: Actor, email: str) -> AccountHolder:
+    """Cho lễ tân đối chiếu tên chủ tài khoản trước khi nối, tránh gõ nhầm email."""
+    account = _patient_account(db, email)
+    audit.log(db, actor, "lookup_account", "account", account.id)
+    return AccountHolder(full_name=account.full_name)
+
+
+def _link_log(db: Session, patient_id: str) -> AuditLog | None:
+    return db.scalars(
+        select(AuditLog)
+        .where(AuditLog.action == "link_patient", AuditLog.entity_id == patient_id)
+        .order_by(AuditLog.created_at.desc())
+        .limit(1)
     ).one_or_none()
+
+
+def unlink_account(db: Session, actor: Actor, patient_id: str) -> StaffPatientDetail:
+    """Gỡ hồ sơ đã nối nhầm: người giữ tài khoản không còn thấy lịch, kết quả, phiếu thu."""
+    patient = _find_patient(db, patient_id, lock=True)
+    log = _link_log(db, patient.id)
+    if patient.account_id is None or log is None:
+        raise _field_error("patient_id", "Chỉ gỡ được hồ sơ do quầy nối vào tài khoản")
+    account_id = patient.account_id
+    db.execute(
+        update(Appointment)
+        .where(Appointment.patient_id == patient.id, Appointment.account_id == account_id)
+        .values(account_id=None, notify_earlier=False)
+    )
+    patient.account_id = None
+    if relation := (log.detail or {}).get("relation"):
+        patient.relation = Relation(relation)
+    audit.log(db, actor, "unlink_patient", "patient", patient.id, {"account_id": account_id})
+    db.flush()
+    return get_patient(db, actor, patient.id)
+
+
+def _find_patient(db: Session, patient_id: str, *, lock: bool = False) -> Patient:
+    statement = select(Patient).where(Patient.id == patient_id, Patient.deleted_at.is_(None))
+    patient = db.scalars(statement.with_for_update() if lock else statement).one_or_none()
     if patient is None:
         raise AppError(ErrorCode.NOT_FOUND, "Không tìm thấy hồ sơ người bệnh.")
     return patient
@@ -425,7 +473,7 @@ def _find_patient(db: Session, patient_id: str) -> Patient:
 
 def book_at_counter(db: Session, actor: Actor, body: CounterBookingIn) -> StaffAppointment:
     if body.patient_id:
-        patient = _find_patient(db, body.patient_id)
+        patient = _find_patient(db, body.patient_id, lock=True)
         if patient.account_id:
             booking.lock_account(db, patient.account_id)
             # Trong lúc chờ khóa, người bệnh có thể vừa xóa tài khoản.
@@ -647,7 +695,12 @@ def list_billing(db: Session, actor: Actor, day: date | None, unpaid: bool = Fal
         since = booking.day_bounds(clock.to_vn(now).date() - UNPAID_WINDOW)[0]
         wanted = (Appointment.starts_at >= since, Appointment.id.not_in(paid))
     else:
-        wanted = _on_day(day)
+        # Kèm lịch ngày trước được thu trong ngày này, để còn in lại hoặc hủy phiếu thu nhầm.
+        start, end = booking.day_bounds(day)
+        collected = select(Payment.appointment_id).where(
+            Payment.status == PaymentStatus.paid, Payment.paid_at >= start, Payment.paid_at < end
+        )
+        wanted = (or_(and_(*_on_day(day)), Appointment.id.in_(collected)),)
     appointments = db.scalars(
         select(Appointment)
         .options(*booking.WITH_PEOPLE)
