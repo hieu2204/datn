@@ -20,6 +20,7 @@ from app.ai.output_filter import scrub
 from app.ai.privacy import redact
 from app.ai.tools import ToolContext
 from app.core import clock, rate_limit, settings_store
+from app.core.config import settings
 from app.core.db import SessionLocal
 from app.core.emergency import CALL_EMERGENCY
 from app.core.errors import AppError, ErrorCode
@@ -82,6 +83,7 @@ class Owner:
 
     actor: Actor | None
     guest_id: str | None
+    ip: str = ""
 
     @property
     def key(self) -> str:
@@ -417,6 +419,8 @@ def _count(owner: Owner) -> None:
         rate_limit.hit(f"chat:{owner.actor.id}", ACCOUNT_LIMIT, HOUR)
         return
     rate_limit.hit(f"chat:guest:{owner.guest_id}", GUEST_LIMIT, HOUR)
+    # Xóa cookie là thành khách mới, nên còn chặn theo IP trước khi đụng trần chung của mọi khách.
+    rate_limit.hit(f"chat:ip:{owner.ip}", settings.ip_chat_limit, HOUR)
     rate_limit.hit("chat:guests", ALL_GUESTS_LIMIT, HOUR)
 
 
@@ -428,6 +432,7 @@ def _below_safety_limit(owner: Owner) -> bool:
         limits = [
             ("chat:safety:guests", SAFETY_ALL_GUESTS_LIMIT),
             (f"chat:safety:guest:{owner.guest_id}", SAFETY_GUEST_LIMIT),
+            (f"chat:safety:ip:{owner.ip}", settings.ip_chat_limit),
         ]
     try:
         # Xem trước: đã vượt trần thì bộ đếm cũng không được ghi nữa.

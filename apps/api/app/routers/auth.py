@@ -9,9 +9,11 @@ from fastapi.responses import RedirectResponse
 from app.core.config import settings
 from app.core.db import Db, DbRoute
 from app.core.permissions import MaybeActor
+from app.core.rate_limit import client_ip
 from app.core.security import (
     GOOGLE_FLOW_COOKIE,
     GOOGLE_SIGNUP_COOKIE,
+    GUEST_COOKIE,
     SESSION_COOKIE,
     SIGNUP_COOKIE,
     clear_session_cookie,
@@ -39,18 +41,26 @@ from app.services import auth, google
 router = APIRouter(prefix="/auth", tags=["auth"], route_class=DbRoute)
 
 
+def clear_guest_cookie(response: Response) -> None:
+    response.delete_cookie(
+        GUEST_COOKIE, path="/", httponly=True, samesite="lax", secure=settings.cookie_secure
+    )
+
+
 @router.post("/register", status_code=202)
-def register(actor: MaybeActor, db: Db, body: RegisterIn, response: Response) -> OtpSent:
+def register(
+    actor: MaybeActor, db: Db, body: RegisterIn, request: Request, response: Response
+) -> OtpSent:
     with db.begin():
-        sent, proof = auth.register(db, body)
+        sent, proof = auth.register(db, body, client_ip(request))
     set_signup_cookie(response, proof)
     return sent
 
 
 @router.post("/send-otp", status_code=202)
-def send_otp(actor: MaybeActor, db: Db, body: SendOtpIn) -> OtpSent:
+def send_otp(actor: MaybeActor, db: Db, body: SendOtpIn, request: Request) -> OtpSent:
     with db.begin():
-        return auth.send_otp(db, body.email, body.purpose)
+        return auth.send_otp(db, body.email, body.purpose, client_ip(request))
 
 
 @router.post("/verify-otp")
@@ -59,7 +69,9 @@ def verify_otp(
 ) -> VerifyOtpOut:
     proof = request.cookies.get(SIGNUP_COOKIE, "")
     with db.begin():
-        account, reset_token = auth.verify_otp(db, body.email, body.purpose, body.code, proof)
+        account, reset_token = auth.verify_otp(
+            db, body.email, body.purpose, body.code, proof, client_ip(request)
+        )
         if reset_token:
             return VerifyOtpOut(me=None, reset_token=reset_token)
         token, remember = auth.open_session(db, account, remember=body.remember, replaces=actor)
@@ -69,9 +81,11 @@ def verify_otp(
 
 
 @router.post("/login")
-def login(actor: MaybeActor, db: Db, body: LoginIn, response: Response) -> MeEnvelope:
+def login(
+    actor: MaybeActor, db: Db, body: LoginIn, request: Request, response: Response
+) -> MeEnvelope:
     with db.begin():
-        account = auth.login(db, body.email, body.password)
+        account = auth.login(db, body.email, body.password, ip=client_ip(request))
         token, remember = auth.open_session(db, account, remember=body.remember, replaces=actor)
         me = auth.me_out(db, account)
     set_session_cookie(response, token, remember=remember)
@@ -79,9 +93,11 @@ def login(actor: MaybeActor, db: Db, body: LoginIn, response: Response) -> MeEnv
 
 
 @router.post("/staff/login")
-def staff_login(actor: MaybeActor, db: Db, body: StaffLoginIn, response: Response) -> MeEnvelope:
+def staff_login(
+    actor: MaybeActor, db: Db, body: StaffLoginIn, request: Request, response: Response
+) -> MeEnvelope:
     with db.begin():
-        account = auth.login(db, body.email, body.password, staff=True)
+        account = auth.login(db, body.email, body.password, staff=True, ip=client_ip(request))
         token, remember = auth.open_session(db, account, remember=False, replaces=actor)
         me = auth.me_out(db, account)
     set_session_cookie(response, token, remember=remember)
@@ -95,6 +111,8 @@ def logout(actor: MaybeActor, db: Db, request: Request, response: Response) -> N
         with db.begin():
             revoke_session(db, token)
     clear_session_cookie(response)
+    # Máy dùng chung: người sau không được thấy hội thoại của khách trước đó.
+    clear_guest_cookie(response)
 
 
 @router.post("/reset-password", status_code=204)

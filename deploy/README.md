@@ -102,7 +102,8 @@ antam up -d
 
 ## Giới hạn đã biết
 
-- Chưa giới hạn số lần gọi theo địa chỉ IP. Bản Caddy chuẩn không có sẵn chức năng này.
+- Giới hạn theo địa chỉ IP chỉ áp cho đăng nhập, gửi mã và chat của khách (làm trong API, `IP_OTP_LIMIT`, `IP_CHAT_LIMIT`). Các đường khác chưa giới hạn. Đặt CDN hay proxy khác trước Caddy thì phải khai `trusted_proxies`, nếu không mọi người chung một IP.
+- Mạng `outside` dùng dải cố định `172.30.57.0/24`. Trùng dải có sẵn trên máy chủ thì đổi cả `subnet`, `ip_range`, địa chỉ của Caddy và `FORWARDED_ALLOW_IPS`.
 - Tài khoản quản trị chưa có xác thực hai bước.
 - Ứng dụng dùng chung một tài khoản CSDL có toàn quyền.
 - Thư gửi theo kiểu "ít nhất một lần": worker bị tắt đúng lúc đang gửi thì người nhận có thể nhận hai thư giống nhau.

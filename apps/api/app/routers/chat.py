@@ -9,6 +9,7 @@ from app.ai import budget, conversation, redflags
 from app.core import settings_store
 from app.core.db import Db, DbRoute
 from app.core.permissions import GuestOrPatient, MaybeActor
+from app.core.rate_limit import client_ip
 from app.core.security import Actor, ensure_guest, guest_id_of
 from app.enums import ChatEngine, Role, TriageLevel
 from app.models import Conversation
@@ -35,7 +36,7 @@ SUGGESTIONS = [
 
 
 def _owner(actor: Actor | None, request: Request) -> conversation.Owner:
-    return conversation.Owner(actor, guest_id_of(request))
+    return conversation.Owner(actor, guest_id_of(request), client_ip(request))
 
 
 @router.get("/chat/status")
@@ -68,7 +69,7 @@ async def send_message(actor: GuestOrPatient, request: Request, body: ChatMessag
     # Cookie của khách mới được gom vào phản hồi tạm rồi chép sang luồng.
     cookies = Response()
     guest_id = guest_id_of(request) if actor else ensure_guest(request, cookies)
-    owner = conversation.Owner(actor, guest_id)
+    owner = conversation.Owner(actor, guest_id, client_ip(request))
     prepared = await run_in_threadpool(conversation.prepare, owner, body)
     response = StreamingResponse(
         conversation.stream(prepared),

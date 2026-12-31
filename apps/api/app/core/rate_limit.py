@@ -4,11 +4,13 @@ Bộ đếm commit ở giao dịch riêng nên lỗi nghiệp vụ sau đó khô
 """
 
 from datetime import UTC, datetime, timedelta
+from ipaddress import ip_address, ip_network
 from math import ceil
 
-from sqlalchemy import delete, select, update
+from sqlalchemy import delete, or_, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
+from starlette.requests import Request
 
 from app.core import clock
 from app.core.config import settings
@@ -25,8 +27,26 @@ def _window(window_seconds: int) -> tuple[datetime, int]:
     return start, max(1, ceil(remaining.total_seconds()))
 
 
-def _count(db: Session, key: str, limit: int, window_seconds: int) -> AppError | None:
-    start, retry_after = _window(window_seconds)
+def client_ip(request: Request) -> str:
+    """Địa chỉ dùng làm khóa đếm. uvicorn đã thay bằng X-Forwarded-For nếu đi qua proxy tin được.
+
+    IPv6 gộp theo /64 vì một máy thường được cấp cả dải.
+    """
+    host = request.client.host if request.client else ""
+    try:
+        address = ip_address(host)
+    except ValueError:
+        return host
+    if address.version == 6:
+        if address.ipv4_mapped:
+            return str(address.ipv4_mapped)
+        return str(ip_network(f"{address}/64", strict=False))
+    return host
+
+
+def add(db: Session, key: str, window_seconds: int) -> int:
+    """Tăng bộ đếm trong giao dịch của `db`, trả số lần trong cửa sổ hiện tại."""
+    start, _ = _window(window_seconds)
     count = db.scalar(
         insert(RateLimit)
         .values(key=key, window_start=start, count=1)
@@ -37,8 +57,22 @@ def _count(db: Session, key: str, limit: int, window_seconds: int) -> AppError |
         .returning(RateLimit.count)
     )
     db.execute(delete(RateLimit).where(RateLimit.key == key, RateLimit.window_start < start))
-    if count <= limit:
+    return count
+
+
+def used(db: Session, key: str, window_seconds: int) -> tuple[int, int]:
+    """Số lần đã đếm trong cửa sổ hiện tại và số giây còn lại của cửa sổ."""
+    start, retry_after = _window(window_seconds)
+    count = db.scalar(
+        select(RateLimit.count).where(RateLimit.key == key, RateLimit.window_start == start)
+    )
+    return count or 0, retry_after
+
+
+def _count(db: Session, key: str, limit: int, window_seconds: int) -> AppError | None:
+    if add(db, key, window_seconds) <= limit:
         return None
+    _, retry_after = _window(window_seconds)
     return AppError(ErrorCode.RATE_LIMITED, details={"retry_after": retry_after})
 
 
@@ -78,19 +112,17 @@ def refund(db: Session, key: str, window_seconds: int) -> None:
 
 
 def clear(db: Session, key: str, window_seconds: int) -> None:
-    """Xóa bộ đếm của cửa sổ hiện tại, ví dụ sau khi đặt lại mật khẩu."""
+    """Xóa bộ đếm của cửa sổ hiện tại, kể cả các bộ đếm con `key|...` (ví dụ theo IP)."""
     start, _ = _window(window_seconds)
-    db.execute(delete(RateLimit).where(RateLimit.key == key, RateLimit.window_start == start))
+    matches = or_(RateLimit.key == key, RateLimit.key.startswith(f"{key}|", autoescape=True))
+    db.execute(delete(RateLimit).where(matches, RateLimit.window_start == start))
 
 
 def check(key: str, limit: int, window_seconds: int) -> None:
     """Chỉ xem, không tăng: ném RATE_LIMITED khi đã đủ `limit` lần."""
     if not settings.rate_limit_enabled:
         return
-    start, retry_after = _window(window_seconds)
     with SessionLocal() as db:
-        count = db.scalar(
-            select(RateLimit.count).where(RateLimit.key == key, RateLimit.window_start == start)
-        )
-    if (count or 0) >= limit:
+        count, retry_after = used(db, key, window_seconds)
+    if count >= limit:
         raise AppError(ErrorCode.RATE_LIMITED, details={"retry_after": retry_after})

@@ -1,15 +1,19 @@
 """Người bệnh tự xóa tài khoản.
 
-Xóa thông tin nhận dạng và nội dung trò chuyện; giữ lại dòng lịch hẹn, kết luận của bác sĩ và
-điểm đánh giá (không còn gắn với người nào) để bệnh viện đối soát và điểm bác sĩ không đổi.
+Xóa thông tin nhận dạng và nội dung trò chuyện; giữ lại dòng lịch hẹn, kết luận của bác sĩ, phiếu
+thu và điểm đánh giá (không còn gắn với người nào) để bệnh viện đối soát và điểm bác sĩ không đổi.
+Phần chữ tự do được giữ thì lọc họ tên, số điện thoại, email, số giấy tờ.
 """
 
+import re
 import secrets
+from collections.abc import Callable, Iterable
 from datetime import date
 
 from sqlalchemy import delete, func, or_, select, update
 from sqlalchemy.orm import Session
 
+from app.ai.privacy import redact
 from app.core import clock, rate_limit
 from app.core.errors import AppError, ErrorCode
 from app.core.security import Actor, hash_password, revoke_sessions, verify_password
@@ -27,6 +31,7 @@ from app.models import (
     Payment,
     Review,
     SlotClaim,
+    VisitResult,
 )
 from app.services.catalog import invalid
 
@@ -38,6 +43,21 @@ _UPCOMING = (
 )
 REMOVED_NAME = "Tài khoản đã xóa"
 REMOVED_DOMAIN = "@xoa.invalid"
+
+
+def _scrubber(names: Iterable[str]) -> Callable[[str], str]:
+    """Hàm lọc chữ tự do: họ tên đã biết của tài khoản, rồi tới `redact`.
+
+    Chỉ lọc tên từ hai chữ trở lên: tên một chữ như "An" sẽ nuốt cả từ thường.
+    """
+    known = sorted({name.strip() for name in names if " " in name.strip()}, key=len, reverse=True)
+    pattern = "|".join(re.escape(name) for name in known)
+    found = re.compile(rf"(?<!\w)(?:{pattern})(?!\w)", re.IGNORECASE) if known else None
+
+    def scrub(text: str) -> str:
+        return redact(found.sub("[tên đã ẩn]", text) if found else text)
+
+    return scrub
 
 
 def delete_own_account(db: Session, actor: Actor, password: str) -> None:
@@ -83,7 +103,27 @@ def delete_own_account(db: Session, actor: Actor, password: str) -> None:
     db.execute(
         update(Appointment).where(mine).values(reason=None, cancel_reason=None, remind_email=False)
     )
-    db.execute(update(Payment).where(Payment.appointment_id.in_(appointment_ids)).values(note=None))
+    # Đọc tên trước khi hồ sơ bị ẩn danh ở dưới.
+    names = db.scalars(select(Patient.full_name).where(Patient.account_id == account.id))
+    scrub = _scrubber([account.full_name, *names])
+    for appointment in db.scalars(select(Appointment).where(mine)):
+        if appointment.doctor_note:
+            appointment.doctor_note = scrub(appointment.doctor_note)
+    for result in db.scalars(
+        select(VisitResult).where(VisitResult.appointment_id.in_(appointment_ids))
+    ):
+        result.diagnosis, result.advice = scrub(result.diagnosis), scrub(result.advice)
+        result.prescription = [
+            {key: scrub(value) if isinstance(value, str) else value for key, value in line.items()}
+            for line in result.prescription
+        ]
+    # Giữ lý do hủy phiếu để đối soát.
+    for payment in db.scalars(
+        select(Payment).where(
+            Payment.appointment_id.in_(appointment_ids), Payment.note.is_not(None)
+        )
+    ):
+        payment.note = scrub(payment.note)
     for event in db.scalars(
         select(AppointmentEvent).where(AppointmentEvent.appointment_id.in_(appointment_ids))
     ):

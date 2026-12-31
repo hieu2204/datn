@@ -33,6 +33,9 @@ class Settings(BaseSettings):
     smtp_from: str = ""
     smtp_security: Literal["starttls", "ssl", "none"] = "starttls"
     rate_limit_enabled: bool = True
+    # Trần mỗi giờ theo địa chỉ IP, đặt rộng vì cả một cơ quan hay quán cà phê có thể chung một IP.
+    ip_otp_limit: int = 60
+    ip_chat_limit: int = 100
     # Để trống cả ba = chỉ thu tiền mặt.
     payos_client_id: str = ""
     payos_api_key: SecretStr = SecretStr("")

@@ -40,6 +40,11 @@ x-api: &api
     GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
     ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
     AI_MODEL: ${AI_MODEL:-claude-opus-5-6}
+    PAYOS_CLIENT_ID: ${PAYOS_CLIENT_ID:-}
+    PAYOS_API_KEY: ${PAYOS_API_KEY:-}
+    PAYOS_CHECKSUM_KEY: ${PAYOS_CHECKSUM_KEY:-}
+    # uvicorn chỉ tin X-Forwarded-For do Caddy gửi, để giới hạn theo IP dùng địa chỉ thật.
+    FORWARDED_ALLOW_IPS: 172.30.57.250
   depends_on:
     db: { condition: service_healthy }
 
@@ -120,7 +125,10 @@ services:
     <<: *hardening
     image: caddy:2.11.9-alpine
     cap_add: [NET_BIND_SERVICE]
-    networks: [outside]
+    networks:
+      # Địa chỉ cố định, khớp FORWARDED_ALLOW_IPS của api.
+      outside:
+        ipv4_address: 172.30.57.250
     ports:
       - "80:80"
       - "443:443"
@@ -139,6 +147,11 @@ networks:
   inside:
     internal: true
   outside:
+    ipam:
+      config:
+        - subnet: 172.30.57.0/24
+          # Cấp tự động nằm ở nửa đầu, không đụng địa chỉ cố định của Caddy.
+          ip_range: 172.30.57.0/25
 
 volumes:
   pgdata:

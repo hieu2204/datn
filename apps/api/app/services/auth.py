@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session, joinedload
 
 from app import mail
 from app.core import audit, clock, rate_limit
+from app.core.config import settings
 from app.core.db import SessionLocal
 from app.core.errors import AppError, ErrorCode
 from app.core.masking import mask_phone
@@ -27,7 +28,14 @@ from app.core.security import (
     signature_matches,
     verify_password,
 )
-from app.enums import AccountStatus, ConsentPurpose, MailKind, OtpPurpose, Role
+from app.enums import (
+    AccountStatus,
+    AppointmentStatus,
+    ConsentPurpose,
+    MailKind,
+    OtpPurpose,
+    Role,
+)
 from app.models import (
     Account,
     Appointment,
@@ -38,22 +46,28 @@ from app.models import (
     Notification,
     Otp,
     Patient,
+    Payment,
     Review,
+    VisitResult,
     new_id,
 )
 from app.schemas.account import ExportOut, MeOut, OtpSent, RegisterIn
+from app.services import payments
 
 # Đổi khi sửa Điều khoản hoặc Chính sách bảo mật.
-CONSENT_VERSION = "2026-12-26"
+CONSENT_VERSION = "2026-12-31"
 
 OTP_TTL = timedelta(minutes=10)
 OTP_RESEND = timedelta(seconds=60)
 OTP_MAX_ATTEMPTS = 5
 OTP_LOCK = timedelta(minutes=15)
 OTP_KEEP = timedelta(days=1)
-OTP_PER_HOUR = 5
+# Trần theo (email, IP); trần theo riêng email cao hơn để người ngoài không chặn được chủ email.
+OTP_PER_HOUR, OTP_EMAIL_PER_HOUR = 5, 15
+OTP_EMAIL_MAX_ATTEMPTS = 15
 RESET_TTL = timedelta(minutes=10)
 LOGIN_LIMIT, LOGIN_WINDOW = 5, 15 * 60
+LOGIN_EMAIL_LIMIT = 30
 
 HOME_PATHS = {
     Role.patient: "/tai-khoan",
@@ -117,7 +131,7 @@ def _reject_if_locked(otp: Otp | None, now: datetime) -> None:
         )
 
 
-def _issue_otp(db: Session, email: str, purpose: OtpPurpose) -> tuple[str, str]:
+def _issue_otp(db: Session, email: str, purpose: OtpPurpose, ip: str) -> tuple[str, str]:
     """Tạo mã mới, mã cũ hết tác dụng vì chỉ mã gần nhất được xét. Trả (id, mã)."""
     # Hai yêu cầu cùng lúc cho một email phải xếp hàng, nếu không cùng qua được mốc 60 giây.
     db.execute(select(func.pg_advisory_xact_lock(func.hashtextextended(f"otp:{email}", 0))))
@@ -132,7 +146,9 @@ def _issue_otp(db: Session, email: str, purpose: OtpPurpose) -> tuple[str, str]:
             {"retry_after": wait},
         )
     # Không gửi được mã thì cũng không cần đếm, nên đếm chung giao dịch, khỏi mượn thêm kết nối.
-    rate_limit.hit_in(db, f"otp:{email}", OTP_PER_HOUR, 3600)
+    rate_limit.hit_in(db, f"otp:{email}|{ip}", OTP_PER_HOUR, 3600)
+    rate_limit.hit_in(db, f"otp-ip:{ip}", settings.ip_otp_limit, 3600)
+    rate_limit.hit_in(db, f"otp:{email}", OTP_EMAIL_PER_HOUR, 3600)
     db.execute(delete(Otp).where(Otp.email == email, Otp.created_at < now - OTP_KEEP))
     code = f"{secrets.randbelow(1_000_000):06d}"
     otp = Otp(
@@ -177,31 +193,47 @@ def _can_receive(account: Account | None, purpose: OtpPurpose) -> bool:
     return account.status == wanted
 
 
-def _consume_otp(email: str, purpose: OtpPurpose, code: str) -> None:
-    """Kiểm mã trong giao dịch riêng: lần sai phải được đếm dù yêu cầu kết thúc bằng lỗi."""
+def _consume_otp(email: str, purpose: OtpPurpose, code: str, ip: str) -> None:
+    """Kiểm mã trong giao dịch riêng: lần sai phải được đếm dù yêu cầu kết thúc bằng lỗi.
+
+    Số lần sai đếm theo (email, IP) để người ngoài không khóa được mã của chủ email; mã chỉ bị khóa
+    khi tổng số lần sai từ mọi nơi chạm trần cao hơn. Tắt giới hạn tần suất thì không biết IP nào
+    sai, nên khóa mã ngay ở mức thấp.
+    """
     error = None
+    per_ip = settings.rate_limit_enabled
+    guess_key = f"otp-guess:{purpose}:{email}|{ip}"
+    lock_seconds = int(OTP_LOCK.total_seconds())
     with SessionLocal.begin() as db:
         now = clock.real_now()
         otp = _latest_otp(db, email, purpose, lock=True)
         _reject_if_locked(otp, now)
+        if per_ip:
+            mine, retry_after = rate_limit.used(db, guess_key, lock_seconds)
+            if mine >= OTP_MAX_ATTEMPTS:
+                raise AppError(ErrorCode.OTP_LOCKED, details={"retry_after": retry_after})
         if otp is None or otp.used_at or otp.locked_until or now >= otp.expires_at:
             raise AppError(ErrorCode.OTP_EXPIRED)
         if signature_matches(otp.code_hash, "otp", purpose, email, code):
             otp.used_at = now
             return
         otp.attempts += 1
-        if otp.attempts >= OTP_MAX_ATTEMPTS:
+        ceiling = OTP_EMAIL_MAX_ATTEMPTS if per_ip else OTP_MAX_ATTEMPTS
+        mine = rate_limit.add(db, guess_key, lock_seconds) if per_ip else otp.attempts
+        if otp.attempts >= ceiling:
             otp.locked_until = now + OTP_LOCK
-            seconds = int(OTP_LOCK.total_seconds())
-            error = AppError(ErrorCode.OTP_LOCKED, details={"retry_after": seconds})
+            error = AppError(ErrorCode.OTP_LOCKED, details={"retry_after": lock_seconds})
+        elif mine >= OTP_MAX_ATTEMPTS:
+            _, retry_after = rate_limit.used(db, guess_key, lock_seconds)
+            error = AppError(ErrorCode.OTP_LOCKED, details={"retry_after": retry_after})
         else:
-            left = OTP_MAX_ATTEMPTS - otp.attempts
+            left = min(OTP_MAX_ATTEMPTS - mine, ceiling - otp.attempts)
             error = AppError(ErrorCode.OTP_INVALID, details={"attempts_left": left})
     raise error
 
 
-def send_otp(db: Session, email: str, purpose: OtpPurpose) -> OtpSent:
-    otp_id, code = _issue_otp(db, email, purpose)
+def send_otp(db: Session, email: str, purpose: OtpPurpose, ip: str = "") -> OtpSent:
+    otp_id, code = _issue_otp(db, email, purpose, ip)
     account = _account_by_email(db, email)
     # Email lạ cũng soạn thư rồi bỏ, nếu không trả lời nhanh hơn hẳn và lộ email nào có thật.
     with db.begin_nested() as draft:
@@ -213,10 +245,10 @@ def send_otp(db: Session, email: str, purpose: OtpPurpose) -> OtpSent:
 
 
 def verify_otp(
-    db: Session, email: str, purpose: OtpPurpose, code: str, signup_proof: str = ""
+    db: Session, email: str, purpose: OtpPurpose, code: str, signup_proof: str = "", ip: str = ""
 ) -> tuple[Account, str | None]:
     """Trả tài khoản và token đặt lại mật khẩu (chỉ với mục đích `reset`)."""
-    _consume_otp(email, purpose, code)
+    _consume_otp(email, purpose, code, ip)
     account = _account_by_email(db, email, lock=True)
     if not _can_receive(account, purpose):
         # Chỉ xảy ra khi đoán trúng mã của email lạ, hoặc tài khoản vừa bị khóa.
@@ -295,7 +327,7 @@ def fill_patient_account(
     return account
 
 
-def register(db: Session, body: RegisterIn) -> tuple[OtpSent, str]:
+def register(db: Session, body: RegisterIn, ip: str = "") -> tuple[OtpSent, str]:
     """Trả thêm dấu của lần đăng ký để đặt vào cookie; `verify_otp` đòi lại dấu này.
 
     Không có nó, người lạ đăng ký đè email đang chờ xác thực, rồi chủ email nhập mã mới nhất và
@@ -304,7 +336,7 @@ def register(db: Session, body: RegisterIn) -> tuple[OtpSent, str]:
     # Băm trước mọi nhánh để thời gian trả lời không lộ email đã tồn tại.
     password_hash = hash_password(body.password)
     proof = _signup_proof(body.email, password_hash)
-    otp_id, code = _issue_otp(db, body.email, OtpPurpose.register)
+    otp_id, code = _issue_otp(db, body.email, OtpPurpose.register, ip)
     account = _account_by_email(db, body.email, lock=True)
     if account and account.status != AccountStatus.pending:
         mail.enqueue(
@@ -331,11 +363,14 @@ def login_key(email: str) -> str:
     return f"login:{email}"
 
 
-def login(db: Session, email: str, password: str, *, staff: bool = False) -> Account:
+def login(db: Session, email: str, password: str, *, staff: bool = False, ip: str = "") -> Account:
     """Bệnh nhân và nhân viên có trang riêng. Vào nhầm trang thì báo như sai mật khẩu, để trang công
     khai không cho biết email nào là của nhân viên."""
-    key = login_key(email)
-    rate_limit.hit(key, LOGIN_LIMIT, LOGIN_WINDOW)
+    # Đếm theo (email, IP) trước: bị chặn ở đây thì không tính vào trần chung của email, nên một
+    # người ngoài gõ sai liên tục không khóa được tài khoản của người khác.
+    key, ip_key = login_key(email), f"{login_key(email)}|{ip}"
+    rate_limit.hit(ip_key, LOGIN_LIMIT, LOGIN_WINDOW)
+    rate_limit.hit(key, LOGIN_EMAIL_LIMIT, LOGIN_WINDOW)
     account = _account_by_email(db, email)
     checked_hash = account.password_hash if account else None
     # Mọi lý do từ chối dưới đây đều đã qua một lần băm, nên thời gian trả lời như nhau.
@@ -353,6 +388,7 @@ def login(db: Session, email: str, password: str, *, staff: bool = False) -> Acc
         or (expires_at and clock.real_now() >= expires_at)
     ):
         raise AppError(ErrorCode.INVALID_CREDENTIALS)
+    rate_limit.refund(db, ip_key, LOGIN_WINDOW)
     rate_limit.refund(db, key, LOGIN_WINDOW)
     if staff:
         audit.log(db, Actor.of(account), "auth.login", "account", account.id)
@@ -433,7 +469,10 @@ def _pick(row: Any, *names: str) -> dict[str, Any]:
 
 
 def export_data(db: Session, actor: Actor) -> ExportOut:
-    """Mọi thứ người bệnh đã nhập. Ghi chú của bác sĩ chưa trả cho bệnh nhân trong đợt này."""
+    """Mọi thứ người bệnh đã nhập, cùng kết quả khám, đơn thuốc, dịch vụ đã làm và phiếu thu của họ.
+
+    Ghi chú nội bộ của bác sĩ (`doctor_note`) không xuất.
+    """
     account = db.get_one(Account, actor.id)
     consents = db.scalars(
         select(Consent)
@@ -450,7 +489,28 @@ def export_data(db: Session, actor: Actor) -> ExportOut:
         .options(joinedload(Appointment.doctor), joinedload(Appointment.patient))
         .where(Appointment.account_id == actor.id)
         .order_by(Appointment.starts_at)
-    )
+    ).all()
+    ids = [item.id for item in appointments]
+    services = payments.service_lines(db, ids)
+    results = {
+        row.appointment_id: row
+        for row in db.scalars(select(VisitResult).where(VisitResult.appointment_id.in_(ids)))
+    }
+    receipts: dict[str, list[dict[str, Any]]] = {item: [] for item in ids}
+    for payment in db.scalars(
+        select(Payment).where(Payment.appointment_id.in_(ids)).order_by(Payment.created_at)
+    ):
+        receipts[payment.appointment_id].append(
+            _pick(payment, "status", "method", "amount", "items", "note", "created_at", "paid_at")
+        )
+
+    def result_of(item: Appointment) -> dict[str, Any] | None:
+        # Như trang xem kết quả: chỉ trả sau khi khám xong.
+        row = results.get(item.id)
+        if row is None or item.status != AppointmentStatus.completed:
+            return None
+        return _pick(row, "diagnosis", "advice", "prescription", "updated_at")
+
     reviews = db.scalars(
         select(Review)
         .options(joinedload(Review.doctor))
@@ -515,7 +575,16 @@ def export_data(db: Session, actor: Actor) -> ExportOut:
                 "cancelled_at",
                 "cancel_reason",
             )
-            | {"doctor": item.doctor.display_name, "patient": item.patient.full_name}
+            | {
+                "doctor": item.doctor.display_name,
+                "patient": item.patient.full_name,
+                "result": result_of(item),
+                "services": [
+                    line.model_dump(include={"name", "price", "quantity"})
+                    for line in services.get(item.id, [])
+                ],
+                "payments": receipts[item.id],
+            }
             for item in appointments
         ],
         reviews=[

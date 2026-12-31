@@ -12,7 +12,7 @@ export default function PrivacyPage() {
       title="Chính sách bảo mật"
       description="Hệ thống lưu gì, ai xem được, gửi cho ai và bạn yêu cầu xóa ra sao."
       icon={ShieldCheck}
-      updated="26/12/2026"
+      updated="31/12/2026"
       sections={[
         {
           id: "du-lieu",
@@ -31,6 +31,12 @@ export default function PrivacyPage() {
                 </li>
                 <li>
                   <strong>Lịch hẹn:</strong> bác sĩ, giờ khám, lý do khám, ghi chú của bác sĩ và đánh giá của bạn.
+                </li>
+                <li>
+                  <strong>Sau khi khám:</strong> kết quả khám, đơn thuốc, dịch vụ đã làm và phiếu thu.
+                </li>
+                <li>
+                  <strong>Địa chỉ IP:</strong> dùng để đếm số lần đăng nhập, gửi mã và chat, chống dò mật khẩu và gửi hàng loạt. Bộ đếm được xóa sau khoảng một ngày.
                 </li>
                 <li>
                   <strong>Lịch sử đồng ý:</strong> mỗi lần bạn đồng ý hoặc rút lại, hệ thống lưu việc gì, lúc nào và phiên bản nội dung.
@@ -120,14 +126,14 @@ export default function PrivacyPage() {
               <li>Cuộc trò chuyện với trợ lý: mặc định 90 ngày kể từ lần nhắn cuối, sau đó tự xóa.</li>
               <li>Phiên đăng nhập: 12 giờ, hoặc 30 ngày nếu bạn chọn Ghi nhớ đăng nhập.</li>
               <li>Lịch sử đồng ý, thư đã tạo và nhật ký thao tác của nhân viên: hệ thống chưa tự xóa.</li>
-              <li>Tài khoản, hồ sơ và lịch hẹn: tới khi bạn xóa tài khoản hoặc bản demo được đặt lại. Sau khi xóa, lịch đã khám và kết luận của bác sĩ được giữ ở dạng ẩn danh.</li>
+              <li>Tài khoản, hồ sơ và lịch hẹn: tới khi bạn xóa tài khoản hoặc bản demo được đặt lại. Sau khi xóa, lịch đã khám, kết quả khám, đơn thuốc, ghi chú của bác sĩ và phiếu thu được giữ ở dạng không còn gắn với tên bạn. Hệ thống tự che họ tên, số điện thoại, email và số giấy tờ trong phần chữ, nhưng che tự động có thể sót.</li>
             </ul>
           ),
         },
         {
           id: "cookie",
           title: "Cookie",
-          content: <p>Trang chỉ dùng cookie cần thiết: một cookie phiên đăng nhập và một cookie nhận ra cuộc trò chuyện của khách, và cookie ngắn hạn trong lúc đăng ký hoặc đăng nhập bằng Google. Lựa chọn giao diện sáng, tối lưu trong trình duyệt của bạn. Không có cookie quảng cáo hay theo dõi.</p>,
+          content: <p>Trang chỉ dùng cookie cần thiết: một cookie phiên đăng nhập và một cookie nhận ra cuộc trò chuyện của khách, và cookie ngắn hạn trong lúc đăng ký hoặc đăng nhập bằng Google. Đăng xuất sẽ xóa cả hai cookie đầu. Lựa chọn giao diện sáng, tối lưu trong trình duyệt của bạn. Không có cookie quảng cáo hay theo dõi.</p>,
         },
         {
           id: "quyen",
@@ -139,7 +145,7 @@ export default function PrivacyPage() {
                 <Link href="/tai-khoan/cai-dat" className={legalLink}>
                   Cài đặt tài khoản
                 </Link>
-                .
+                . Bản sao gồm cả kết quả khám, đơn thuốc, dịch vụ đã làm và phiếu thu của bạn; ghi chú nội bộ của bác sĩ không nằm trong đó.
               </p>
               <p>
                 <strong>Rút lại đồng ý với Claude:</strong> tắt ngay ở Cài đặt tài khoản.
