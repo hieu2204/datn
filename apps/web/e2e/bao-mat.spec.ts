@@ -28,7 +28,8 @@ test("trang và API có đủ header bảo mật", async ({ open }) => {
     expect(sent["x-content-type-options"], target).toBe("nosniff");
     expect(sent["x-frame-options"], target).toBe("DENY");
     expect(sent["referrer-policy"], target).toBe("strict-origin-when-cross-origin");
-    expect(sent["permissions-policy"], target).toContain("camera=()");
+    // Camera chỉ mở cho chính trang này (lễ tân quét QR check-in); micro vẫn tắt hẳn.
+    expect(sent["permissions-policy"], target).toContain("camera=(self), microphone=()");
     expect(sent["x-powered-by"], target).toBeUndefined();
   }
 });
