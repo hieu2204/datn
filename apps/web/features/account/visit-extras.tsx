@@ -9,6 +9,7 @@ import { toastError } from "@/components/ui/toast";
 import { api } from "@/lib/api/client";
 import type { Appointment } from "@/lib/api/types";
 import { formatDateTime } from "@/lib/format";
+import { useBlockedText } from "./appointment-actions";
 import { appointmentKey } from "./queries";
 
 /** Kết quả khám và đơn thuốc; bác sĩ chưa ghi thì không hiện gì. */
@@ -99,6 +100,9 @@ export function ReminderPanel({ appointment }: { appointment: Appointment }) {
     onSuccess: () => client.invalidateQueries({ queryKey: appointmentKey(appointment.code) }),
     onError: toastError,
   });
+  const blockedText = useBlockedText();
+  // Không còn đổi được lịch thì báo giờ sớm vô ích: khóa nút bật, vẫn cho tắt.
+  const blocked = appointment.can_reschedule ? null : blockedText(appointment);
   return (
     <section className="rounded-lg border border-line bg-surface p-5 shadow-xs lg:p-6">
       <Button variant="secondary" fullWidth onClick={() => downloadIcs(appointment)}>
@@ -108,9 +112,9 @@ export function ReminderPanel({ appointment }: { appointment: Appointment }) {
       <Switch
         className="mt-3"
         label="Báo khi có giờ sớm hơn"
-        description="Chỉ báo, không tự đổi lịch của bạn."
+        description={appointment.can_reschedule ? "Chỉ báo, không tự đổi lịch của bạn." : ["Không bật được vì lịch này không còn đổi giờ được.", blocked].filter(Boolean).join(" ")}
         checked={appointment.notify_earlier}
-        disabled={toggle.isPending}
+        disabled={toggle.isPending || (!appointment.can_reschedule && !appointment.notify_earlier)}
         onCheckedChange={(enabled) => toggle.mutate(enabled)}
       />
     </section>

@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, Calendar, CalendarRange, ChartColumn, Clock, History, House, KeyRound, ListTodo, LogOut, Menu, MessageCircle, QrCode, ReceiptText, Settings, Star, Stethoscope, UserCog, Users, type LucideIcon } from "lucide-react";
+import { BookOpen, Calendar, CalendarRange, ChartColumn, Clock, History, House, KeyRound, Link2, ListTodo, LogOut, Menu, MessageCircle, QrCode, ReceiptText, Settings, Star, Stethoscope, UserCog, Users, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
@@ -48,6 +48,7 @@ export const staffNav: Record<StaffRole, readonly StaffNavItem[]> = {
     { label: "Bác sĩ và lịch làm việc", href: "/quan-tri/bac-si", icon: Stethoscope },
     { label: "Bảng giá dịch vụ", href: "/quan-tri/bang-gia", icon: ReceiptText },
     { label: "Tài khoản", href: "/quan-tri/tai-khoan", icon: UserCog },
+    { label: "Duyệt nối hồ sơ", href: "/quan-tri/noi-ho-so", icon: Link2 },
     { label: "Kiểm duyệt đánh giá", href: "/quan-tri/danh-gia", icon: Star },
     { label: "Kho tri thức", href: "/quan-tri/tri-thuc", icon: BookOpen },
     { label: "Nhật ký trợ lý AI", href: "/quan-tri/log-ai", icon: MessageCircle },

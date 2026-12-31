@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { PageHeader } from "@/components/layout/page-header";
+import { Alert } from "@/components/ui/alert";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -14,8 +15,9 @@ import { LoadingRegion, Skeleton, SkeletonText } from "@/components/ui/skeleton"
 import { EmptyState, ErrorState } from "@/components/ui/states";
 import type { StaffPatient } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatDateTime } from "@/lib/format";
 import { personFacts } from "./cells";
+import { EditPatient } from "./edit-patient";
 import { LinkAccount, UnlinkAccount } from "./link-account";
 import { usePatientDetail, usePatientSearch } from "./queries";
 import { AppointmentTable } from "./reception-today";
@@ -141,7 +143,7 @@ function PatientProfile({ id }: { id: string }) {
     { icon: Cake, label: "Ngày sinh", value: formatDate(patient.dob) },
     { icon: Phone, label: "Điện thoại", value: <RevealPhone patient={patient} /> },
     { icon: CreditCard, label: "Thẻ BHYT", value: patient.bhyt_masked ?? "Chưa có" },
-    { icon: IdCard, label: "Tài khoản web", value: patient.has_account ? "Đã liên kết" : "Chưa có" },
+    { icon: IdCard, label: "Tài khoản web", value: patient.has_account ? "Đã liên kết" : patient.pending_link ? "Chờ duyệt nối" : "Chưa có" },
   ];
   return (
     <section aria-label={`Hồ sơ ${patient.full_name}`} className="min-w-0 animate-fade-in">
@@ -155,7 +157,8 @@ function PatientProfile({ id }: { id: string }) {
               {patient.upcoming_count > 0 && <Badge tone="primary">{patient.upcoming_count} lịch sắp tới</Badge>}
             </p>
           </div>
-          {!patient.has_account && <LinkAccount patient={patient} />}
+          {patient.can_edit && <EditPatient patient={patient} />}
+          {!patient.has_account && !patient.pending_link && <LinkAccount patient={patient} />}
           {patient.can_unlink && <UnlinkAccount patient={patient} />}
           <Button asChild>
             <Link href={`/le-tan/dat-ho?bn=${encodeURIComponent(patient.id)}`}>
@@ -176,6 +179,11 @@ function PatientProfile({ id }: { id: string }) {
           ))}
         </dl>
       </Card>
+      {patient.pending_link && (
+        <Alert tone="warning" className="mt-3" data-testid="link-pending">
+          Đã xin nối vào tài khoản của {patient.pending_link.account_name} lúc {formatDateTime(patient.pending_link.requested_at)}. Chờ quản trị viên duyệt; người bệnh chưa thấy gì.
+        </Alert>
+      )}
       <h3 className="mt-6 mb-3 flex items-center gap-2 text-lg font-semibold">
         <ClipboardList aria-hidden className="size-5 text-teal-700" />
         Lịch hẹn ({patient.appointments.length})

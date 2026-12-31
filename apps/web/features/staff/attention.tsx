@@ -16,7 +16,7 @@ import { ATTENTION_LIVE_MS, useAttention } from "./queries";
 import { RescheduleVisit } from "./reschedule-visit";
 import { RevealPhone } from "./reveal-phone";
 
-/** Các lịch bệnh viện không còn phục vụ đúng giờ đã hẹn: lễ tân gọi người bệnh rồi đổi hoặc hủy. */
+/** Lịch bệnh viện không còn phục vụ đúng giờ đã hẹn (gọi người bệnh rồi đổi hoặc hủy) và lịch đã đến bỏ quên từ ngày trước. */
 export function Attention() {
   const query = useAttention({ intervalMs: ATTENTION_LIVE_MS });
   const total = query.data?.items.length;
@@ -35,7 +35,7 @@ export function Attention() {
         title="Cần xử lý"
         icon={ListTodo}
         tone="teal"
-        description={total ? `${total} lịch hẹn bị ảnh hưởng. Người có tài khoản đã được báo; hãy gọi từng người để đổi giờ hoặc hủy.` : "Lịch hẹn bị ảnh hưởng khi bác sĩ nghỉ, đổi ca, ngừng nhận khám hoặc bệnh viện nghỉ lễ"}
+        description={total ? `${total} lịch hẹn cần xử lý. Hãy gọi từng người để đổi giờ, hủy hoặc đóng lịch.` : "Lịch bị ảnh hưởng khi đổi lịch làm việc, và lịch đã đến nhưng chưa đóng từ ngày trước"}
       />
       <div className="mt-6">
         {query.isLoadingError ? (
@@ -84,7 +84,8 @@ function OldTime({ appointment: { starts_at: startsAt } }: { appointment: StaffA
 }
 
 function Reason({ reason }: { reason: ActionReason | null }) {
-  return reason && <Badge tone="warning">{actionReasonLabels[reason]}</Badge>;
+  // Không có lý do đổi lịch làm việc thì là người đã đến từ ngày trước mà lịch chưa đóng.
+  return <Badge tone="warning">{reason ? actionReasonLabels[reason] : "Đã đến, chưa đóng lịch"}</Badge>;
 }
 
 function Actions({ appointment }: { appointment: StaffAppointment }) {
@@ -95,7 +96,7 @@ function Actions({ appointment }: { appointment: StaffAppointment }) {
         <RescheduleVisit appointment={appointment} variant="primary" />
         <CancelVisit appointment={appointment} />
       </span>
-      {!canMove && (
+      {!canMove && appointment.status === "confirmed" && (
         <span className="flex max-w-60 items-start gap-1.5 text-13 whitespace-normal text-ink-muted">
           <UserRoundX aria-hidden className="mt-0.5 size-4 shrink-0" />
           <span>

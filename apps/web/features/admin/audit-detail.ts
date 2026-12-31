@@ -21,8 +21,15 @@ const fieldLabels: Partial<Record<string, string>> = {
   price_from: "Giá từ",
   note: "Ghi chú",
   bhyt: "BHYT",
+  title: "Học vị",
+  department_id: "Chuyên khoa",
+  position: "Chức vụ",
+  focus: "Chuyên sâu",
+  room: "Phòng khám",
+  amount: "Số tiền",
+  reason: "Lý do",
 };
-const moneyFields = new Set(["fee", "price"]);
+const moneyFields = new Set(["fee", "price", "amount"]);
 
 function valueText(field: string, value: unknown): string {
   if (value === null || value === undefined || value === "") return "trống";
@@ -41,6 +48,8 @@ export function auditChanges(item: Schema<"AuditItem">): AuditChange[] {
   const created = item.action.endsWith(".create");
   const deleted = item.action.endsWith(".delete");
   return Object.entries(detail).flatMap(([field, change]) => {
+    // Hủy phiếu, gỡ vắng mặt… ghi giá trị phẳng, không phải cặp cũ/mới.
+    if (field === "amount" || field === "reason") return [{ label: fieldLabels[field] ?? field, before: null, after: valueText(field, change) }];
     if (!isObject(change) || !("new" in change)) return [];
     const [before, after] = [valueText(field, change.old), valueText(field, change.new)];
     const label = fieldLabels[field] ?? field;

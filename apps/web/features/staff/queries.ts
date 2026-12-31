@@ -108,8 +108,8 @@ export function useHospital() {
   });
 }
 
-/** Hủy hộ, đổi giờ cần lý do nên đi riêng ở `CancelVisit`, `RescheduleVisit`; ghi chú tự lưu ở `note-drafts`. */
-export type StaffAction = Exclude<StaffAppointment["allowed_actions"][number], "cancel" | "reschedule" | "note">;
+/** Hủy hộ, đổi giờ, sửa đánh vắng cần lý do nên đi riêng ở `CancelVisit`, `RescheduleVisit`, `FixNoShow`; ghi chú tự lưu ở `note-drafts`. */
+export type StaffAction = Exclude<StaffAppointment["allowed_actions"][number], "cancel" | "reschedule" | "note" | "restore_arrival" | "excuse_no_show">;
 
 /** Check-in, bắt đầu khám, hoàn thành. Xong thao tác nào cũng làm mới số liệu của cả trang. */
 export function useStaffAction() {

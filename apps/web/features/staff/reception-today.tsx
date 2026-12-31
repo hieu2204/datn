@@ -19,6 +19,7 @@ import { formatDateLong, formatDayMonth, formatTime, toDateStr } from "@/lib/for
 import { appointmentStatusLabels } from "@/lib/labels";
 import { CancelVisit } from "./cancel-visit";
 import { QuickActions } from "./actions";
+import { FixNoShow } from "./fix-no-show";
 import { ChannelLabel, DoctorCell, LiveStatus, PatientCell } from "./cells";
 import { RescheduleVisit } from "./reschedule-visit";
 import { useAppointmentSearch, useDayAppointments, useToday } from "./queries";
@@ -254,6 +255,7 @@ export function AppointmentTable({ rows, loading, caption, empty, showDate = fal
             <span className="flex items-center gap-1 empty:hidden">
               <RescheduleVisit appointment={row} />
               <CancelVisit appointment={row} />
+              <FixNoShow appointment={row} />
             </span>
           </span>
         ) : (
@@ -294,6 +296,7 @@ export function AppointmentTable({ rows, loading, caption, empty, showDate = fal
               <QuickActions appointment={row} size="md" fullWidth />
               <RescheduleVisit appointment={row} size="md" variant="secondary" />
               <CancelVisit appointment={row} size="md" />
+              <FixNoShow appointment={row} size="md" />
             </div>
           )}
         </article>

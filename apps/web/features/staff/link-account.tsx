@@ -16,7 +16,7 @@ import { STAFF_KEY } from "./queries";
 
 type Patient = Pick<StaffPatient, "id" | "full_name">;
 
-/** Gắn hồ sơ lập tại quầy vào tài khoản web, sau khi lễ tân đã xem giấy tờ. */
+/** Gửi yêu cầu nối hồ sơ lập tại quầy vào tài khoản web; quản trị viên duyệt mới gắn lịch. */
 export function LinkAccount({ patient }: { patient: Patient }) {
   const client = useQueryClient();
   const [email, setEmail] = useState("");
@@ -27,17 +27,17 @@ export function LinkAccount({ patient }: { patient: Patient }) {
       trigger={
         <Button variant="secondary" data-testid="link-account">
           <Link2 aria-hidden />
-          Nối vào tài khoản web
+          Xin nối tài khoản web
         </Button>
       }
-      title="Nối hồ sơ vào tài khoản?"
-      description={`Chủ tài khoản sẽ thấy mọi lịch khám và kết quả của ${patient.full_name}. Chỉ làm khi đã kiểm tra giấy tờ.`}
-      confirmLabel="Đã kiểm tra, nối hồ sơ"
+      title="Gửi yêu cầu nối hồ sơ?"
+      description={`Quản trị viên duyệt xong, chủ tài khoản sẽ thấy mọi lịch khám và kết quả của ${patient.full_name}. Chỉ gửi khi đã kiểm tra giấy tờ.`}
+      confirmLabel="Đã kiểm tra, gửi yêu cầu"
       confirmDisabled={!holder}
       onConfirm={async () => {
         await api.post("/staff/patients/{patient_id}/link", { params: { patient_id: patient.id }, body: { email: email.trim() } });
         await client.invalidateQueries({ queryKey: STAFF_KEY });
-        toast.success("Đã nối hồ sơ vào tài khoản");
+        toast.success("Đã gửi yêu cầu, chờ quản trị viên duyệt");
       }}
     >
       <Field label="Email tài khoản của người bệnh" required>
@@ -55,7 +55,7 @@ export function LinkAccount({ patient }: { patient: Patient }) {
       </Button>
       {holder && (
         <Alert tone="warning" className="mt-3">
-          Chủ tài khoản: <strong>{holder.full_name}</strong>. Đối chiếu đúng người rồi mới nối.
+          Chủ tài khoản: <strong>{holder.full_name}</strong>. Đối chiếu đúng người rồi mới gửi.
         </Alert>
       )}
       {lookup.isError && (

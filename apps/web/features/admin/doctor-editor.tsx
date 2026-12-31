@@ -12,13 +12,14 @@ import { Switch } from "@/components/ui/choice";
 import { ConfirmDialog, Drawer } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
 import { Input, Textarea } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs } from "@/components/ui/tabs";
 import { toast } from "@/components/ui/toast";
-import { useToday } from "@/features/staff/queries";
+import { useDepartments, useToday } from "@/features/staff/queries";
 import { api } from "@/lib/api/client";
 import { isApiError } from "@/lib/api/error";
-import type { AffectedAppointment, LeaveSession, Session } from "@/lib/api/types";
+import type { AffectedAppointment, LeaveSession, Schema, Session } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
 import { errorMessage, fieldErrors } from "@/lib/errors";
 import { formatDateLong, formatWeekdayNumber } from "@/lib/format";
@@ -27,6 +28,8 @@ import { PhotoUpload } from "./photo-upload";
 import { AFFECTED_SAVED, AffectedList, conflictAppointments, DOCTORS_KEY, hasShift, type AdminDoctor, type ShiftKey } from "./shared";
 
 type Part = "info" | "shifts" | "leaves";
+type DoctorTitle = NonNullable<Schema<"DoctorUpdate">["title"]>;
+const titles: DoctorTitle[] = ["BS", "BS.CKI", "BS.CKII", "ThS.BS", "TS.BS", "PGS.TS.BS", "GS.TS.BS"];
 
 export function DoctorEditor({ doctor, onClose }: { doctor: AdminDoctor | null; onClose: () => void }) {
   return (
@@ -71,29 +74,43 @@ const useRefreshDoctors = () => {
 
 function InfoForm({ doctor }: { doctor: AdminDoctor }) {
   const refresh = useRefreshDoctors();
-  const profile = useQuery({
-    queryKey: ["doctor", doctor.id],
-    queryFn: ({ signal }) => api.get("/doctors/{doctor_id}", { params: { doctor_id: doctor.id }, signal }),
-  });
+  const client = useQueryClient();
+  const departments = useDepartments();
+  // Danh sách chưa tải xong thì vẫn hiện được khoa đang chọn.
+  const departmentOptions: { id: string; name: string }[] = departments.data?.items ?? [doctor.department];
+  const [name, setName] = useState(doctor.name);
+  const [title, setTitle] = useState(doctor.title as DoctorTitle);
+  const [departmentId, setDepartmentId] = useState(doctor.department.id);
+  const [position, setPosition] = useState(doctor.position);
+  const [room, setRoom] = useState(doctor.room);
+  // Mỗi dòng một mục; tách theo dấu phẩy sẽ xé những mục vốn có dấu phẩy.
+  const [focus, setFocus] = useState(doctor.focus.join("\n"));
   const [fee, setFee] = useState(String(doctor.fee));
   const [bhyt, setBhyt] = useState(doctor.accepts_bhyt);
   const [active, setActive] = useState(doctor.active);
-  const [bio, setBio] = useState<string | null>(null);
-  const savedBio = profile.data?.bio ?? "";
+  const [bio, setBio] = useState(doctor.bio);
   const feeNumber = Number(fee);
   const feeError = /^\d+$/.test(fee) && feeNumber <= 100_000_000 ? null : "Nhập số tiền bằng số, không dấu chấm.";
+  const missing = !name.trim() || !position.trim() || !room.trim();
   const changes = {
+    ...(name.trim() !== doctor.name && { name: name.trim() }),
+    ...(title !== doctor.title && { title }),
+    ...(departmentId !== doctor.department.id && { department_id: departmentId }),
+    ...(position.trim() !== doctor.position && { position: position.trim() }),
+    ...(room.trim() !== doctor.room && { room: room.trim() }),
+    ...(focus !== doctor.focus.join("\n") && { focus: focus.split("\n").map((item) => item.trim()).filter(Boolean) }),
     ...(!feeError && feeNumber !== doctor.fee && { fee: feeNumber }),
     ...(bhyt !== doctor.accepts_bhyt && { accepts_bhyt: bhyt }),
     ...(active !== doctor.active && { active }),
-    ...(bio !== null && bio !== savedBio && { bio }),
+    ...(bio.trim() !== doctor.bio && { bio: bio.trim() }),
   };
   const mutation = useMutation({
     mutationFn: (force: boolean) => api.patch("/admin/doctors/{doctor_id}", { params: { doctor_id: doctor.id }, body: { ...changes, force } }),
     onSuccess: (_, force) => {
       toast.success("Đã lưu thông tin bác sĩ", { description: force ? AFFECTED_SAVED : undefined });
       refresh();
-      void profile.refetch();
+      // Số bác sĩ theo khoa và trang công khai cũng đổi.
+      for (const queryKey of [["departments"], ["doctors"], ["doctor", doctor.id]]) void client.invalidateQueries({ queryKey });
     },
   });
   const fields = fieldErrors(mutation.error);
@@ -103,14 +120,40 @@ function InfoForm({ doctor }: { doctor: AdminDoctor }) {
       className="flex flex-col gap-5"
       onSubmit={(event) => {
         event.preventDefault();
-        if (!feeError) mutation.mutate(affected !== null);
+        if (!feeError && !missing) mutation.mutate(affected !== null);
       }}
     >
+      <Field label="Họ và tên" required error={name.trim() ? fields.name : "Nhập họ và tên."} hint="Không kèm học vị.">
+        <Input value={name} maxLength={200} onChange={(event) => setName(event.target.value)} />
+      </Field>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Học vị" required error={fields.title}>
+          <Select<DoctorTitle> value={title} onValueChange={setTitle} options={titles.map((value) => ({ value, label: value }))} />
+        </Field>
+        <Field label="Chuyên khoa" required error={fields.department_id}>
+          <Select
+            value={departmentId}
+            onValueChange={setDepartmentId}
+            options={departmentOptions.map((item) => ({ value: item.id, label: item.name }))}
+          />
+        </Field>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Chức vụ" required error={position.trim() ? fields.position : "Nhập chức vụ."}>
+          <Input value={position} maxLength={200} onChange={(event) => setPosition(event.target.value)} />
+        </Field>
+        <Field label="Phòng khám" required error={room.trim() ? fields.room : "Nhập phòng khám."} hint="Lịch đã đặt giữ nguyên giờ.">
+          <Input value={room} maxLength={200} onChange={(event) => setRoom(event.target.value)} />
+        </Field>
+      </div>
+      <Field label="Chuyên sâu" error={fields.focus} hint="Mỗi dòng một mục.">
+        <Textarea rows={3} value={focus} onChange={(event) => setFocus(event.target.value)} />
+      </Field>
       <Field label="Phí khám (đồng)" error={feeError ?? fields.fee} hint="Lịch đã đặt giữ nguyên phí cũ.">
         <Input inputMode="numeric" value={fee} onChange={(event) => setFee(event.target.value.replace(/\D/g, ""))} />
       </Field>
-      <Field label="Giới thiệu" error={fields.bio} hint={profile.isError ? "Chưa tải được phần giới thiệu nên tạm khóa ô này." : "Hiện trên hồ sơ công khai."}>
-        {profile.isPending ? <Skeleton className="h-32 rounded-md" /> : <Textarea rows={5} maxLength={5000} disabled={profile.isError} value={bio ?? savedBio} onChange={(event) => setBio(event.target.value)} />}
+      <Field label="Giới thiệu" error={fields.bio} hint="Hiện trên hồ sơ công khai.">
+        <Textarea rows={5} maxLength={5000} value={bio} onChange={(event) => setBio(event.target.value)} />
       </Field>
       <Switch label="Nhận BHYT" checked={bhyt} onCheckedChange={setBhyt} />
       <Switch label="Đang nhận khám" description="Tắt thì bác sĩ không hiện khi tìm và không nhận lịch mới." checked={active}
@@ -121,7 +164,7 @@ function InfoForm({ doctor }: { doctor: AdminDoctor }) {
       />
       {affected && <AffectedList items={affected} />}
       {mutation.isError && !affected && Object.keys(fields).length === 0 && <Alert tone="danger">{errorMessage(mutation.error)}</Alert>}
-      <Button type="submit" variant={affected ? "danger" : "primary"} loading={mutation.isPending} disabled={Object.keys(changes).length === 0 || feeError !== null}>
+      <Button type="submit" variant={affected ? "danger" : "primary"} loading={mutation.isPending} disabled={Object.keys(changes).length === 0 || feeError !== null || missing}>
         {affected ? "Vẫn ngừng nhận khám" : "Lưu thông tin"}
       </Button>
     </form>

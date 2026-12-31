@@ -70,6 +70,7 @@ export function LiveStatus({ appointment }: { appointment: StaffAppointment }) {
     <span className="flex flex-col items-start gap-1">
       <StatusBadge status={appointment.status} affected={Boolean(appointment.needs_action_reason)} />
       {reason && <span className="pl-1 text-xs font-medium text-warning">Cần đổi giờ: {actionReasonLabels[reason].toLocaleLowerCase("vi")}</span>}
+      {appointment.no_show_excused && <span className="pl-1 text-xs font-medium text-ink-muted">Đã gỡ, không tính khóa</span>}
       {!reason && late > 0 && late < 24 * 60 && <span className="pl-1 text-xs font-medium whitespace-nowrap text-warning">Trễ {formatMinutes(late)}</span>}
     </span>
   );

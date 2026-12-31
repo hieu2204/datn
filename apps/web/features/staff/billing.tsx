@@ -14,9 +14,10 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/states";
 import { api } from "@/lib/api/client";
+import { isApiError } from "@/lib/api/error";
 import type { PaymentView } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
-import { errorMessage } from "@/lib/errors";
+import { errorMessage, fieldErrors } from "@/lib/errors";
 import { formatDateTime, formatMoney, formatTime } from "@/lib/format";
 import { STAFF_KEY, useBilling, useReceipt } from "./queries";
 
@@ -126,9 +127,14 @@ function ReceiptPanel({ code }: { code: string }) {
   const open = !payment || payment.status === "cancelled" || payment.status === "expired";
   const lines = open ? view.lines.map((line) => ({ ...line, price: (line.service_code && prices[line.service_code]) || line.price })) : view.lines;
   const amount = !open ? view.amount : view.use_bhyt ? Number(bhyt || 0) : lines.reduce((sum, line) => sum + line.price * line.quantity, 0);
+  const gross = lines.reduce((sum, line) => sum + line.price * line.quantity, 0);
+  const over = open && view.use_bhyt && Number(bhyt || 0) > gross;
   const body = (method: Body["method"]): Body => ({ method, prices, bhyt_amount: view.use_bhyt ? Number(bhyt || 0) : null, note: note.trim() || null });
-  const incomplete = view.use_bhyt && (bhyt === "" || note.trim() === "");
+  const incomplete = view.use_bhyt && (bhyt === "" || note.trim() === "" || over);
   const error = create.error ?? cancel.error;
+  // Lỗi theo trường và lỗi trả thiếu có câu riêng của máy chủ, rõ hơn câu chung theo mã.
+  const errorText =
+    error && (isApiError(error) && error.details.amount_received ? error.message : Object.values(fieldErrors(error)).join(" ") || errorMessage(error));
 
   return (
     <Card radius="lg" role="region" aria-label="Phiếu thu" className="xl:sticky xl:top-8">
@@ -156,7 +162,12 @@ function ReceiptPanel({ code }: { code: string }) {
           ))}
       {open && view.use_bhyt && (
         <>
-          <Field label="Người bệnh tự trả sau BHYT" required className="mt-3">
+          <Field
+            label="Người bệnh tự trả sau BHYT"
+            required
+            error={over ? `Không được lớn hơn tổng phiếu ${formatMoney(gross)}.` : null}
+            className="mt-3"
+          >
             <Input type="number" min={0} step={1000} value={bhyt} onChange={(event) => setBhyt(event.target.value)} />
           </Field>
           <Field label="Ghi chú BHYT" required className="mt-3">
@@ -174,10 +185,17 @@ function ReceiptPanel({ code }: { code: string }) {
         )}
         {payment?.status === "expired" && <Alert tone="warning">Mã QR trước đã hết hạn.</Alert>}
       </div>
+      {view.amount_received > 0 && (
+        <div data-testid="payment-received" className="mt-4">
+          <Alert tone="warning" title={`Đã nhận ${formatMoney(view.amount_received)} qua mã QR, chưa khớp phiếu`}>
+            Khách chuyển thiếu, hoặc tiền về sau khi mã đã hủy hay hết hạn. Hãy đối soát trên payOS hoặc sao kê trước khi thu thêm.
+          </Alert>
+        </div>
+      )}
       {payment?.status === "pending" && payment.qr && <TransferQr qr={payment.qr} total={payment.amount} />}
-      {error && (
+      {errorText && (
         <Alert tone="danger" className="mt-4">
-          {errorMessage(error)}
+          {errorText}
         </Alert>
       )}
 

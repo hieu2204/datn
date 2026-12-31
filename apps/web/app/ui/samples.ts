@@ -189,6 +189,7 @@ export const staffAppointments: StaffAppointment[] = staffRows.map(([time, code,
   services: [],
   payment_status: null,
   can_edit_services: false,
+  no_show_excused: false,
 }));
 
 export function sampleMe(role: Role): Me {

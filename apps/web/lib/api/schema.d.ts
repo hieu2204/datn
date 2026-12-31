@@ -1256,6 +1256,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/link-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Link Requests */
+        get: operations["list_link_requests_api_v1_admin_link_requests_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/link-requests/{request_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve Link Request */
+        post: operations["approve_link_request_api_v1_admin_link_requests__request_id__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/link-requests/{request_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject Link Request */
+        post: operations["reject_link_request_api_v1_admin_link_requests__request_id__reject_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me": {
         parameters: {
             query?: never;
@@ -1566,6 +1617,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/staff/appointments/{code}/arrived": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Restore Arrival */
+        post: operations["restore_arrival_api_v1_staff_appointments__code__arrived_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/appointments/{code}/excuse-no-show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Excuse No Show */
+        post: operations["excuse_no_show_api_v1_staff_appointments__code__excuse_no_show_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/staff/appointments/{code}/start": {
         parameters: {
             query?: never;
@@ -1821,7 +1906,8 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /** Update Staff Patient */
+        patch: operations["update_staff_patient_api_v1_staff_patients__patient_id__patch"];
         trace?: never;
     };
     "/api/v1/staff/patients/{patient_id}/phone": {
@@ -1961,6 +2047,14 @@ export interface components {
             /** Fee */
             fee: number;
             department: components["schemas"]["DeptBrief"];
+            /** Name */
+            name: string;
+            /** Position */
+            position: string;
+            /** Focus */
+            focus: string[];
+            /** Bio */
+            bio: string;
             /** Active */
             active: boolean;
             /** Accepts Bhyt */
@@ -3178,6 +3272,18 @@ export interface components {
         DoctorSort: "earliest" | "rating" | "experience" | "fee_asc";
         /** DoctorUpdate */
         DoctorUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Title */
+            title?: ("GS.TS.BS" | "PGS.TS.BS" | "TS.BS" | "ThS.BS" | "BS.CKII" | "BS.CKI" | "BS") | null;
+            /** Department Id */
+            department_id?: string | null;
+            /** Position */
+            position?: string | null;
+            /** Focus */
+            focus?: string[] | null;
+            /** Room */
+            room?: string | null;
             /** Fee */
             fee?: number | null;
             /** Accepts Bhyt */
@@ -3769,6 +3875,65 @@ export interface components {
             /** Email */
             email: string;
         };
+        /** LinkRequestAccount */
+        LinkRequestAccount: {
+            /** Full Name */
+            full_name: string;
+            /** Email */
+            email: string;
+            /** Phone Masked */
+            phone_masked: string | null;
+        };
+        /** LinkRequestOut */
+        LinkRequestOut: {
+            /** Id */
+            id: string;
+            status: components["schemas"]["LinkRequestStatus"];
+            patient: components["schemas"]["LinkRequestPatient"];
+            account: components["schemas"]["LinkRequestAccount"];
+            /** Requested By Name */
+            requested_by_name: string | null;
+            /**
+             * Requested At
+             * Format: date-time
+             * @example 2026-12-23T09:00:00+07:00
+             */
+            requested_at: string;
+            /** Decided At */
+            decided_at: string | null;
+            /** Reject Reason */
+            reject_reason: string | null;
+        };
+        /** LinkRequestPatient */
+        LinkRequestPatient: {
+            /** Id */
+            id: string;
+            /** Full Name */
+            full_name: string;
+            gender: components["schemas"]["Gender"];
+            /**
+             * Dob
+             * Format: date
+             */
+            dob: string;
+            /** Phone Masked */
+            phone_masked: string | null;
+            /** Bhyt Masked */
+            bhyt_masked: string | null;
+            /** Appointment Count */
+            appointment_count: number;
+        };
+        /** LinkRequestRejectIn */
+        LinkRequestRejectIn: {
+            /** Reason */
+            reason: string;
+        };
+        /**
+         * LinkRequestStatus
+         * @description Yêu cầu nối hồ sơ lập tại quầy vào tài khoản, chờ quản trị viên duyệt.
+         * @enum {string}
+         */
+        LinkRequestStatus: "pending" | "approved" | "rejected";
         /** LoginCard */
         LoginCard: {
             /**
@@ -3944,6 +4109,11 @@ export interface components {
             phone: string;
             /** Bhyt Number */
             bhyt_number?: string | null;
+        };
+        /** NoShowFixIn */
+        NoShowFixIn: {
+            /** Reason */
+            reason: string;
         };
         /** NoShowLock */
         NoShowLock: {
@@ -4128,6 +4298,17 @@ export interface components {
             /** Kb */
             kb: components["schemas"]["OverviewKb"][];
         };
+        /** Page[LinkRequestOut] */
+        Page_LinkRequestOut_: {
+            /** Items */
+            items: components["schemas"]["LinkRequestOut"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+        };
         /** PastVisit */
         PastVisit: {
             /** Code */
@@ -4292,6 +4473,19 @@ export interface components {
             qr_enabled: boolean;
             /** Can Void */
             can_void: boolean;
+            /** Amount Received */
+            amount_received: number;
+        };
+        /** PendingLink */
+        PendingLink: {
+            /** Account Name */
+            account_name: string;
+            /**
+             * Requested At
+             * Format: date-time
+             * @example 2026-12-23T09:00:00+07:00
+             */
+            requested_at: string;
         };
         /** PhotoUpload */
         PhotoUpload: {
@@ -4457,6 +4651,12 @@ export interface components {
             unpaid: number;
             /** By Day */
             by_day: components["schemas"]["RevenueDay"][];
+            /** Voided Count */
+            voided_count: number;
+            /** Voided Amount */
+            voided_amount: number;
+            /** Voided */
+            voided: components["schemas"]["VoidedReceipt"][];
         };
         /** ReviewIn */
         ReviewIn: {
@@ -4813,8 +5013,10 @@ export interface components {
             payment_status: components["schemas"]["PaymentStatus"] | null;
             /** Can Edit Services */
             can_edit_services: boolean;
+            /** No Show Excused */
+            no_show_excused: boolean;
             /** Allowed Actions */
-            allowed_actions: ("check_in" | "cancel" | "reschedule" | "start" | "note" | "complete")[];
+            allowed_actions: ("check_in" | "cancel" | "reschedule" | "start" | "note" | "complete" | "restore_arrival" | "excuse_no_show")[];
         };
         /** StaffAppointmentList */
         StaffAppointmentList: {
@@ -4843,6 +5045,8 @@ export interface components {
              * @example 2026-12-23T09:00:00+07:00
              */
             server_now: string;
+            /** Unfinished */
+            unfinished: components["schemas"]["StaffAppointment"][];
         };
         /** StaffLoginIn */
         StaffLoginIn: {
@@ -4917,11 +5121,26 @@ export interface components {
             appointments: components["schemas"]["StaffAppointment"][];
             /** Can Unlink */
             can_unlink: boolean;
+            /** Can Edit */
+            can_edit: boolean;
+            pending_link: components["schemas"]["PendingLink"] | null;
         };
         /** StaffPatientList */
         StaffPatientList: {
             /** Items */
             items: components["schemas"]["StaffPatient"][];
+        };
+        /** StaffPatientUpdate */
+        StaffPatientUpdate: {
+            /** Full Name */
+            full_name?: string | null;
+            /** Dob */
+            dob?: string | null;
+            gender?: components["schemas"]["Gender"] | null;
+            /** Phone */
+            phone?: string | null;
+            /** Bhyt Number */
+            bhyt_number?: string | null;
         };
         /** StaffResult */
         StaffResult: {
@@ -5096,6 +5315,25 @@ export interface components {
         };
         /** VoidIn */
         VoidIn: {
+            /** Reason */
+            reason: string;
+        };
+        /**
+         * VoidedReceipt
+         * @description Phiếu đã thu rồi bị hủy, để đối soát két.
+         */
+        VoidedReceipt: {
+            /** Code */
+            code: string;
+            /** Amount */
+            amount: number;
+            method: components["schemas"]["PaymentMethod"];
+            /**
+             * Paid At
+             * Format: date-time
+             * @example 2026-12-23T09:00:00+07:00
+             */
+            paid_at: string;
             /** Reason */
             reason: string;
         };
@@ -7835,6 +8073,105 @@ export interface operations {
             };
         };
     };
+    list_link_requests_api_v1_admin_link_requests_get: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["LinkRequestStatus"];
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_LinkRequestOut_"];
+                };
+            };
+            /** @description Lỗi, xem ErrorOut */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    approve_link_request_api_v1_admin_link_requests__request_id__approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinkRequestOut"];
+                };
+            };
+            /** @description Lỗi, xem ErrorOut */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    reject_link_request_api_v1_admin_link_requests__request_id__reject_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LinkRequestRejectIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinkRequestOut"];
+                };
+            };
+            /** @description Lỗi, xem ErrorOut */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
     get_me_api_v1_me_get: {
         parameters: {
             query?: never;
@@ -8540,6 +8877,76 @@ export interface operations {
             };
         };
     };
+    restore_arrival_api_v1_staff_appointments__code__arrived_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoShowFixIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffAppointment"];
+                };
+            };
+            /** @description Lỗi, xem ErrorOut */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    excuse_no_show_api_v1_staff_appointments__code__excuse_no_show_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoShowFixIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffAppointment"];
+                };
+            };
+            /** @description Lỗi, xem ErrorOut */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
     start_visit_api_v1_staff_appointments__code__start_post: {
         parameters: {
             query?: never;
@@ -9110,6 +9517,41 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffPatientDetail"];
+                };
+            };
+            /** @description Lỗi, xem ErrorOut */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    update_staff_patient_api_v1_staff_patients__patient_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patient_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffPatientUpdate"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {

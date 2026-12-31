@@ -59,7 +59,10 @@ export function DoctorToday() {
   const panel = useRef<HTMLDivElement>(null);
 
   const items = day.data?.items ?? [];
-  const selected = items.find((item) => item.code === selectedCode) ?? defaultCase(items);
+  // Ca bỏ quên từ ngày trước đứng đầu: phải hoàn thành thì mới mời được người tiếp theo.
+  const unfinished = day.data?.unfinished ?? [];
+  const cases = [...unfinished, ...items];
+  const selected = cases.find((item) => item.code === selectedCode) ?? defaultCase(cases);
   const stats = day.data?.stats;
   const place = profile.data ?? items[0]?.doctor;
 
@@ -102,6 +105,22 @@ export function DoctorToday() {
           </Button>
         }
       />
+      {unfinished.map((item) => (
+        <Alert
+          key={item.code}
+          tone="warning"
+          className="mt-4"
+          data-testid="unfinished-visit"
+          title={`Còn ca đang khám từ ${formatDateLong(item.starts_at)}`}
+          action={
+            <Button size="sm" variant="secondary" onClick={() => select(item.code)}>
+              Mở ca này
+            </Button>
+          }
+        >
+          {item.patient.full_name} · {formatTime(item.starts_at)} · {item.code}. Hãy hoàn thành ca này để mời được người tiếp theo.
+        </Alert>
+      ))}
       {day.isLoadingError ? (
         <ErrorState error={day.error} onRetry={() => void day.refetch()} retrying={day.isFetching} className="mt-6 rounded-16 border border-line bg-surface" />
       ) : (
@@ -236,7 +255,7 @@ function CasePanel({ appointment, onTouch }: { appointment: StaffAppointment; on
     {
       icon: Clock,
       label: "Giờ hẹn",
-      value: [formatTime(appointment.starts_at), appointment.checked_in_at && `check-in lúc ${formatTime(appointment.checked_in_at)}`].filter(Boolean).join(" · "),
+      value: [formatTime(appointment.starts_at), formatDateLong(appointment.starts_at), appointment.checked_in_at && `check-in lúc ${formatTime(appointment.checked_in_at)}`].filter(Boolean).join(" · "),
     },
     { icon: Shield, label: "BHYT", value: appointment.use_bhyt ? (patient.bhyt_masked ?? "Có dùng, chưa có số thẻ") : "Không dùng" },
     { icon: Phone, label: "Điện thoại", value: patient.phone_masked ?? "Chưa có" },
@@ -360,6 +379,22 @@ function CasePanel({ appointment, onTouch }: { appointment: StaffAppointment; on
               onConfirm={complete}
             >
               {note.trim() ? <p className="rounded-md bg-subtle p-4 text-sm whitespace-pre-line">{note.trim()}</p> : <Alert tone="warning">Ca này chưa có ghi chú sau khám.</Alert>}
+              <div className="mt-3 text-sm" data-testid="complete-services">
+                <p className="font-medium">Dịch vụ đã làm</p>
+                {appointment.services.length > 0 ? (
+                  <ul className="mt-1 list-disc pl-5">
+                    {appointment.services.map((line) => (
+                      <li key={line.service_code} className="wrap-break-word">
+                        {line.name}
+                        {line.quantity > 1 && ` × ${line.quantity}`}
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="mt-1 text-ink-muted">Chưa ghi dịch vụ nào, lễ tân chỉ thu phí khám.</p>
+                )}
+                <p className="mt-2 text-13 text-ink-muted">Lễ tân thu phí theo danh sách này. Đã lập phiếu thu thì không thêm được nữa, hãy kiểm tra trước khi hoàn thành.</p>
+              </div>
             </ConfirmDialog>
           )}
           {allowed.includes("note") && (
