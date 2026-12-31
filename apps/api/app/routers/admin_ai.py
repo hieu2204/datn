@@ -1,5 +1,6 @@
 """Kho tri thức và log AI (gói 3)."""
 
+import re
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Query
@@ -11,6 +12,8 @@ from app.core import audit, clock
 from app.core.db import Db, DbRoute
 from app.core.errors import AppError, ErrorCode
 from app.core.permissions import AdminActor
+from app.core.text import fold
+from app.enums import KbKind
 from app.models import KbChunk, KbDocument, new_id
 from app.schemas.admin_ai import (
     AiLogDetail,
@@ -50,6 +53,18 @@ def _find(db: Session, document_id: str, *, lock: bool = False) -> KbDocument:
     return document
 
 
+def _ensure_slug(db: Session, document: KbDocument) -> None:
+    """Bài cẩm nang cần đường dẫn mới hiện ở /cam-nang. Đã có thì giữ, để link cũ còn mở được."""
+    if document.kind != KbKind.article or document.slug:
+        return
+    base = re.sub(r"[^a-z0-9]+", "-", fold(document.title).lower()).strip("-")[:80] or "bai-viet"
+    slug, number = base, 1
+    while db.scalar(select(KbDocument.id).where(KbDocument.slug == slug)):
+        number += 1
+        slug = f"{base}-{number}"
+    document.slug = slug
+
+
 def _detail(db: Session, document: KbDocument) -> KbDetail:
     chunks = db.scalars(
         select(KbChunk).where(KbChunk.document_id == document.id).order_by(KbChunk.position)
@@ -87,6 +102,7 @@ def create_document(actor: AdminActor, db: Db, body: KbCreate) -> KbDetail:
             updated_at=clock.now(db),
             updated_by=actor.id,
         )
+        _ensure_slug(db, document)
         db.add(document)
         db.flush()
         kb.rebuild_chunks(db, document)
@@ -100,6 +116,7 @@ def update_document(actor: AdminActor, db: Db, document_id: str, body: KbUpdate)
         document = _find(db, document_id, lock=True)
         for name, value in body.model_dump(exclude_unset=True).items():
             setattr(document, name, value)
+        _ensure_slug(db, document)
         document.summary = kb.summarize(document.body_md)
         document.updated_at = clock.now(db)
         document.updated_by = actor.id
