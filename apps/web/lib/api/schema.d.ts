@@ -1749,6 +1749,24 @@ export interface paths {
         put?: never;
         /** Link Patient */
         post: operations["link_patient_api_v1_staff_patients__patient_id__link_post"];
+        /** Unlink Patient */
+        delete: operations["unlink_patient_api_v1_staff_patients__patient_id__link_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/accounts/lookup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Lookup Account */
+        post: operations["lookup_account_api_v1_staff_accounts_lookup_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1861,6 +1879,11 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AccountHolder */
+        AccountHolder: {
+            /** Full Name */
+            full_name: string;
+        };
         /**
          * AccountStatus
          * @enum {string}
@@ -4892,6 +4915,8 @@ export interface components {
             upcoming_count: number;
             /** Appointments */
             appointments: components["schemas"]["StaffAppointment"][];
+            /** Can Unlink */
+            can_unlink: boolean;
         };
         /** StaffPatientList */
         StaffPatientList: {
@@ -8934,6 +8959,70 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StaffPatientDetail"];
+                };
+            };
+            /** @description Lỗi, xem ErrorOut */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    unlink_patient_api_v1_staff_patients__patient_id__link_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patient_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffPatientDetail"];
+                };
+            };
+            /** @description Lỗi, xem ErrorOut */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    lookup_account_api_v1_staff_accounts_lookup_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LinkAccountIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountHolder"];
                 };
             };
             /** @description Lỗi, xem ErrorOut */

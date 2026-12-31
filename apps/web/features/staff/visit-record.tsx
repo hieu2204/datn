@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input, Textarea } from "@/components/ui/input";
+import { ErrorState } from "@/components/ui/states";
 import { toast } from "@/components/ui/toast";
 import { api } from "@/lib/api/client";
 import type { StaffAppointment, VisitResult } from "@/lib/api/types";
@@ -22,6 +23,19 @@ const columns: [keyof Drug, string][] = [
   ["instruction", "Cách dùng"],
 ];
 
+type Draft = { diagnosis: string; advice: string; prescription: Drug[] };
+
+/* Nháp chưa lưu, giữ tới khi tải lại trang: chuyển sang bệnh nhân khác rồi quay lại vẫn còn. */
+const drafts = new Map<string, Draft>();
+const warnBeforeLeaving = (event: BeforeUnloadEvent) => event.preventDefault();
+
+function keepDraft(code: string, draft: Draft | null) {
+  if (draft) drafts.set(code, draft);
+  else drafts.delete(code);
+  if (drafts.size) window.addEventListener("beforeunload", warnBeforeLeaving);
+  else window.removeEventListener("beforeunload", warnBeforeLeaving);
+}
+
 /** Kết quả khám và đơn thuốc người bệnh sẽ xem được. */
 export function ResultEditor({ appointment }: { appointment: StaffAppointment }) {
   const code = appointment.code;
@@ -33,6 +47,7 @@ export function ResultEditor({ appointment }: { appointment: StaffAppointment })
     staleTime: Infinity,
     gcTime: 0,
   });
+  if (loaded.isLoadingError) return <ErrorState error={loaded.error} onRetry={() => void loaded.refetch()} className="mt-4" />;
   if (!loaded.data) return null;
   if (!loaded.data.can_edit && !loaded.data.result) return null;
   return <ResultForm key={code} code={code} initial={loaded.data.result} canEdit={loaded.data.can_edit} />;
@@ -40,13 +55,25 @@ export function ResultEditor({ appointment }: { appointment: StaffAppointment })
 
 function ResultForm({ code, initial, canEdit }: { code: string; initial: VisitResult | null; canEdit: boolean }) {
   const client = useQueryClient();
-  const [diagnosis, setDiagnosis] = useState(initial?.diagnosis ?? "");
-  const [advice, setAdvice] = useState(initial?.advice ?? "");
-  const [drugs, setDrugs] = useState<Drug[]>(initial?.prescription ?? []);
+  const saved: Draft = { diagnosis: initial?.diagnosis ?? "", advice: initial?.advice ?? "", prescription: initial?.prescription ?? [] };
+  const [draft, setDraft] = useState<Draft>(() => drafts.get(code) ?? saved);
+  const { diagnosis, advice, prescription: drugs } = draft;
+  const dirty = JSON.stringify(draft) !== JSON.stringify(saved);
+  const update = (patch: Partial<Draft>) => {
+    const next = { ...draft, ...patch };
+    setDraft(next);
+    keepDraft(code, JSON.stringify(next) === JSON.stringify(saved) ? null : next);
+  };
+  const setDiagnosis = (value: string) => update({ diagnosis: value });
+  const setAdvice = (value: string) => update({ advice: value });
+  const setDrugs = (value: Drug[]) => update({ prescription: value });
   const save = useMutation({
-    mutationFn: () => api.put("/staff/appointments/{code}/result", { params: { code }, body: { diagnosis, advice, prescription: drugs } }),
+    mutationFn: () => api.put("/staff/appointments/{code}/result", { params: { code }, body: draft }),
     onSuccess: (data) => {
+      keepDraft(code, null);
       client.setQueryData([...STAFF_KEY, "result", code], data);
+      // Máy chủ cắt khoảng trắng thừa: lấy đúng bản đã lưu để không báo nhầm là còn sửa.
+      setDraft({ diagnosis: data.result?.diagnosis ?? "", advice: data.result?.advice ?? "", prescription: data.result?.prescription ?? [] });
       toast.success("Đã lưu kết quả khám");
     },
   });
@@ -54,8 +81,9 @@ function ResultForm({ code, initial, canEdit }: { code: string; initial: VisitRe
   const change = (index: number, key: keyof Drug, value: string) => setDrugs(drugs.map((drug, at) => (at === index ? { ...drug, [key]: value } : drug)));
 
   return (
-    <details className="mt-4 rounded-md border border-line p-3" data-testid="result-editor">
+    <details className="mt-4 rounded-md border border-line p-3" data-testid="result-editor" open={drafts.has(code) || undefined}>
       <summary className="cursor-pointer text-sm font-semibold">Kết quả khám và đơn thuốc (người bệnh xem được)</summary>
+      {dirty && <p className="mt-2 text-13 font-medium text-warning">Chưa lưu: người bệnh chưa thấy phần vừa sửa.</p>}
       <fieldset disabled={!canEdit} className="mt-3 flex min-w-0 flex-col gap-3">
         <Field label="Chẩn đoán">
           <Textarea rows={2} maxLength={2000} value={diagnosis} onChange={(event) => setDiagnosis(event.target.value)} />

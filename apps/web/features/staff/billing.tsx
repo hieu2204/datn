@@ -18,6 +18,7 @@ import type { PaymentView } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
 import { errorMessage } from "@/lib/errors";
 import { formatDateTime, formatMoney, formatTime } from "@/lib/format";
+import { printArea } from "@/lib/print";
 import { STAFF_KEY, useBilling, useReceipt } from "./queries";
 
 const statusText = { paid: "Đã thu", pending: "Chờ chuyển khoản", cancelled: "Chưa thu", expired: "Chưa thu" } as const;
@@ -28,7 +29,8 @@ export function Billing() {
   const billing = useBilling(unpaid);
   const [code, setCode] = useState<string | null>(null);
   const items = billing.data?.items ?? [];
-  const selected = items.find((item) => item.appointment.code === code) ?? items[0];
+  // Ghim phiếu đang mở: thu xong, lịch đổi chỗ hay rời danh sách thì phiếu vẫn ở đó để xem và in.
+  if (code === null && items[0]) setCode(items[0].appointment.code);
 
   return (
     <>
@@ -38,7 +40,10 @@ export function Billing() {
         tone="teal"
         description={unpaid ? "Mọi lịch đã khám trong 60 ngày chưa thu" : "Lịch đã khám hôm nay, chưa thu xếp trước"}
         actions={
-          <Button variant="secondary" aria-pressed={unpaid} data-testid="billing-unpaid" onClick={() => setUnpaid(!unpaid)}>
+          <Button variant="secondary" aria-pressed={unpaid} data-testid="billing-unpaid" onClick={() => {
+            setUnpaid(!unpaid);
+            setCode(null);
+          }}>
             {unpaid ? "Xem hôm nay" : "Xem lịch còn chưa thu"}
           </Button>
         }
@@ -47,7 +52,7 @@ export function Billing() {
         <ErrorState error={billing.error} onRetry={() => void billing.refetch()} retrying={billing.isFetching} className="mt-6 rounded-16 border border-line bg-surface" />
       ) : billing.isPending ? (
         <Skeleton className="mt-6 h-80 rounded-16" />
-      ) : !selected ? (
+      ) : !code ? (
         <EmptyState
           icon={ReceiptText}
           title={unpaid ? "Không còn lịch nào chưa thu" : "Chưa có lịch nào khám xong"}
@@ -62,11 +67,11 @@ export function Billing() {
                 <li key={appointment.code}>
                   <button
                     type="button"
-                    aria-pressed={appointment.code === selected.appointment.code}
+                    aria-pressed={appointment.code === code}
                     onClick={() => setCode(appointment.code)}
                     className={cn(
                       "flex w-full flex-wrap items-center justify-between gap-3 rounded-16 border bg-surface p-4 text-left shadow-xs",
-                      appointment.code === selected.appointment.code ? "border-primary-600" : "border-line",
+                      appointment.code === code ? "border-primary-600" : "border-line",
                     )}
                   >
                     <span className="min-w-0">
@@ -84,7 +89,7 @@ export function Billing() {
               );
             })}
           </ul>
-          <ReceiptPanel key={selected.appointment.code} code={selected.appointment.code} />
+          <ReceiptPanel key={code} code={code} />
         </div>
       )}
     </>
@@ -128,6 +133,7 @@ function ReceiptPanel({ code }: { code: string }) {
 
   return (
     <Card radius="lg" role="region" aria-label="Phiếu thu" className="print-area xl:sticky xl:top-8">
+      <p className="hidden text-sm font-semibold print:block">Bệnh viện An Tâm</p>
       <h2 className="text-lg font-semibold">Phiếu thu · {view.patient_name}</h2>
       <p className="mb-3 text-13 text-ink-muted tabular-nums">{view.code}</p>
       <ReceiptLines lines={lines} amount={amount} />
@@ -203,7 +209,7 @@ function ReceiptPanel({ code }: { code: string }) {
       )}
       {payment?.status === "paid" && (
         <div className="mt-4 flex flex-col gap-2.5">
-          <Button variant="secondary" onClick={() => window.print()}>
+          <Button variant="secondary" onClick={(event) => printArea(event.currentTarget)}>
             <Printer aria-hidden />
             In phiếu
           </Button>

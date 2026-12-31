@@ -110,7 +110,7 @@ export function AppointmentDetailView({ code }: { code: string }) {
               </p>
             )}
           </div>
-          {appointment.status === "completed" && <ResultPanel code={appointment.code} />}
+          {appointment.status === "completed" && <ResultPanel appointment={appointment} />}
           {appointment.status === "completed" && <ReceiptPanel code={appointment.code} />}
           {appointment.review && (
             <Panel title="Đánh giá của bạn" action={<ReviewStatusBadge status={appointment.review.status} />}>

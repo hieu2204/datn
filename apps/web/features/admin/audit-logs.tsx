@@ -69,6 +69,8 @@ const actionLabels: Partial<Record<string, string>> = {
   view_result: "Xem kết quả khám",
   view_history: "Xem các lần khám trước",
   link_patient: "Nối hồ sơ vào tài khoản",
+  unlink_patient: "Gỡ hồ sơ khỏi tài khoản",
+  lookup_account: "Tìm tài khoản để nối hồ sơ",
 };
 
 const entities = [
