@@ -29,6 +29,7 @@ import { ChannelLabel, formatMinutes, LiveStatus, personFacts, useMinutesSince }
 import { useNoteDraft, useNoteSaver } from "./note-drafts";
 import { useDayAppointments, useHospital, useStaffAction } from "./queries";
 import { ServicePicker } from "./service-picker";
+import { PastVisits, ResultEditor } from "./visit-record";
 
 const NOTE_LIMIT = 2000;
 const pills: [AppointmentStatus, string][] = [
@@ -301,6 +302,12 @@ function CasePanel({ appointment, onTouch }: { appointment: StaffAppointment; on
       )}
 
       <ServicePicker appointment={appointment} onTouch={onTouch} />
+      {(appointment.status === "in_progress" || appointment.status === "completed") && (
+        <div onFocus={onTouch}>
+          <ResultEditor appointment={appointment} />
+        </div>
+      )}
+      <PastVisits code={appointment.code} />
 
       {!canWrite && draft && draft.status !== "saved" && (
         <Alert

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Banknote, QrCode, ReceiptText, X } from "lucide-react";
+import { Banknote, Printer, QrCode, ReceiptText, Undo2, X } from "lucide-react";
 import { useState } from "react";
 import { ReceiptLines, TransferQr } from "@/components/domain/receipt";
 import { PageHeader } from "@/components/layout/page-header";
@@ -24,20 +24,35 @@ const statusText = { paid: "Đã thu", pending: "Chờ chuyển khoản", cancel
 
 /** Lịch đã khám trong ngày: bên trái là danh sách, bên phải là phiếu thu đang mở. */
 export function Billing() {
-  const billing = useBilling();
+  const [unpaid, setUnpaid] = useState(false);
+  const billing = useBilling(unpaid);
   const [code, setCode] = useState<string | null>(null);
   const items = billing.data?.items ?? [];
   const selected = items.find((item) => item.appointment.code === code) ?? items[0];
 
   return (
     <>
-      <PageHeader title="Thu phí" icon={ReceiptText} tone="teal" description="Lịch đã khám hôm nay, chưa thu xếp trước" />
+      <PageHeader
+        title="Thu phí"
+        icon={ReceiptText}
+        tone="teal"
+        description={unpaid ? "Mọi lịch đã khám trong 60 ngày chưa thu" : "Lịch đã khám hôm nay, chưa thu xếp trước"}
+        actions={
+          <Button variant="secondary" aria-pressed={unpaid} data-testid="billing-unpaid" onClick={() => setUnpaid(!unpaid)}>
+            {unpaid ? "Xem hôm nay" : "Xem lịch còn chưa thu"}
+          </Button>
+        }
+      />
       {billing.isLoadingError ? (
         <ErrorState error={billing.error} onRetry={() => void billing.refetch()} retrying={billing.isFetching} className="mt-6 rounded-16 border border-line bg-surface" />
       ) : billing.isPending ? (
         <Skeleton className="mt-6 h-80 rounded-16" />
       ) : !selected ? (
-        <EmptyState icon={ReceiptText} title="Chưa có lịch nào khám xong" description="Bác sĩ hoàn thành ca khám thì lịch tự hiện ở đây." />
+        <EmptyState
+          icon={ReceiptText}
+          title={unpaid ? "Không còn lịch nào chưa thu" : "Chưa có lịch nào khám xong"}
+          description={unpaid ? "Mọi lịch đã khám đều đã thu." : "Bác sĩ hoàn thành ca khám thì lịch tự hiện ở đây."}
+        />
       ) : (
         <div className="mt-6 grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_24rem]">
           <ul className="flex flex-col gap-2.5">
@@ -57,7 +72,7 @@ export function Billing() {
                     <span className="min-w-0">
                       <span className="block font-medium">{appointment.patient.full_name}</span>
                       <span className="block text-13 text-ink-muted">
-                        {formatTime(appointment.starts_at)} · {appointment.doctor.display_name} · {appointment.code}
+                        {unpaid ? formatDateTime(appointment.starts_at) : formatTime(appointment.starts_at)} · {appointment.doctor.display_name} · {appointment.code}
                       </span>
                     </span>
                     <span className="text-right">
@@ -84,6 +99,7 @@ function ReceiptPanel({ code }: { code: string }) {
   const [prices, setPrices] = useState<Record<string, number>>({});
   const [bhyt, setBhyt] = useState("");
   const [note, setNote] = useState("");
+  const [reason, setReason] = useState("");
 
   const done = (view: PaymentView) => {
     client.setQueryData([...STAFF_KEY, "receipt", code], view);
@@ -111,7 +127,7 @@ function ReceiptPanel({ code }: { code: string }) {
   const error = create.error ?? cancel.error;
 
   return (
-    <Card radius="lg" role="region" aria-label="Phiếu thu" className="xl:sticky xl:top-8">
+    <Card radius="lg" role="region" aria-label="Phiếu thu" className="print-area xl:sticky xl:top-8">
       <h2 className="text-lg font-semibold">Phiếu thu · {view.patient_name}</h2>
       <p className="mb-3 text-13 text-ink-muted tabular-nums">{view.code}</p>
       <ReceiptLines lines={lines} amount={amount} />
@@ -183,6 +199,36 @@ function ReceiptPanel({ code }: { code: string }) {
               await create.mutateAsync(body("cash"));
             }}
           />
+        </div>
+      )}
+      {payment?.status === "paid" && (
+        <div className="mt-4 flex flex-col gap-2.5">
+          <Button variant="secondary" onClick={() => window.print()}>
+            <Printer aria-hidden />
+            In phiếu
+          </Button>
+          {view.can_void && (
+            <ConfirmDialog
+              trigger={
+                <Button variant="secondary" data-testid="payment-void">
+                  <Undo2 aria-hidden />
+                  Hủy phiếu thu nhầm
+                </Button>
+              }
+              title="Hủy phiếu tiền mặt đã thu?"
+              description={`${view.patient_name} · ${formatMoney(view.amount)}. Việc này được ghi vào nhật ký.`}
+              confirmLabel="Hủy phiếu"
+              confirmDisabled={reason.trim().length < 3}
+              onConfirm={async () => {
+                done(await api.post("/staff/appointments/{code}/payment/void", { params: { code }, body: { reason: reason.trim() } }));
+                setReason("");
+              }}
+            >
+              <Field label="Lý do hủy" required>
+                <Input maxLength={300} value={reason} onChange={(event) => setReason(event.target.value)} />
+              </Field>
+            </ConfirmDialog>
+          )}
         </div>
       )}
       {payment?.status === "pending" && (

@@ -130,6 +130,7 @@ export const appointment: Appointment = {
   reschedule_count: 0,
   max_reschedules: 2,
   remind_email: true,
+  notify_earlier: false,
   created_at: at("2026-12-12", "09:13"),
   checked_in_at: null,
   completed_at: null,

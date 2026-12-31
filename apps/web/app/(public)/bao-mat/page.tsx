@@ -65,7 +65,7 @@ export default function PrivacyPage() {
             <ul>
               <li>Bạn xem được dữ liệu trong tài khoản của mình.</li>
               <li>Lễ tân xem thông tin để tiếp đón, số điện thoại và thẻ BHYT được che một phần, và không thấy lý do khám. Khi cần gọi cho bạn, lễ tân phải bấm riêng để xem đủ số, và lần bấm đó được ghi lại.</li>
-              <li>Bác sĩ xem lý do khám và ghi chú của lịch do mình khám.</li>
+              <li>Bác sĩ xem lý do khám, ghi chú, kết quả và đơn thuốc của lịch do mình khám, kể cả những lần bạn khám với bác sĩ đó trước đây.</li>
               <li>Quản trị viên xem được nhật ký trò chuyện đã che thông tin cá nhân.</li>
               <li>
                 <strong>Nhật ký thao tác:</strong> hệ thống ghi lại khi nhân viên mở lịch hẹn hoặc hồ sơ, đặt, đổi, hủy lịch hộ và check-in. Việc xem danh sách, tìm lịch được ghi gộp, mỗi người một dòng trong 10 phút.
@@ -92,6 +92,15 @@ export default function PrivacyPage() {
                 ; khi đó trợ lý quay về chế độ cơ bản.
               </p>
             </>
+          ),
+        },
+        {
+          id: "thanh-toan",
+          title: "Thanh toán bằng mã QR",
+          content: (
+            <p>
+              Khi bạn trả bằng mã QR, hệ thống gửi tới <strong>payOS</strong>, cổng thanh toán trung gian, số tiền, mã đơn, nội dung chuyển khoản và đường dẫn trang lịch hẹn (có mã lịch). Không gửi tên bạn, lý do khám hay kết quả khám. Ngân hàng và payOS xử lý giao dịch theo chính sách của họ; chúng tôi không nhận số thẻ hay mật khẩu ngân hàng.
+            </p>
           ),
         },
         {

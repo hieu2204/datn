@@ -21,6 +21,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/revenue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Revenue */
+        get: operations["get_revenue_api_v1_admin_revenue_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/settings": {
         parameters: {
             query?: never;
@@ -620,6 +637,40 @@ export interface paths {
         put?: never;
         /** Reschedule Appointment */
         post: operations["reschedule_appointment_api_v1_appointments__code__reschedule_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/appointments/{code}/result": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Appointment Result */
+        get: operations["get_appointment_result_api_v1_appointments__code__result_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/appointments/{code}/notify-earlier": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Notify Earlier */
+        put: operations["set_notify_earlier_api_v1_appointments__code__notify_earlier_put"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1635,6 +1686,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/staff/appointments/{code}/payment/void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Void Receipt */
+        post: operations["void_receipt_api_v1_staff_appointments__code__payment_void_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/appointments/{code}/result": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Visit Result */
+        get: operations["get_visit_result_api_v1_staff_appointments__code__result_get"];
+        /** Save Visit Result */
+        put: operations["save_visit_result_api_v1_staff_appointments__code__result_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/appointments/{code}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Visit History */
+        get: operations["get_visit_history_api_v1_staff_appointments__code__history_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/patients/{patient_id}/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Link Patient */
+        post: operations["link_patient_api_v1_staff_patients__patient_id__link_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/staff/queue": {
         parameters: {
             query?: never;
@@ -2148,6 +2268,8 @@ export interface components {
             max_reschedules: number;
             /** Remind Email */
             remind_email: boolean;
+            /** Notify Earlier */
+            notify_earlier: boolean;
             /**
              * Created At
              * Format: date-time
@@ -2215,6 +2337,8 @@ export interface components {
             max_reschedules: number;
             /** Remind Email */
             remind_email: boolean;
+            /** Notify Earlier */
+            notify_earlier: boolean;
             /**
              * Created At
              * Format: date-time
@@ -3617,6 +3741,11 @@ export interface components {
          * @enum {string}
          */
         LeaveSession: "morning" | "afternoon" | "full";
+        /** LinkAccountIn */
+        LinkAccountIn: {
+            /** Email */
+            email: string;
+        };
         /** LoginCard */
         LoginCard: {
             /**
@@ -3841,6 +3970,11 @@ export interface components {
             /** Unread */
             unread: number;
         };
+        /** NotifyEarlierIn */
+        NotifyEarlierIn: {
+            /** Enabled */
+            enabled: boolean;
+        };
         /**
          * OtpPurpose
          * @enum {string}
@@ -3971,6 +4105,29 @@ export interface components {
             /** Kb */
             kb: components["schemas"]["OverviewKb"][];
         };
+        /** PastVisit */
+        PastVisit: {
+            /** Code */
+            code: string;
+            /**
+             * Starts At
+             * Format: date-time
+             * @example 2026-12-23T09:00:00+07:00
+             */
+            starts_at: string;
+            /** Reason */
+            reason: string | null;
+            /** Doctor Note */
+            doctor_note: string | null;
+            /** Services */
+            services: components["schemas"]["ServiceLine"][];
+            result: components["schemas"]["VisitResultOut"] | null;
+        };
+        /** PastVisitList */
+        PastVisitList: {
+            /** Items */
+            items: components["schemas"]["PastVisit"][];
+        };
         /** PatientCreate */
         PatientCreate: {
             /** Full Name */
@@ -4020,6 +4177,10 @@ export interface components {
         PatientPhone: {
             /** Phone */
             phone: string | null;
+        };
+        /** PatientResult */
+        PatientResult: {
+            result: components["schemas"]["VisitResultOut"] | null;
         };
         /** PatientUpdate */
         PatientUpdate: {
@@ -4106,11 +4267,27 @@ export interface components {
             payment: components["schemas"]["PaymentOut"] | null;
             /** Qr Enabled */
             qr_enabled: boolean;
+            /** Can Void */
+            can_void: boolean;
         };
         /** PhotoUpload */
         PhotoUpload: {
             /** Image */
             image: string;
+        };
+        /** PrescriptionItem */
+        PrescriptionItem: {
+            /** Name */
+            name: string;
+            /** Dose */
+            dose: string;
+            /** Quantity */
+            quantity: string;
+            /**
+             * Instruction
+             * @default
+             */
+            instruction?: string;
         };
         /** QueueItem */
         QueueItem: {
@@ -4205,6 +4382,58 @@ export interface components {
             reset_token: string;
             /** New Password */
             new_password: string;
+        };
+        /** ResultIn */
+        ResultIn: {
+            /**
+             * Diagnosis
+             * @default
+             */
+            diagnosis?: string;
+            /**
+             * Advice
+             * @default
+             */
+            advice?: string;
+            /** Prescription */
+            prescription?: components["schemas"]["PrescriptionItem"][];
+        };
+        /** RevenueDay */
+        RevenueDay: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Cash */
+            cash: number;
+            /** Qr */
+            qr: number;
+        };
+        /** RevenueOut */
+        RevenueOut: {
+            /**
+             * From
+             * Format: date
+             */
+            from: string;
+            /**
+             * To
+             * Format: date
+             */
+            to: string;
+            /** Cash */
+            cash: number;
+            /** Qr */
+            qr: number;
+            /** Total */
+            total: number;
+            /** Receipts */
+            receipts: number;
+            /** Unpaid */
+            unpaid: number;
+            /** By Day */
+            by_day: components["schemas"]["RevenueDay"][];
         };
         /** ReviewIn */
         ReviewIn: {
@@ -4669,6 +4898,12 @@ export interface components {
             /** Items */
             items: components["schemas"]["StaffPatient"][];
         };
+        /** StaffResult */
+        StaffResult: {
+            result: components["schemas"]["VisitResultOut"] | null;
+            /** Can Edit */
+            can_edit: boolean;
+        };
         /** StaffSearchIn */
         StaffSearchIn: {
             /** Q */
@@ -4819,6 +5054,26 @@ export interface components {
              */
             server_now: string;
         };
+        /** VisitResultOut */
+        VisitResultOut: {
+            /** Diagnosis */
+            diagnosis: string;
+            /** Advice */
+            advice: string;
+            /** Prescription */
+            prescription: components["schemas"]["PrescriptionItem"][];
+            /**
+             * Updated At
+             * Format: date-time
+             * @example 2026-12-23T09:00:00+07:00
+             */
+            updated_at: string;
+        };
+        /** VoidIn */
+        VoidIn: {
+            /** Reason */
+            reason: string;
+        };
         /** WeekDay */
         WeekDay: {
             /**
@@ -4861,6 +5116,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OverviewOut"];
+                };
+            };
+            /** @description Lỗi, xem ErrorOut */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    get_revenue_api_v1_admin_revenue_get: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RevenueOut"];
                 };
             };
             /** @description Lỗi, xem ErrorOut */
@@ -6326,6 +6612,72 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["RescheduleIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppointmentOut"];
+                };
+            };
+            /** @description Lỗi, xem ErrorOut */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    get_appointment_result_api_v1_appointments__code__result_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatientResult"];
+                };
+            };
+            /** @description Lỗi, xem ErrorOut */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    set_notify_earlier_api_v1_appointments__code__notify_earlier_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NotifyEarlierIn"];
             };
         };
         responses: {
@@ -8303,6 +8655,7 @@ export interface operations {
         parameters: {
             query?: {
                 date?: string | null;
+                unpaid?: boolean;
             };
             header?: never;
             path?: never;
@@ -8414,6 +8767,173 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaymentView"];
+                };
+            };
+            /** @description Lỗi, xem ErrorOut */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    void_receipt_api_v1_staff_appointments__code__payment_void_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VoidIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentView"];
+                };
+            };
+            /** @description Lỗi, xem ErrorOut */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    get_visit_result_api_v1_staff_appointments__code__result_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffResult"];
+                };
+            };
+            /** @description Lỗi, xem ErrorOut */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    save_visit_result_api_v1_staff_appointments__code__result_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResultIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffResult"];
+                };
+            };
+            /** @description Lỗi, xem ErrorOut */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    get_visit_history_api_v1_staff_appointments__code__history_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PastVisitList"];
+                };
+            };
+            /** @description Lỗi, xem ErrorOut */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    link_patient_api_v1_staff_patients__patient_id__link_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patient_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LinkAccountIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffPatientDetail"];
                 };
             };
             /** @description Lỗi, xem ErrorOut */

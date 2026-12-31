@@ -64,6 +64,11 @@ const actionLabels: Partial<Record<string, string>> = {
   view_billing: "Xem danh sách thu phí",
   create_payment: "Lập phiếu thu",
   cancel_payment: "Hủy mã QR thu phí",
+  void_payment: "Hủy phiếu đã thu",
+  record_result: "Ghi kết quả khám",
+  view_result: "Xem kết quả khám",
+  view_history: "Xem các lần khám trước",
+  link_patient: "Nối hồ sơ vào tài khoản",
 };
 
 const entities = [

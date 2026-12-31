@@ -142,10 +142,10 @@ export function useSaveServices() {
   });
 }
 
-export function useBilling() {
+export function useBilling(unpaid: boolean) {
   return useQuery({
-    queryKey: [...STAFF_KEY, "billing"],
-    queryFn: ({ signal }) => api.get("/staff/payments", { signal }),
+    queryKey: [...STAFF_KEY, "billing", unpaid],
+    queryFn: ({ signal }) => api.get("/staff/payments", { query: { unpaid }, signal }),
     refetchInterval: 5_000,
   });
 }

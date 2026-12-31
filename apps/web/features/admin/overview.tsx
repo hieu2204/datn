@@ -19,6 +19,7 @@ import { api, type ApiResponse } from "@/lib/api/client";
 import { cn } from "@/lib/cn";
 import { formatDate, formatDateTime, formatDayMonth, formatDecimal, formatNumber, formatTime, toDateStr } from "@/lib/format";
 import { ChannelChart } from "./channel-chart";
+import { Revenue } from "./revenue";
 import { ADMIN_KEY, formatUsd } from "./shared";
 
 type OverviewData = ApiResponse<"get", "/admin/overview">;
@@ -81,6 +82,7 @@ export function Overview() {
       ) : (
         <div className={cn("transition-opacity", query.isPlaceholderData && "opacity-60")}>
           <OverviewContent data={data} period={query.isPlaceholderData ? "" : days} />
+          <Revenue days={days} />
         </div>
       )}
     </>

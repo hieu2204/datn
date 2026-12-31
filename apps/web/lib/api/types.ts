@@ -60,6 +60,8 @@ export type AffectedAppointment = Schemas["AffectedAppointment"];
 // Thu phí
 export type PaymentView = Schemas["PaymentView"];
 export type ServiceLine = Schemas["ServiceLine"];
+export type VisitResult = Schemas["VisitResultOut"];
+export type PastVisit = Schemas["PastVisit"];
 
 // Chat
 export type ChatRequest = Schemas["ChatMessageIn"];

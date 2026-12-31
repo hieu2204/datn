@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Bell, CalendarCheck, CalendarClock, CalendarSync, CalendarX, CheckCheck, Clock, Star, type LucideIcon } from "lucide-react";
+import { Bell, CalendarCheck, CalendarClock, CalendarSync, CalendarX, CheckCheck, Clock, FileText, ReceiptText, Star, UserCheck, type LucideIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRef } from "react";
 import { api } from "@/lib/api/client";
@@ -28,6 +28,10 @@ const looks: Record<string, { icon: LucideIcon; tile: string }> = {
   remind_24h: { icon: Clock, tile: "bg-warning-bg text-warning" },
   remind_2h: { icon: Clock, tile: "bg-warning-bg text-warning" },
   review: { icon: Star, tile: "bg-accent-50 text-accent-600" },
+  payment: { icon: ReceiptText, tile: "bg-success-bg text-success" },
+  visit_result: { icon: FileText, tile: "bg-primary-50 text-primary-600" },
+  earlier_slot: { icon: Clock, tile: "bg-primary-50 text-primary-600" },
+  profile_linked: { icon: UserCheck, tile: "bg-success-bg text-success" },
 };
 const defaultLook = { icon: Bell, tile: "bg-muted text-ink-muted" };
 

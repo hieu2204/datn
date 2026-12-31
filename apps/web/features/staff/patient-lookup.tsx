@@ -16,6 +16,7 @@ import type { StaffPatient } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/format";
 import { personFacts } from "./cells";
+import { LinkAccount } from "./link-account";
 import { usePatientDetail, usePatientSearch } from "./queries";
 import { AppointmentTable } from "./reception-today";
 import { RevealPhone } from "./reveal-phone";
@@ -154,6 +155,7 @@ function PatientProfile({ id }: { id: string }) {
               {patient.upcoming_count > 0 && <Badge tone="primary">{patient.upcoming_count} lịch sắp tới</Badge>}
             </p>
           </div>
+          {!patient.has_account && <LinkAccount patient={patient} />}
           <Button asChild>
             <Link href={`/le-tan/dat-ho?bn=${encodeURIComponent(patient.id)}`}>
               <CalendarPlus aria-hidden />

@@ -11,7 +11,7 @@ export const APPOINTMENTS_KEY = ["appointments"] as const;
 export const NOTIFICATIONS_KEY = ["notifications"] as const;
 export const PAGE_SIZE = 10;
 
-const appointmentKey = (code: string) => [...APPOINTMENTS_KEY, "detail", code] as const;
+export const appointmentKey = (code: string) => [...APPOINTMENTS_KEY, "detail", code] as const;
 
 function useIsPatient() {
   return useMe().me?.role === "patient";
