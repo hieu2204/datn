@@ -1,0 +1,3005 @@
+{
+ "captions": [
+  {
+   "file": "hd-dang-nhap.png",
+   "chapter": 4,
+   "section_title": "Đăng nhập",
+   "caption": "Hoạt động: đăng nhập",
+   "description": "Lượt thử được đếm theo email kèm địa chỉ IP và theo email trước khi so mật khẩu. Sai mật khẩu, sai cửa đăng nhập, tài khoản bị khóa hay mật khẩu tạm quá hạn đều báo cùng một câu."
+  },
+  {
+   "file": "hd-tiep-nhan-kham.png",
+   "chapter": 4,
+   "section_title": "Tiếp nhận và khám bệnh",
+   "caption": "Hoạt động: tiếp nhận và khám bệnh",
+   "description": "Lễ tân check-in, sau đó lễ tân hoặc bác sĩ mời vào khám; mỗi bác sĩ chỉ khám một người một lúc. Bác sĩ ghi ghi chú nội bộ, kết quả, đơn thuốc, dịch vụ rồi bấm Hoàn thành; phiếu thu được lập sau đó."
+  },
+  {
+   "file": "hd-bac-si-nghi.png",
+   "chapter": 4,
+   "section_title": "Xử lý khi bác sĩ nghỉ",
+   "caption": "Hoạt động: xử lý khi lịch làm việc thay đổi",
+   "description": "Lịch bị ảnh hưởng được đánh dấu cần xử lý và người có tài khoản nhận thư, thông báo. Người bệnh đổi hoặc hủy không vướng hạn giờ; lễ tân xử lý hộ phần còn lại. Bác sĩ ngừng nhận khám thì không đổi giờ được, chỉ hủy và đặt bác sĩ khác."
+  },
+  {
+   "file": "hd-thu-phi.png",
+   "chapter": 4,
+   "section_title": "Khám xong và thu phí",
+   "caption": "Hoạt động: thu phí bằng tiền mặt hoặc QR payOS",
+   "description": "Máy chủ tự tính tiền từ phí khám và dịch vụ bác sĩ đã ghi; lịch BHYT nhập tay số người bệnh trả. Tiền mặt ghi đã thu ngay. QR chỉ ghi đã thu khi payOS báo đã trả đủ."
+  },
+  {
+   "file": "hd-huy-phieu.png",
+   "chapter": 4,
+   "section_title": "Hủy phiếu thu nhầm",
+   "caption": "Hoạt động: hủy phiếu thu tiền mặt",
+   "description": "Chỉ hủy được phiếu tiền mặt thu trong ngày và bắt buộc ghi lý do. Phiếu đã hủy không tính vào doanh thu nhưng được liệt kê riêng."
+  },
+  {
+   "file": "hd-noi-ho-so.png",
+   "chapter": 4,
+   "section_title": "Nối hồ sơ quầy vào tài khoản",
+   "caption": "Hoạt động: nối hồ sơ có quản trị viên duyệt",
+   "description": "Lễ tân chỉ gửi yêu cầu; hồ sơ, lịch cũ, kết quả và phiếu thu chỉ hiện trong tài khoản sau khi quản trị viên duyệt. Điều kiện nối được kiểm lại lúc duyệt."
+  },
+  {
+   "file": "hd-danh-vang-nham.png",
+   "chapter": 4,
+   "section_title": "Đánh vắng nhầm",
+   "caption": "Hoạt động: xử lý lịch bị tính vắng nhầm",
+   "description": "Người bệnh có mặt đúng ngày thì đưa lịch về Đã đến; nếu không thì bỏ tính lần vắng khỏi khóa đặt lịch. Cả hai đều bắt buộc ghi lý do và có thể mở lại đặt lịch."
+  },
+  {
+   "file": "hd-ket-qua-kham.png",
+   "chapter": 4,
+   "section_title": "Ghi kết quả khám",
+   "caption": "Hoạt động: ghi và xem kết quả khám",
+   "description": "Bác sĩ của lịch ghi kết quả khi đang khám hoặc trong 24 giờ sau khi hoàn thành. Người bệnh chỉ thấy khi lịch đã khám xong."
+  },
+  {
+   "file": "tt-dang-ky.png",
+   "chapter": 5,
+   "section_title": "Đăng ký tài khoản",
+   "caption": "Trình tự: đăng ký tài khoản",
+   "description": "Đăng ký có hai ô đồng ý riêng. Email đã có tài khoản nhận phản hồi giống hệt, chỉ khác nội dung thư."
+  },
+  {
+   "file": "tt-dang-nhap-nhan-vien.png",
+   "chapter": 5,
+   "section_title": "Đăng nhập nhân viên và đổi mật khẩu tạm",
+   "caption": "Trình tự: đăng nhập nhân viên và đổi mật khẩu tạm",
+   "description": "Lượt thử được đếm trước khi so mật khẩu. Mật khẩu tạm quá 72 giờ không đăng nhập được."
+  },
+  {
+   "file": "tt-le-tan-huy.png",
+   "chapter": 5,
+   "section_title": "Lễ tân hủy lịch hộ",
+   "caption": "Trình tự: lễ tân hủy lịch hộ",
+   "description": "Lễ tân hủy được lịch Đã xác nhận hoặc Đã đến, không xét hạn 4 giờ. Hủy lần hai trả lại đúng kết quả cũ."
+  },
+  {
+   "file": "tt-thanh-toan-qr.png",
+   "chapter": 5,
+   "section_title": "Thanh toán QR payOS",
+   "caption": "Trình tự: lập phiếu và thanh toán bằng QR",
+   "description": "Phiếu được lưu và giao dịch đóng lại trước khi gọi payOS, nên không giữ khóa CSDL khi chờ mạng. Web hỏi lại trạng thái định kỳ."
+  },
+  {
+   "file": "tt-doi-soat-qr.png",
+   "chapter": 5,
+   "section_title": "Đối soát QR ở tiến trình nền",
+   "caption": "Trình tự: tiến trình nền hỏi trạng thái payOS",
+   "description": "Hệ thống không dùng webhook. Phiếu đã hủy hoặc hết hạn vẫn được hỏi thêm một giờ để không bỏ sót tiền về muộn."
+  },
+  {
+   "file": "tt-phieu-tien-mat.png",
+   "chapter": 5,
+   "section_title": "Lập phiếu thu tiền mặt",
+   "caption": "Trình tự: lập và hủy phiếu thu tiền mặt",
+   "description": "Chỉ lịch đã khám xong mới lập phiếu được và mỗi lịch chỉ có một phiếu đang hiệu lực. Phiếu bấm nhầm hủy được trong ngày."
+  },
+  {
+   "file": "tt-ket-qua-kham.png",
+   "chapter": 5,
+   "section_title": "Ghi và xem kết quả khám",
+   "caption": "Trình tự: ghi và xem kết quả khám",
+   "description": "Bác sĩ khác không thấy lịch này (NOT_FOUND). Người bệnh chỉ đọc được kết quả của lịch thuộc tài khoản mình."
+  },
+  {
+   "file": "tt-noi-ho-so.png",
+   "chapter": 5,
+   "section_title": "Yêu cầu và duyệt nối hồ sơ",
+   "caption": "Trình tự: yêu cầu và duyệt nối hồ sơ",
+   "description": "Lễ tân đối chiếu tên chủ tài khoản trước khi gửi. Quản trị viên duyệt thì hồ sơ và lịch mới gắn vào tài khoản và người bệnh được báo."
+  },
+  {
+   "file": "tg-lich-hen.png",
+   "chapter": 6,
+   "section_title": "Trạng thái của lịch hẹn",
+   "caption": "Vòng đời của lịch hẹn",
+   "description": "Mọi chuyển trạng thái ngoài hình đều bị từ chối. Lịch Vắng mặt có thể về Đã đến nếu người bệnh có mặt trong ngày. Lịch đang cần xử lý không bị tính vắng."
+  },
+  {
+   "file": "tg-phieu-thu.png",
+   "chapter": 6,
+   "section_title": "Trạng thái của phiếu thu",
+   "caption": "Vòng đời của phiếu thu",
+   "description": "Phiếu tiền mặt vào thẳng Đã thu; phiếu QR đi qua Chờ trả. Sau khi hủy hoặc hết hạn có thể lập phiếu mới."
+  },
+  {
+   "file": "tg-yeu-cau-noi.png",
+   "chapter": 6,
+   "section_title": "Trạng thái của yêu cầu nối hồ sơ",
+   "caption": "Vòng đời của yêu cầu nối hồ sơ",
+   "description": "Mỗi hồ sơ chỉ có một yêu cầu đang chờ. Yêu cầu đã xử lý không đổi lại được; muốn thử lại phải gửi yêu cầu mới."
+  },
+  {
+   "file": "tg-tai-khoan.png",
+   "chapter": 6,
+   "section_title": "Trạng thái của tài khoản",
+   "caption": "Vòng đời của tài khoản",
+   "description": "Dùng mật khẩu tạm là tài khoản đang hoạt động có cờ must_change_password. Tài khoản do chủ tự xóa bị ẩn danh, chuyển disabled và không mở lại được."
+  },
+  {
+   "file": "lop-tong-quan.png",
+   "chapter": 6,
+   "section_title": "Biểu đồ lớp tổng quan",
+   "caption": "Biểu đồ lớp tổng quan",
+   "description": "Các lớp chính và quan hệ giữa chúng. Chi tiết thuộc tính, thao tác nằm ở các hình theo nhóm."
+  },
+  {
+   "file": "lop-tai-khoan.png",
+   "chapter": 6,
+   "section_title": "Lớp nhóm tài khoản và hồ sơ",
+   "caption": "Biểu đồ lớp: tài khoản và hồ sơ",
+   "description": "Tài khoản sở hữu hồ sơ người khám. Yêu cầu nối hồ sơ là cầu nối giữa hồ sơ lập tại quầy và tài khoản."
+  },
+  {
+   "file": "lop-danh-muc.png",
+   "chapter": 6,
+   "section_title": "Lớp nhóm danh mục",
+   "caption": "Biểu đồ lớp: danh mục",
+   "description": "Dữ liệu do quản trị viên quản lý. Ca tuần, ngày nghỉ và ngày lễ quyết định ô giờ nào đặt được."
+  },
+  {
+   "file": "lop-dat-lich.png",
+   "chapter": 6,
+   "section_title": "Lớp nhóm đặt lịch",
+   "caption": "Biểu đồ lớp: đặt lịch",
+   "description": "Ô giờ là nơi chống trùng lịch. Mỗi lần đổi trạng thái của lịch sinh một sự kiện."
+  },
+  {
+   "file": "lop-kham-thu-phi.png",
+   "chapter": 6,
+   "section_title": "Lớp nhóm khám, thu phí, đánh giá",
+   "caption": "Biểu đồ lớp: khám, thu phí và đánh giá",
+   "description": "Dịch vụ đã làm chụp tên và giá lúc ghi, nên sửa bảng giá không làm đổi phiếu cũ."
+  },
+  {
+   "file": "lop-tro-ly.png",
+   "chapter": 6,
+   "section_title": "Lớp nhóm trợ lý AI",
+   "caption": "Biểu đồ lớp: trợ lý AI",
+   "description": "Lượt dùng AI được giữ lại khi xóa hội thoại để ngân sách vẫn đúng."
+  },
+  {
+   "file": "lop-he-thong.png",
+   "chapter": 6,
+   "section_title": "Lớp nhóm thông báo và nhật ký",
+   "caption": "Biểu đồ lớp: thư, thông báo và nhật ký",
+   "description": "Thư và thông báo có khóa chống trùng. Nhật ký không có khóa ngoại để còn lại khi tài khoản bị xóa."
+  },
+  {
+   "file": "erd-tong-quan.png",
+   "chapter": 7,
+   "section_title": "Mô hình quan hệ tổng quan",
+   "caption": "Sơ đồ tổng quan 32 bảng theo nhóm",
+   "description": "CSDL có 32 bảng, chia sáu nhóm. Mũi tên chỉ hướng tham chiếu chính giữa các nhóm."
+  },
+  {
+   "file": "erd-tai-khoan.png",
+   "chapter": 7,
+   "section_title": "Quan hệ nhóm tài khoản và hồ sơ",
+   "caption": "Quan hệ các bảng tài khoản và hồ sơ",
+   "description": "Dấu ? sau kiểu là cột được để trống, ts là timestamptz. otps liên hệ với tài khoản qua email, rate_limits đứng riêng."
+  },
+  {
+   "file": "erd-danh-muc.png",
+   "chapter": 7,
+   "section_title": "Quan hệ nhóm danh mục",
+   "caption": "Quan hệ các bảng danh mục",
+   "description": "holidays, services, settings, app_clock đứng riêng. Các cột created_by, updated_by tham chiếu accounts."
+  },
+  {
+   "file": "erd-dat-lich.png",
+   "chapter": 7,
+   "section_title": "Quan hệ nhóm đặt lịch",
+   "caption": "Quan hệ các bảng đặt lịch",
+   "description": "Khóa chính (doctor_id, starts_at) của slot_claims bảo đảm một ô giờ chỉ có một người. slot_claims.doctor_id tham chiếu doctors; các cột người thao tác tham chiếu accounts."
+  },
+  {
+   "file": "erd-kham-thu-phi.png",
+   "chapter": 7,
+   "section_title": "Quan hệ nhóm khám, thu phí, đánh giá",
+   "caption": "Quan hệ các bảng khám, thu phí và đánh giá",
+   "description": "Mỗi lịch có tối đa một kết quả khám, một đánh giá và một phiếu đang hiệu lực. appointment_services chỉ lưu mã dịch vụ, không khóa ngoại tới services."
+  },
+  {
+   "file": "erd-tro-ly.png",
+   "chapter": 7,
+   "section_title": "Quan hệ nhóm trợ lý AI",
+   "caption": "Quan hệ các bảng trợ lý AI và tri thức",
+   "description": "Xóa hội thoại thì tin nhắn và nhật ký công cụ bị xóa theo, còn ai_usage được giữ lại."
+  },
+  {
+   "file": "erd-thong-bao-he-thong.png",
+   "chapter": 7,
+   "section_title": "Quan hệ nhóm thông báo và hệ thống",
+   "caption": "Quan hệ các bảng thư, thông báo và nhật ký",
+   "description": "Nhật ký thao tác chỉ liên kết logic với tài khoản qua actor_id."
+  },
+  {
+   "file": "kt-thanh-phan.png",
+   "chapter": 8,
+   "section_title": "Các thành phần",
+   "caption": "Biểu đồ thành phần",
+   "description": "Web chỉ gọi API qua một lớp chung. Router kiểm quyền rồi giao cho services; payOS được gọi qua một mô-đun riêng."
+  },
+  {
+   "file": "kt-trien-khai.png",
+   "chapter": 8,
+   "section_title": "Triển khai trên máy phát triển",
+   "caption": "Biểu đồ triển khai trên máy phát triển",
+   "description": "Trình duyệt chỉ biết địa chỉ của Next.js. Dịch vụ ngoài đều tùy chọn."
+  },
+  {
+   "file": "kt-trien-khai-may-chu.png",
+   "chapter": 8,
+   "section_title": "Triển khai trên máy chủ",
+   "caption": "Biểu đồ triển khai trên máy chủ bằng Docker Compose",
+   "description": "Caddy lo HTTPS, chuyển /api tới FastAPI và phần còn lại tới Next.js. CSDL chỉ nằm trong mạng nội bộ."
+  }
+ ],
+ "tables": [
+  {
+   "name": "accounts",
+   "group": "Tài khoản và hồ sơ",
+   "purpose": "Tài khoản của cả bốn vai trò",
+   "columns": [
+    {
+     "name": "id",
+     "type": "text",
+     "null": false,
+     "key": "PK",
+     "note": "Mã tài khoản"
+    },
+    {
+     "name": "email",
+     "type": "text",
+     "null": false,
+     "key": "U",
+     "note": "Email đăng nhập, luôn chữ thường"
+    },
+    {
+     "name": "password_hash",
+     "type": "text",
+     "null": false,
+     "key": "",
+     "note": "Mật khẩu băm Argon2id"
+    },
+    {
+     "name": "google_sub",
+     "type": "text",
+     "null": true,
+     "key": "U",
+     "note": "Định danh Google, không đổi khi đổi địa chỉ Gmail"
+    },
+    {
+     "name": "full_name",
+     "type": "text",
+     "null": false,
+     "key": "",
+     "note": "Họ tên"
+    },
+    {
+     "name": "phone",
+     "type": "text",
+     "null": true,
+     "key": "",
+     "note": "Số điện thoại"
+    },
+    {
+     "name": "role",
+     "type": "enum",
+     "null": false,
+     "key": "",
+     "note": "patient, receptionist, doctor, admin"
+    },
+    {
+     "name": "doctor_id",
+     "type": "text",
+     "null": true,
+     "key": "FK → doctors, U",
+     "note": "Hồ sơ bác sĩ gắn với tài khoản bác sĩ"
+    },
+    {
+     "name": "status",
+     "type": "enum",
+     "null": false,
+     "key": "",
+     "note": "pending, active, disabled"
+    },
+    {
+     "name": "email_verified_at",
+     "type": "timestamptz",
+     "null": true,
+     "key": "",
+     "note": "Lúc xác thực email"
+    },
+    {
+     "name": "booking_locked_until",
+     "type": "timestamptz",
+     "null": true,
+     "key": "",
+     "note": "Khóa đặt lịch do vắng mặt tới lúc này"
+    },
+    {
+     "name": "consent_at",
+     "type": "timestamptz",
+     "null": true,
+     "key": "",
+     "note": "Lúc đồng ý điều khoản"
+    },
+    {
+     "name": "consent_version",
+     "type": "text",
+     "null": true,
+     "key": "",
+     "note": "Phiên bản điều khoản đã đồng ý"
+    },
+    {
+     "name": "ai_consent_at",
+     "type": "timestamptz",
+     "null": true,
+     "key": "",
+     "note": "Lúc đồng ý dùng Claude; trống là chưa đồng ý"
+    },
+    {
+     "name": "is_demo",
+     "type": "boolean",
+     "null": false,
+     "key": "",
+     "note": "Tài khoản mẫu"
+    },
+    {
+     "name": "must_change_password",
+     "type": "boolean",
+     "null": false,
+     "key": "",
+     "note": "Đang dùng mật khẩu tạm, phải đổi trước"
+    },
+    {
+     "name": "last_login_at",
+     "type": "timestamptz",
+     "null": true,
+     "key": "",
+     "note": "Lần đăng nhập gần nhất"
+    },
+    {
+     "name": "temporary_password_expires_at",
+     "type": "timestamptz",
+     "null": true,
+     "key": "",
+     "note": "Hạn mật khẩu tạm (72 giờ)"
+    },
+    {
+     "name": "created_at",
+     "type": "timestamptz",
+     "null": false,
+     "key": "",
+     "note": "Lúc tạo"
+    }
+   ]
+  },
+  {
+   "name": "consents",
+   "group": "Tài khoản và hồ sơ",
+   "purpose": "Lịch sử đồng ý và rút đồng ý, chỉ thêm dòng",
+   "columns": [
+    {
+     "name": "id",
+     "type": "text",
+     "null": false,
+     "key": "PK",
+     "note": "Mã dòng"
+    },
+    {
+     "name": "account_id",
+     "type": "text",
+     "null": false,
+     "key": "FK → accounts",
+     "note": "Tài khoản"
+    },
+    {
+     "name": "purpose",
+     "type": "enum",
+     "null": false,
+     "key": "",
+     "note": "terms, health_data, ai_claude"
+    },
+    {
+     "name": "granted",
+     "type": "boolean",
+     "null": false,
+     "key": "",
+     "note": "Đúng là đồng ý, sai là rút"
+    },
+    {
+     "name": "version",
+     "type": "text",
+     "null": false,
+     "key": "",
+     "note": "Phiên bản văn bản"
+    },
+    {
+     "name": "created_at",
+     "type": "timestamptz",
+     "null": false,
+     "key": "",
+     "note": "Lúc ghi"
+    }
+   ]
+  },
+  {
+   "name": "sessions",
+   "group": "Tài khoản và hồ sơ",
+   "purpose": "Phiên đăng nhập",
+   "columns": [
+    {
+     "name": "token_hash",
+     "type": "text",
+     "null": false,
+     "key": "PK",
+     "note": "SHA-256 của token trong cookie"
+    },
+    {
+     "name": "account_id",
+     "type": "text",
+     "null": false,
+     "key": "FK → accounts",
+     "note": "Tài khoản"
+    },
+    {
+     "name": "remember",
+     "type": "boolean",
+     "null": false,
+     "key": "",
+     "note": "Ghi nhớ đăng nhập (chỉ bệnh nhân)"
+    },
+    {
+     "name": "created_at",
+     "type": "timestamptz",
+     "null": false,
+     "key": "",
+     "note": "Lúc tạo"
+    },
+    {
+     "name": "last_seen_at",
+     "type": "timestamptz",
+     "null": false,
+     "key": "",
+     "note": "Lần dùng gần nhất, để hết phiên khi nghỉ"
+    },
+    {
+     "name": "expires_at",
+     "type": "timestamptz",
+     "null": false,
+     "key": "",
+     "note": "Hạn phiên"
+    }
+   ]
+  },
+  {
+   "name": "otps",
+   "group": "Tài khoản và hồ sơ",
+   "purpose": "Mã xác thực gửi qua email",
+   "columns": [
+    {
+     "name": "id",
+     "type": "text",
+     "null": false,
+     "key": "PK",
+     "note": "Mã dòng"
+    },
+    {
+     "name": "email",
+     "type": "text",
+     "null": false,
+     "key": "",
+     "note": "Email nhận mã"
+    },
+    {
+     "name": "purpose",
+     "type": "enum",
+     "null": false,
+     "key": "",
+     "note": "register, login, reset"
+    },
+    {
+     "name": "code_hash",
+     "type": "text",
+     "null": false,
+     "key": "",
+     "note": "HMAC của mã 6 số"
+    },
+    {
+     "name": "attempts",
+     "type": "integer",
+     "null": false,
+     "key": "",
+     "note": "Số lần nhập sai"
+    },
+    {
+     "name": "expires_at",
+     "type": "timestamptz",
+     "null": false,
+     "key": "",
+     "note": "Hạn 10 phút"
+    },
+    {
+     "name": "used_at",
+     "type": "timestamptz",
+     "null": true,
+     "key": "",
+     "note": "Lúc đã dùng"
+    },
+    {
+     "name": "locked_until",
+     "type": "timestamptz",
+     "null": true,
+     "key": "",
+     "note": "Khóa mã tới lúc này"
+    },
+    {
+     "name": "created_at",
+     "type": "timestamptz",
+     "null": false,
+     "key": "",
+     "note": "Lúc tạo"
+    }
+   ]
+  },
+  {
+   "name": "rate_limits",
+   "group": "Tài khoản và hồ sơ",
+   "purpose": "Bộ đếm tần suất theo cửa sổ thời gian",
+   "columns": [
+    {
+     "name": "key",
+     "type": "text",
+     "null": false,
+     "key": "PK",
+     "note": "Khóa đếm: email, email kèm IP, IP hoặc tài khoản"
+    },
+    {
+     "name": "window_start",
+     "type": "timestamptz",
+     "null": false,
+     "key": "PK",
+     "note": "Đầu cửa sổ"
+    },
+    {
+     "name": "count",
+     "type": "integer",
+     "null": false,
+     "key": "",
+     "note": "Số lần trong cửa sổ"
+    }
+   ]
+  },
+  {
+   "name": "patients",
+   "group": "Tài khoản và hồ sơ",
+   "purpose": "Hồ sơ người khám: bản thân, người thân, hoặc lập tại quầy",
+   "columns": [
+    {
+     "name": "id",
+     "type": "text",
+     "null": false,
+     "key": "PK",
+     "note": "Mã hồ sơ"
+    },
+    {
+     "name": "account_id",
+     "type": "text",
+     "null": true,
+     "key": "FK → accounts",
+     "note": "Tài khoản sở hữu; trống với hồ sơ lập tại quầy"
+    },
+    {
+     "name": "full_name",
+     "type": "text",
+     "null": false,
+     "key": "",
+     "note": "Họ tên người khám"
+    },
+    {
+     "name": "relation",
+     "type": "enum",
+     "null": false,
+     "key": "",
+     "note": "self, father, mother, child, spouse, other"
+    },
+    {
+     "name": "dob",
+     "type": "date",
+     "null": false,
+     "key": "",
+     "note": "Ngày sinh"
+    },
+    {
+     "name": "gender",
+     "type": "enum",
+     "null": false,
+     "key": "",
+     "note": "male, female, other"
+    },
+    {
+     "name": "phone",
+     "type": "text",
+     "null": true,
+     "key": "",
+     "note": "Số điện thoại; API chỉ trả dạng che"
+    },
+    {
+     "name": "bhyt_masked",
+     "type": "text",
+     "null": true,
+     "key": "",
+     "note": "Thẻ BHYT đã che (4 ký tự đầu, 2 cuối)"
+    },
+    {
+     "name": "created_by",
+     "type": "text",
+     "null": true,
+     "key": "FK → accounts",
+     "note": "Người lập hồ sơ"
+    },
+    {
+     "name": "deleted_at",
+     "type": "timestamptz",
+     "null": true,
+     "key": "",
+     "note": "Xóa mềm"
+    },
+    {
+     "name": "created_at",
+     "type": "timestamptz",
+     "null": false,
+     "key": "",
+     "note": "Lúc tạo"
+    }
+   ]
+  },
+  {
+   "name": "link_requests",
+   "group": "Tài khoản và hồ sơ",
+   "purpose": "Yêu cầu nối hồ sơ quầy vào tài khoản, chờ quản trị viên duyệt",
+   "columns": [
+    {
+     "name": "id",
+     "type": "text",
+     "null": false,
+     "key": "PK",
+     "note": "Mã yêu cầu"
+    },
+    {
+     "name": "patient_id",
+     "type": "text",
+     "null": false,
+     "key": "FK → patients",
+     "note": "Hồ sơ cần nối; mỗi hồ sơ một yêu cầu đang chờ"
+    },
+    {
+     "name": "account_id",
+     "type": "text",
+     "null": false,
+     "key": "FK → accounts",
+     "note": "Tài khoản đích"
+    },
+    {
+     "name": "status",
+     "type": "enum",
+     "null": false,
+     "key": "",
+     "note": "pending, approved, rejected"
+    },
+    {
+     "name": "requested_by",
+     "type": "text",
+     "null": true,
+     "key": "FK → accounts",
+     "note": "Lễ tân gửi"
+    },
+    {
+     "name": "requested_at",
+     "type": "timestamptz",
+     "null": false,
+     "key": "",
+     "note": "Lúc gửi"
+    },
+    {
+     "name": "decided_by",
+     "type": "text",
+     "null": true,
+     "key": "FK → accounts",
+     "note": "Quản trị viên quyết định"
+    },
+    {
+     "name": "decided_at",
+     "type": "timestamptz",
+     "null": true,
+     "key": "",
+     "note": "Lúc quyết định"
+    },
+    {
+     "name": "reject_reason",
+     "type": "text",
+     "null": true,
+     "key": "",
+     "note": "Lý do từ chối"
+    }
+   ]
+  },
+  {
+   "name": "departments",
+   "group": "Danh mục",
+   "purpose": "Chuyên khoa",
+   "columns": [
+    {
+     "name": "id",
+     "type": "text",
+     "null": false,
+     "key": "PK",
+     "note": "Mã khoa (slug)"
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "null": false,
+     "key": "",
+     "note": "Tên khoa"
+    },
+    {
+     "name": "short_name",
+     "type": "text",
+     "null": false,
+     "key": "",
+     "note": "Tên ngắn"
+    },
+    {
+     "name": "group_name",
+     "type": "text",
+     "null": false,
+     "key": "",
+     "note": "Nhóm khoa"
+    },
+    {
+     "name": "location",
+     "type": "text",
+     "null": false,
+     "key": "",
+     "note": "Vị trí trong bệnh viện"
+    },
+    {
+     "name": "description",
+     "type": "text",
+     "null": false,
+     "key": "",
+     "note": "Giới thiệu"
+    },
+    {
+     "name": "symptoms",
+     "type": "text[]",
+     "null": false,
+     "key": "",
+     "note": "Triệu chứng liên quan, dùng để gợi ý khoa"
+    },
+    {
+     "name": "sort_order",
+     "type": "integer",
+     "null": false,
+     "key": "",
+     "note": "Thứ tự hiển thị"
+    },
+    {
+     "name": "search_text",
+     "type": "text",
+     "null": false,
+     "key": "",
+     "note": "Chuỗi không dấu để tìm"
+    }
+   ]
+  },
+  {
+   "name": "doctors",
+   "group": "Danh mục",
+   "purpose": "Bác sĩ",
+   "columns": [
+    {
+     "name": "id",
+     "type": "text",
+     "null": false,
+     "key": "PK",
+     "note": "Mã bác sĩ (slug)"
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "null": false,
+     "key": "",
+     "note": "Họ tên"
+    },
+    {
+     "name": "title",
+     "type": "text",
+     "null": false,
+     "key": "",
+     "note": "Học hàm, học vị"
+    },
+    {
+     "name": "display_name",
+     "type": "text",
+     "null": false,
+     "key": "",
+     "note": "Tên hiển thị"
+    },
+    {
+     "name": "gender",
+     "type": "enum",
+     "null": false,
+     "key": "",
+     "note": "Giới tính"
+    },
+    {
+     "name": "department_id",
+     "type": "text",
+     "null": false,
+     "key": "FK → departments",
+     "note": "Khoa"
+    },
+    {
+     "name": "years_experience",
+     "type": "integer",
+     "null": false,
+     "key": "",
+     "note": "Số năm kinh nghiệm"
+    },
+    {
+     "name": "position",
+     "type": "text",
+     "null": false,
+     "key": "",
+     "note": "Chức vụ"
+    },
+    {
+     "name": "focus",
+     "type": "text[]",
+     "null": false,
+     "key": "",
+     "note": "Lĩnh vực chuyên sâu"
+    },
+    {
+     "name": "fee",
+     "type": "integer",
+     "null": false,
+     "key": "",
+     "note": "Phí khám (đồng)"
+    },
+    {
+     "name": "accepts_bhyt",
+     "type": "boolean",
+     "null": false,
+     "key": "",
+     "note": "Có khám BHYT"
+    },
+    {
+     "name": "photo_url",
+     "type": "text",
+     "null": true,
+     "key": "",
+     "note": "Ảnh"
+    },
+    {
+     "name": "bio",
+     "type": "text",
+     "null": false,
+     "key": "",
+     "note": "Giới thiệu"
+    },
+    {
+     "name": "career",
+     "type": "jsonb",
+     "null": false,
+     "key": "",
+     "note": "Quá trình công tác"
+    },
+    {
+     "name": "education",
+     "type": "jsonb",
+     "null": false,
+     "key": "",
+     "note": "Quá trình đào tạo"
+    },
+    {
+     "name": "room",
+     "type": "text",
+     "null": false,
+     "key": "",
+     "note": "Phòng khám"
+    },
+    {
+     "name": "rating",
+     "type": "numeric(2,1)",
+     "null": false,
+     "key": "",
+     "note": "Điểm trung bình 0 đến 5"
+    },
+    {
+     "name": "rating_sum",
+     "type": "numeric",
+     "null": false,
+     "key": "",
+     "note": "Tổng điểm đã duyệt"
+    },
+    {
+     "name": "review_count",
+     "type": "integer",
+     "null": false,
+     "key": "",
+     "note": "Số đánh giá đã duyệt"
+    },
+    {
+     "name": "rating_distribution",
+     "type": "jsonb",
+     "null": false,
+     "key": "",
+     "note": "Số đánh giá theo từng mức sao"
+    },
+    {
+     "name": "active",
+     "type": "boolean",
+     "null": false,
+     "key": "",
+     "note": "Còn nhận khám"
+    },
+    {
+     "name": "search_text",
+     "type": "text",
+     "null": false,
+     "key": "",
+     "note": "Chuỗi không dấu để tìm"
+    }
+   ]
+  },
+  {
+   "name": "doctor_shifts",
+   "group": "Danh mục",
+   "purpose": "Ca khám lặp hằng tuần",
+   "columns": [
+    {
+     "name": "id",
+     "type": "text",
+     "null": false,
+     "key": "PK",
+     "note": "Mã dòng"
+    },
+    {
+     "name": "doctor_id",
+     "type": "text",
+     "null": false,
+     "key": "FK → doctors",
+     "note": "Bác sĩ"
+    },
+    {
+     "name": "weekday",
+     "type": "smallint",
+     "null": false,
+     "key": "",
+     "note": "1 là thứ Hai, 7 là Chủ nhật"
+    },
+    {
+     "name": "session",
+     "type": "enum",
+     "null": false,
+     "key": "",
+     "note": "morning, afternoon"
+    }
+   ]
+  },
+  {
+   "name": "doctor_leaves",
+   "group": "Danh mục",
+   "purpose": "Ngày nghỉ của bác sĩ",
+   "columns": [
+    {
+     "name": "id",
+     "type": "text",
+     "null": false,
+     "key": "PK",
+     "note": "Mã dòng"
+    },
+    {
+     "name": "doctor_id",
+     "type": "text",
+     "null": false,
+     "key": "FK → doctors",
+     "note": "Bác sĩ"
+    },
+    {
+     "name": "date",
+     "type": "date",
+     "null": false,
+     "key": "",
+     "note": "Ngày nghỉ"
+    },
+    {
+     "name": "session",
+     "type": "enum",
+     "null": false,
+     "key": "",
+     "note": "morning, afternoon, full"
+    },
+    {
+     "name": "reason",
+     "type": "text",
+     "null": false,
+     "key": "",
+     "note": "Lý do"
+    },
+    {
+     "name": "created_by",
+     "type": "text",
+     "null": true,
+     "key": "FK → accounts",
+     "note": "Người thêm"
+    },
+    {
+     "name": "created_at",
+     "type": "timestamptz",
+     "null": false,
+     "key": "",
+     "note": "Lúc thêm"
+    }
+   ]
+  },
+  {
+   "name": "holidays",
+   "group": "Danh mục",
+   "purpose": "Ngày lễ toàn viện",
+   "columns": [
+    {
+     "name": "date",
+     "type": "date",
+     "null": false,
+     "key": "PK",
+     "note": "Ngày lễ"
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "null": false,
+     "key": "",
+     "note": "Tên ngày lễ"
+    }
+   ]
+  },
+  {
+   "name": "services",
+   "group": "Danh mục",
+   "purpose": "Bảng giá dịch vụ",
+   "columns": [
+    {
+     "name": "code",
+     "type": "text",
+     "null": false,
+     "key": "PK",
+     "note": "Mã dịch vụ"
+    },
+    {
+     "name": "group_name",
+     "type": "text",
+     "null": false,
+     "key": "",
+     "note": "Nhóm"
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "null": false,
+     "key": "",
+     "note": "Tên dịch vụ"
+    },
+    {
+     "name": "price",
+     "type": "integer",
+     "null": false,
+     "key": "",
+     "note": "Giá (đồng)"
+    },
+    {
+     "name": "price_from",
+     "type": "boolean",
+     "null": false,
+     "key": "",
+     "note": "Là giá “từ”, lúc thu được nhập cao hơn"
+    },
+    {
+     "name": "note",
+     "type": "text",
+     "null": true,
+     "key": "",
+     "note": "Ghi chú"
+    },
+    {
+     "name": "bhyt",
+     "type": "enum",
+     "null": false,
+     "key": "",
+     "note": "yes, no, depends"
+    },
+    {
+     "name": "sort_order",
+     "type": "integer",
+     "null": false,
+     "key": "",
+     "note": "Thứ tự hiển thị"
+    }
+   ]
+  },
+  {
+   "name": "settings",
+   "group": "Danh mục",
+   "purpose": "Cài đặt nghiệp vụ, AI, email",
+   "columns": [
+    {
+     "name": "key",
+     "type": "text",
+     "null": false,
+     "key": "PK",
+     "note": "Tên cài đặt"
+    },
+    {
+     "name": "value",
+     "type": "jsonb",
+     "null": false,
+     "key": "",
+     "note": "Giá trị"
+    },
+    {
+     "name": "updated_by",
+     "type": "text",
+     "null": true,
+     "key": "FK → accounts",
+     "note": "Người sửa"
+    },
+    {
+     "name": "updated_at",
+     "type": "timestamptz",
+     "null": false,
+     "key": "",
+     "note": "Lúc sửa"
+    }
+   ]
+  },
+  {
+   "name": "app_clock",
+   "group": "Thông báo và hệ thống",
+   "purpose": "Độ lệch đồng hồ demo và dấu sống của tiến trình nền",
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer",
+     "null": false,
+     "key": "PK",
+     "note": "Luôn là 1"
+    },
+    {
+     "name": "offset_seconds",
+     "type": "bigint",
+     "null": false,
+     "key": "",
+     "note": "Số giây lệch so với giờ thật"
+    },
+    {
+     "name": "worker_seen_at",
+     "type": "timestamptz",
+     "null": true,
+     "key": "",
+     "note": "Vòng quét gần nhất của tiến trình nền"
+    }
+   ]
+  },
+  {
+   "name": "appointments",
+   "group": "Đặt lịch",
+   "purpose": "Lịch hẹn",
+   "columns": [
+    {
+     "name": "id",
+     "type": "text",
+     "null": false,
+     "key": "PK",
+     "note": "Mã nội bộ"
+    },
+    {
+     "name": "code",
+     "type": "text",
+     "null": false,
+     "key": "U",
+     "note": "Mã lịch BK-YYYYMMDD-NNNN"
+    },
+    {
+     "name": "hold_id",
+     "type": "text",
+     "null": true,
+     "key": "U",
+     "note": "Giữ chỗ đã tạo ra lịch, chống tạo hai lần"
+    },
+    {
+     "name": "patient_id",
+     "type": "text",
+     "null": false,
+     "key": "FK → patients",
+     "note": "Người khám"
+    },
+    {
+     "name": "account_id",
+     "type": "text",
+     "null": true,
+     "key": "FK → accounts",
+     "note": "Tài khoản đặt; trống với khách tại quầy"
+    },
+    {
+     "name": "doctor_id",
+     "type": "text",
+     "null": false,
+     "key": "FK → doctors",
+     "note": "Bác sĩ"
+    },
+    {
+     "name": "department_id",
+     "type": "text",
+     "null": false,
+     "key": "FK → departments",
+     "note": "Khoa"
+    },
+    {
+     "name": "starts_at",
+     "type": "timestamptz",
+     "null": false,
+     "key": "",
+     "note": "Giờ bắt đầu"
+    },
+    {
+     "name": "ends_at",
+     "type": "timestamptz",
+     "null": false,
+     "key": "",
+     "note": "Giờ kết thúc"
+    },
+    {
+     "name": "status",
+     "type": "enum",
+     "null": false,
+     "key": "",
+     "note": "confirmed, checked_in, in_progress, completed, cancelled, no_show"
+    },
+    {
+     "name": "channel",
+     "type": "enum",
+     "null": false,
+     "key": "",
+     "note": "web, ai_chat, counter"
+    },
+    {
+     "name": "reason",
+     "type": "text",
+     "null": true,
+     "key": "",
+     "note": "Lý do khám"
+    },
+    {
+     "name": "use_bhyt",
+     "type": "boolean",
+     "null": false,
+     "key": "",
+     "note": "Khám BHYT"
+    },
+    {
+     "name": "fee",
+     "type": "integer",
+     "null": false,
+     "key": "",
+     "note": "Phí khám chụp lúc đặt"
+    },
+    {
+     "name": "reschedule_count",
+     "type": "integer",
+     "null": false,
+     "key": "",
+     "note": "Số lần đổi đã tính"
+    },
+    {
+     "name": "remind_email",
+     "type": "boolean",
+     "null": false,
+     "key": "",
+     "note": "Nhắc qua email"
+    },
+    {
+     "name": "notify_earlier",
+     "type": "boolean",
+     "null": false,
+     "key": "",
+     "note": "Báo khi có giờ sớm hơn"
+    },
+    {
+     "name": "qr_token",
+     "type": "text",
+     "null": false,
+     "key": "U",
+     "note": "Nội dung mã QR check-in"
+    },
+    {
+     "name": "conversation_id",
+     "type": "text",
+     "null": true,
+     "key": "FK → conversations",
+     "note": "Hội thoại đã đặt lịch này"
+    },
+    {
+     "name": "doctor_note",
+     "type": "text",
+     "null": true,
+     "key": "",
+     "note": "Ghi chú nội bộ của bác sĩ"
+    },
+    {
+     "name": "cancel_reason",
+     "type": "text",
+     "null": true,
+     "key": "",
+     "note": "Lý do hủy"
+    },
+    {
+     "name": "created_by",
+     "type": "text",
+     "null": true,
+     "key": "FK → accounts",
+     "note": "Người tạo"
+    },
+    {
+     "name": "created_at",
+     "type": "timestamptz",
+     "null": false,
+     "key": "",
+     "note": "Lúc tạo"
+    },
+    {
+     "name": "updated_at",
+     "type": "timestamptz",
+     "null": false,
+     "key": "",
+     "note": "Lúc sửa gần nhất"
+    },
+    {
+     "name": "scheduled_at",
+     "type": "timestamptz",
+     "null": false,
+     "key": "",
+     "note": "Lúc đặt hoặc đổi gần nhất, để tính nhắc hẹn"
+    },
+    {
+     "name": "checked_in_at",
+     "type": "timestamptz",
+     "null": true,
+     "key": "",
+     "note": "Lúc check-in"
+    },
+    {
+     "name": "started_at",
+     "type": "timestamptz",
+     "null": true,
+     "key": "",
+     "note": "Lúc bắt đầu khám"
+    },
+    {
+     "name": "completed_at",
+     "type": "timestamptz",
+     "null": true,
+     "key": "",
+     "note": "Lúc khám xong"
+    },
+    {
+     "name": "cancelled_at",
+     "type": "timestamptz",
+     "null": true,
+     "key": "",
+     "note": "Lúc hủy"
+    },
+    {
+     "name": "needs_action_reason",
+     "type": "enum",
+     "null": true,
+     "key": "",
+     "note": "doctor_leave, holiday, shift_removed, doctor_inactive"
+    },
+    {
+     "name": "needs_action_at",
+     "type": "timestamptz",
+     "null": true,
+     "key": "",
+     "note": "Lúc đánh dấu cần xử lý"
+    },
+    {
+     "name": "no_show_excused_at",
+     "type": "timestamptz",
+     "null": true,
+     "key": "",
+     "note": "Lúc bỏ tính lần vắng này"
+    }
+   ]
+  },
+  {
+   "name": "slot_claims",
+   "group": "Đặt lịch",
+   "purpose": "Ai đang chiếm một ô giờ; khóa chính chống trùng lịch",
+   "columns": [
+    {
+     "name": "doctor_id",
+     "type": "text",
+     "null": false,
+     "key": "PK, FK → doctors",
+     "note": "Bác sĩ"
+    },
+    {
+     "name": "starts_at",
+     "type": "timestamptz",
+     "null": false,
+     "key": "PK",
+     "note": "Ô giờ, bội số 15 phút"
+    },
+    {
+     "name": "hold_id",
+     "type": "text",
+     "null": false,
+     "key": "U",
+     "note": "Mã giữ chỗ"
+    },
+    {
+     "name": "account_id",
+     "type": "text",
+     "null": true,
+     "key": "FK → accounts",
+     "note": "Tài khoản giữ; tối đa một giữ chỗ còn hạn"
+    },
+    {
+     "name": "appointment_id",
+     "type": "text",
+     "null": true,
+     "key": "FK → appointments",
+     "note": "Lịch đã đặt vào ô này"
+    },
+    {
+     "name": "for_appointment_id",
+     "type": "text",
+     "null": true,
+     "key": "FK → appointments",
+     "note": "Giữ để đổi lịch này"
+    },
+    {
+     "name": "expires_at",
+     "type": "timestamptz",
+     "null": true,
+     "key": "",
+     "note": "Trống là đã đặt, có giá trị là đang giữ"
+    },
+    {
+     "name": "created_at",
+     "type": "timestamptz",
+     "null": false,
+     "key": "",
+     "note": "Lúc tạo"
+    }
+   ]
+  },
+  {
+   "name": "appointment_events",
+   "group": "Đặt lịch",
+   "purpose": "Lịch sử đổi trạng thái của lịch",
+   "columns": [
+    {
+     "name": "id",
+     "type": "text",
+     "null": false,
+     "key": "PK",
+     "note": "Mã sự kiện"
+    },
+    {
+     "name": "appointment_id",
+     "type": "text",
+     "null": false,
+     "key": "FK → appointments",
+     "note": "Lịch hẹn"
+    },
+    {
+     "name": "type",
+     "type": "enum",
+     "null": false,
+     "key": "",
+     "note": "created, rescheduled, cancelled, checked_in, started, completed, no_show"
+    },
+    {
+     "name": "from_status",
+     "type": "enum",
+     "null": true,
+     "key": "",
+     "note": "Trạng thái trước"
+    },
+    {
+     "name": "to_status",
+     "type": "enum",
+     "null": false,
+     "key": "",
+     "note": "Trạng thái sau"
+    },
+    {
+     "name": "actor_id",
+     "type": "text",
+     "null": true,
+     "key": "FK → accounts",
+     "note": "Người thực hiện"
+    },
+    {
+     "name": "actor_role",
+     "type": "enum",
+     "null": true,
+     "key": "",
+     "note": "Vai trò người thực hiện"
+    },
+    {
+     "name": "hold_id",
+     "type": "text",
+     "null": true,
+     "key": "U",
+     "note": "Giữ chỗ dùng khi đổi lịch, chống đổi hai lần"
+    },
+    {
+     "name": "data",
+     "type": "jsonb",
+     "null": false,
+     "key": "",
+     "note": "Dữ liệu kèm: giờ cũ, giờ mới, lý do"
+    },
+    {
+     "name": "at",
+     "type": "timestamptz",
+     "null": false,
+     "key": "",
+     "note": "Thời điểm"
+    }
+   ]
+  },
+  {
+   "name": "booking_counters",
+   "group": "Đặt lịch",
+   "purpose": "Số thứ tự sinh mã lịch theo ngày",
+   "columns": [
+    {
+     "name": "date",
+     "type": "date",
+     "null": false,
+     "key": "PK",
+     "note": "Ngày khám"
+    },
+    {
+     "name": "last_no",
+     "type": "integer",
+     "null": false,
+     "key": "",
+     "note": "Số cuối đã cấp"
+    }
+   ]
+  },
+  {
+   "name": "appointment_services",
+   "group": "Khám, thu phí, đánh giá",
+   "purpose": "Dịch vụ bác sĩ ghi đã làm, chụp tên và giá",
+   "columns": [
+    {
+     "name": "id",
+     "type": "text",
+     "null": false,
+     "key": "PK",
+     "note": "Mã dòng"
+    },
+    {
+     "name": "appointment_id",
+     "type": "text",
+     "null": false,
+     "key": "FK → appointments",
+     "note": "Lịch hẹn"
+    },
+    {
+     "name": "service_code",
+     "type": "text",
+     "null": false,
+     "key": "",
+     "note": "Mã dịch vụ lúc ghi (không khóa ngoại)"
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "null": false,
+     "key": "",
+     "note": "Tên lúc ghi"
+    },
+    {
+     "name": "price",
+     "type": "integer",
+     "null": false,
+     "key": "",
+     "note": "Giá lúc ghi"
+    },
+    {
+     "name": "quantity",
+     "type": "integer",
+     "null": false,
+     "key": "",
+     "note": "Số lượng, lớn hơn 0"
+    },
+    {
+     "name": "created_by",
+     "type": "text",
+     "null": true,
+     "key": "FK → accounts",
+     "note": "Bác sĩ ghi"
+    },
+    {
+     "name": "created_at",
+     "type": "timestamptz",
+     "null": false,
+     "key": "",
+     "note": "Lúc ghi"
+    }
+   ]
+  },
+  {
+   "name": "visit_results",
+   "group": "Khám, thu phí, đánh giá",
+   "purpose": "Kết quả khám và đơn thuốc người bệnh xem được",
+   "columns": [
+    {
+     "name": "appointment_id",
+     "type": "text",
+     "null": false,
+     "key": "PK, FK → appointments",
+     "note": "Lịch hẹn, mỗi lịch một kết quả"
+    },
+    {
+     "name": "diagnosis",
+     "type": "text",
+     "null": false,
+     "key": "",
+     "note": "Chẩn đoán"
+    },
+    {
+     "name": "advice",
+     "type": "text",
+     "null": false,
+     "key": "",
+     "note": "Lời dặn"
+    },
+    {
+     "name": "prescription",
+     "type": "jsonb",
+     "null": false,
+     "key": "",
+     "note": "Đơn thuốc: tên, liều, số lượng, cách dùng"
+    },
+    {
+     "name": "updated_by",
+     "type": "text",
+     "null": true,
+     "key": "FK → accounts",
+     "note": "Bác sĩ sửa gần nhất"
+    },
+    {
+     "name": "updated_at",
+     "type": "timestamptz",
+     "null": false,
+     "key": "",
+     "note": "Lúc sửa"
+    }
+   ]
+  },
+  {
+   "name": "payments",
+   "group": "Khám, thu phí, đánh giá",
+   "purpose": "Phiếu thu; mỗi lịch tối đa một phiếu chờ hoặc đã thu",
+   "columns": [
+    {
+     "name": "id",
+     "type": "text",
+     "null": false,
+     "key": "PK",
+     "note": "Mã phiếu"
+    },
+    {
+     "name": "appointment_id",
+     "type": "text",
+     "null": false,
+     "key": "FK → appointments",
+     "note": "Lịch hẹn"
+    },
+    {
+     "name": "items",
+     "type": "jsonb",
+     "null": false,
+     "key": "",
+     "note": "Các dòng phí chụp lúc lập"
+    },
+    {
+     "name": "amount",
+     "type": "integer",
+     "null": false,
+     "key": "",
+     "note": "Số tiền trên phiếu"
+    },
+    {
+     "name": "charge_amount",
+     "type": "integer",
+     "null": false,
+     "key": "",
+     "note": "Số tiền mã QR thu thật"
+    },
+    {
+     "name": "method",
+     "type": "enum",
+     "null": false,
+     "key": "",
+     "note": "cash, qr"
+    },
+    {
+     "name": "status",
+     "type": "enum",
+     "null": false,
+     "key": "",
+     "note": "pending, paid, cancelled, expired"
+    },
+    {
+     "name": "note",
+     "type": "text",
+     "null": true,
+     "key": "",
+     "note": "Ghi chú, lý do hủy"
+    },
+    {
+     "name": "order_code",
+     "type": "bigint",
+     "null": true,
+     "key": "U",
+     "note": "Mã đơn gửi payOS"
+    },
+    {
+     "name": "payment_link_id",
+     "type": "text",
+     "null": true,
+     "key": "",
+     "note": "Mã liên kết payOS"
+    },
+    {
+     "name": "qr_code",
+     "type": "text",
+     "null": true,
+     "key": "",
+     "note": "Chuỗi mã QR"
+    },
+    {
+     "name": "bin",
+     "type": "text",
+     "null": true,
+     "key": "",
+     "note": "Mã ngân hàng nhận"
+    },
+    {
+     "name": "account_number",
+     "type": "text",
+     "null": true,
+     "key": "",
+     "note": "Số tài khoản nhận"
+    },
+    {
+     "name": "account_name",
+     "type": "text",
+     "null": true,
+     "key": "",
+     "note": "Tên tài khoản nhận"
+    },
+    {
+     "name": "description",
+     "type": "text",
+     "null": true,
+     "key": "",
+     "note": "Nội dung chuyển khoản"
+    },
+    {
+     "name": "expires_at",
+     "type": "timestamptz",
+     "null": true,
+     "key": "",
+     "note": "Hạn mã QR, theo giờ thật"
+    },
+    {
+     "name": "checked_at",
+     "type": "timestamptz",
+     "null": true,
+     "key": "",
+     "note": "Lần hỏi payOS gần nhất"
+    },
+    {
+     "name": "paid_at",
+     "type": "timestamptz",
+     "null": true,
+     "key": "",
+     "note": "Lúc thu"
+    },
+    {
+     "name": "created_by",
+     "type": "text",
+     "null": true,
+     "key": "FK → accounts",
+     "note": "Lễ tân lập"
+    },
+    {
+     "name": "created_at",
+     "type": "timestamptz",
+     "null": false,
+     "key": "",
+     "note": "Lúc lập"
+    }
+   ]
+  },
+  {
+   "name": "reviews",
+   "group": "Khám, thu phí, đánh giá",
+   "purpose": "Đánh giá bác sĩ, phải duyệt mới hiện",
+   "columns": [
+    {
+     "name": "id",
+     "type": "text",
+     "null": false,
+     "key": "PK",
+     "note": "Mã đánh giá"
+    },
+    {
+     "name": "doctor_id",
+     "type": "text",
+     "null": false,
+     "key": "FK → doctors",
+     "note": "Bác sĩ"
+    },
+    {
+     "name": "appointment_id",
+     "type": "text",
+     "null": true,
+     "key": "FK → appointments, U",
+     "note": "Lịch được đánh giá, mỗi lịch một lần"
+    },
+    {
+     "name": "account_id",
+     "type": "text",
+     "null": true,
+     "key": "FK → accounts",
+     "note": "Người đánh giá"
+    },
+    {
+     "name": "rating",
+     "type": "integer",
+     "null": false,
+     "key": "",
+     "note": "1 đến 5 sao"
+    },
+    {
+     "name": "criteria",
+     "type": "jsonb",
+     "null": false,
+     "key": "",
+     "note": "Bốn tiêu chí"
+    },
+    {
+     "name": "comment",
+     "type": "text",
+     "null": false,
+     "key": "",
+     "note": "Nhận xét"
+    },
+    {
+     "name": "author_label",
+     "type": "text",
+     "null": false,
+     "key": "",
+     "note": "Tên hiển thị đã rút gọn"
+    },
+    {
+     "name": "visit_date",
+     "type": "date",
+     "null": false,
+     "key": "",
+     "note": "Ngày khám"
+    },
+    {
+     "name": "status",
+     "type": "enum",
+     "null": false,
+     "key": "",
+     "note": "pending, approved, hidden"
+    },
+    {
+     "name": "moderated_by",
+     "type": "text",
+     "null": true,
+     "key": "FK → accounts",
+     "note": "Người duyệt"
+    },
+    {
+     "name": "moderated_at",
+     "type": "timestamptz",
+     "null": true,
+     "key": "",
+     "note": "Lúc duyệt"
+    },
+    {
+     "name": "created_at",
+     "type": "timestamptz",
+     "null": false,
+     "key": "",
+     "note": "Lúc gửi"
+    }
+   ]
+  },
+  {
+   "name": "outbox",
+   "group": "Thông báo và hệ thống",
+   "purpose": "Thư chờ gửi và đã gửi",
+   "columns": [
+    {
+     "name": "id",
+     "type": "text",
+     "null": false,
+     "key": "PK",
+     "note": "Mã thư"
+    },
+    {
+     "name": "kind",
+     "type": "enum",
+     "null": false,
+     "key": "",
+     "note": "Loại thư"
+    },
+    {
+     "name": "to_email",
+     "type": "text",
+     "null": false,
+     "key": "",
+     "note": "Người nhận"
+    },
+    {
+     "name": "subject",
+     "type": "text",
+     "null": false,
+     "key": "",
+     "note": "Tiêu đề"
+    },
+    {
+     "name": "html",
+     "type": "text",
+     "null": false,
+     "key": "",
+     "note": "Nội dung HTML"
+    },
+    {
+     "name": "text",
+     "type": "text",
+     "null": false,
+     "key": "",
+     "note": "Nội dung chữ"
+    },
+    {
+     "name": "dedupe_key",
+     "type": "text",
+     "null": false,
+     "key": "U",
+     "note": "Khóa chống gửi trùng"
+    },
+    {
+     "name": "status",
+     "type": "enum",
+     "null": false,
+     "key": "",
+     "note": "pending, sent, failed"
+    },
+    {
+     "name": "attempts",
+     "type": "integer",
+     "null": false,
+     "key": "",
+     "note": "Số lần đã thử"
+    },
+    {
+     "name": "next_attempt_at",
+     "type": "timestamptz",
+     "null": false,
+     "key": "",
+     "note": "Lần thử tiếp"
+    },
+    {
+     "name": "sent_at",
+     "type": "timestamptz",
+     "null": true,
+     "key": "",
+     "note": "Lúc gửi"
+    },
+    {
+     "name": "is_secret",
+     "type": "boolean",
+     "null": false,
+     "key": "",
+     "note": "Thư chứa mã bí mật (OTP)"
+    },
+    {
+     "name": "account_id",
+     "type": "text",
+     "null": true,
+     "key": "FK → accounts",
+     "note": "Tài khoản liên quan"
+    },
+    {
+     "name": "appointment_id",
+     "type": "text",
+     "null": true,
+     "key": "FK → appointments",
+     "note": "Lịch liên quan"
+    },
+    {
+     "name": "created_at",
+     "type": "timestamptz",
+     "null": false,
+     "key": "",
+     "note": "Lúc tạo"
+    }
+   ]
+  },
+  {
+   "name": "notifications",
+   "group": "Thông báo và hệ thống",
+   "purpose": "Thông báo trong ứng dụng",
+   "columns": [
+    {
+     "name": "id",
+     "type": "text",
+     "null": false,
+     "key": "PK",
+     "note": "Mã thông báo"
+    },
+    {
+     "name": "account_id",
+     "type": "text",
+     "null": false,
+     "key": "FK → accounts",
+     "note": "Người nhận"
+    },
+    {
+     "name": "kind",
+     "type": "text",
+     "null": false,
+     "key": "",
+     "note": "Loại"
+    },
+    {
+     "name": "title",
+     "type": "text",
+     "null": false,
+     "key": "",
+     "note": "Tiêu đề"
+    },
+    {
+     "name": "body",
+     "type": "text",
+     "null": false,
+     "key": "",
+     "note": "Nội dung"
+    },
+    {
+     "name": "link",
+     "type": "text",
+     "null": true,
+     "key": "",
+     "note": "Đường dẫn mở kèm"
+    },
+    {
+     "name": "dedupe_key",
+     "type": "text",
+     "null": false,
+     "key": "U",
+     "note": "Khóa chống báo trùng"
+    },
+    {
+     "name": "read_at",
+     "type": "timestamptz",
+     "null": true,
+     "key": "",
+     "note": "Lúc đọc"
+    },
+    {
+     "name": "created_at",
+     "type": "timestamptz",
+     "null": false,
+     "key": "",
+     "note": "Lúc tạo"
+    }
+   ]
+  },
+  {
+   "name": "audit_logs",
+   "group": "Thông báo và hệ thống",
+   "purpose": "Nhật ký thao tác và xem dữ liệu nhạy cảm",
+   "columns": [
+    {
+     "name": "id",
+     "type": "text",
+     "null": false,
+     "key": "PK",
+     "note": "Mã dòng"
+    },
+    {
+     "name": "actor_id",
+     "type": "text",
+     "null": false,
+     "key": "",
+     "note": "Người làm; không khóa ngoại để giữ nhật ký khi xóa tài khoản"
+    },
+    {
+     "name": "actor_role",
+     "type": "enum",
+     "null": false,
+     "key": "",
+     "note": "Vai trò"
+    },
+    {
+     "name": "action",
+     "type": "text",
+     "null": false,
+     "key": "",
+     "note": "Hành động"
+    },
+    {
+     "name": "entity",
+     "type": "text",
+     "null": false,
+     "key": "",
+     "note": "Loại đối tượng"
+    },
+    {
+     "name": "entity_id",
+     "type": "text",
+     "null": false,
+     "key": "",
+     "note": "Mã đối tượng"
+    },
+    {
+     "name": "detail",
+     "type": "jsonb",
+     "null": true,
+     "key": "",
+     "note": "Giá trị cũ, mới, lý do; không ghi thông tin cá nhân"
+    },
+    {
+     "name": "created_at",
+     "type": "timestamptz",
+     "null": false,
+     "key": "",
+     "note": "Thời điểm"
+    }
+   ]
+  },
+  {
+   "name": "kb_documents",
+   "group": "Trợ lý AI",
+   "purpose": "Tài liệu tri thức và bài cẩm nang",
+   "columns": [
+    {
+     "name": "id",
+     "type": "text",
+     "null": false,
+     "key": "PK",
+     "note": "Mã tài liệu"
+    },
+    {
+     "name": "title",
+     "type": "text",
+     "null": false,
+     "key": "",
+     "note": "Tiêu đề"
+    },
+    {
+     "name": "kind",
+     "type": "enum",
+     "null": false,
+     "key": "",
+     "note": "policy, regulation, process, guide, article"
+    },
+    {
+     "name": "status",
+     "type": "enum",
+     "null": false,
+     "key": "",
+     "note": "approved, needs_check, unreviewed"
+    },
+    {
+     "name": "ai_use",
+     "type": "enum",
+     "null": false,
+     "key": "",
+     "note": "cite, cite_with_notice, link_only, none"
+    },
+    {
+     "name": "source_label",
+     "type": "text",
+     "null": false,
+     "key": "",
+     "note": "Nhãn nguồn"
+    },
+    {
+     "name": "sources",
+     "type": "jsonb",
+     "null": false,
+     "key": "",
+     "note": "Danh sách nguồn"
+    },
+    {
+     "name": "summary",
+     "type": "text",
+     "null": false,
+     "key": "",
+     "note": "Tóm tắt"
+    },
+    {
+     "name": "body_md",
+     "type": "text",
+     "null": false,
+     "key": "",
+     "note": "Nội dung Markdown"
+    },
+    {
+     "name": "slug",
+     "type": "text",
+     "null": true,
+     "key": "U",
+     "note": "Đường dẫn bài cẩm nang"
+    },
+    {
+     "name": "department_id",
+     "type": "text",
+     "null": true,
+     "key": "FK → departments",
+     "note": "Khoa liên quan"
+    },
+    {
+     "name": "read_minutes",
+     "type": "integer",
+     "null": true,
+     "key": "",
+     "note": "Số phút đọc"
+    },
+    {
+     "name": "image_url",
+     "type": "text",
+     "null": true,
+     "key": "",
+     "note": "Ảnh bài"
+    },
+    {
+     "name": "updated_at",
+     "type": "timestamptz",
+     "null": false,
+     "key": "",
+     "note": "Lúc sửa"
+    },
+    {
+     "name": "updated_by",
+     "type": "text",
+     "null": true,
+     "key": "FK → accounts",
+     "note": "Người sửa"
+    }
+   ]
+  },
+  {
+   "name": "kb_chunks",
+   "group": "Trợ lý AI",
+   "purpose": "Đoạn cắt từ tài liệu để tìm kiếm",
+   "columns": [
+    {
+     "name": "id",
+     "type": "text",
+     "null": false,
+     "key": "PK",
+     "note": "Mã đoạn"
+    },
+    {
+     "name": "document_id",
+     "type": "text",
+     "null": false,
+     "key": "FK → kb_documents",
+     "note": "Tài liệu"
+    },
+    {
+     "name": "position",
+     "type": "integer",
+     "null": false,
+     "key": "",
+     "note": "Thứ tự"
+    },
+    {
+     "name": "heading",
+     "type": "text",
+     "null": false,
+     "key": "",
+     "note": "Tiêu đề mục"
+    },
+    {
+     "name": "content",
+     "type": "text",
+     "null": false,
+     "key": "",
+     "note": "Nội dung đoạn"
+    },
+    {
+     "name": "search_text",
+     "type": "text",
+     "null": false,
+     "key": "",
+     "note": "Chuỗi không dấu cho BM25"
+    },
+    {
+     "name": "ai_use",
+     "type": "enum",
+     "null": false,
+     "key": "",
+     "note": "Mức AI được dùng"
+    },
+    {
+     "name": "embedding",
+     "type": "vector(384)",
+     "null": true,
+     "key": "",
+     "note": "Vector ngữ nghĩa; trống khi không có mô hình"
+    }
+   ]
+  },
+  {
+   "name": "conversations",
+   "group": "Trợ lý AI",
+   "purpose": "Cuộc trò chuyện với trợ lý",
+   "columns": [
+    {
+     "name": "id",
+     "type": "text",
+     "null": false,
+     "key": "PK",
+     "note": "Mã hội thoại"
+    },
+    {
+     "name": "account_id",
+     "type": "text",
+     "null": true,
+     "key": "FK → accounts",
+     "note": "Tài khoản chủ"
+    },
+    {
+     "name": "guest_id",
+     "type": "text",
+     "null": true,
+     "key": "",
+     "note": "Định danh khách (cookie)"
+    },
+    {
+     "name": "title",
+     "type": "text",
+     "null": false,
+     "key": "",
+     "note": "Tiêu đề"
+    },
+    {
+     "name": "triage_level",
+     "type": "enum",
+     "null": false,
+     "key": "",
+     "note": "normal, yellow, red"
+    },
+    {
+     "name": "triage_pending",
+     "type": "boolean",
+     "null": false,
+     "key": "",
+     "note": "Đang chờ trả lời câu hỏi an toàn"
+    },
+    {
+     "name": "state",
+     "type": "jsonb",
+     "null": false,
+     "key": "",
+     "note": "Trạng thái hội thoại"
+    },
+    {
+     "name": "engine",
+     "type": "enum",
+     "null": false,
+     "key": "",
+     "note": "basic, claude"
+    },
+    {
+     "name": "model",
+     "type": "text",
+     "null": true,
+     "key": "",
+     "note": "Mô hình Claude đã ghim"
+    },
+    {
+     "name": "prompt_version",
+     "type": "text",
+     "null": false,
+     "key": "",
+     "note": "Phiên bản lời nhắc"
+    },
+    {
+     "name": "created_at",
+     "type": "timestamptz",
+     "null": false,
+     "key": "",
+     "note": "Lúc tạo"
+    },
+    {
+     "name": "updated_at",
+     "type": "timestamptz",
+     "null": false,
+     "key": "",
+     "note": "Lúc có tin mới"
+    }
+   ]
+  },
+  {
+   "name": "messages",
+   "group": "Trợ lý AI",
+   "purpose": "Tin nhắn, đã che dữ liệu cá nhân",
+   "columns": [
+    {
+     "name": "id",
+     "type": "text",
+     "null": false,
+     "key": "PK",
+     "note": "Mã tin"
+    },
+    {
+     "name": "conversation_id",
+     "type": "text",
+     "null": false,
+     "key": "FK → conversations",
+     "note": "Hội thoại"
+    },
+    {
+     "name": "seq",
+     "type": "integer",
+     "null": false,
+     "key": "",
+     "note": "Thứ tự trong hội thoại"
+    },
+    {
+     "name": "role",
+     "type": "enum",
+     "null": false,
+     "key": "",
+     "note": "user, assistant"
+    },
+    {
+     "name": "content",
+     "type": "text",
+     "null": false,
+     "key": "",
+     "note": "Nội dung đã che"
+    },
+    {
+     "name": "payload",
+     "type": "jsonb",
+     "null": false,
+     "key": "",
+     "note": "Thẻ, nguồn, cảnh báo kèm tin"
+    },
+    {
+     "name": "raw_content",
+     "type": "jsonb",
+     "null": true,
+     "key": "",
+     "note": "Khối trả lời gốc của Claude"
+    },
+    {
+     "name": "client_message_id",
+     "type": "text",
+     "null": true,
+     "key": "",
+     "note": "Mã do web sinh, chống gửi trùng"
+    },
+    {
+     "name": "engine",
+     "type": "enum",
+     "null": true,
+     "key": "",
+     "note": "Chế độ đã trả lời"
+    },
+    {
+     "name": "stop_reason",
+     "type": "text",
+     "null": true,
+     "key": "",
+     "note": "Lý do dừng"
+    },
+    {
+     "name": "created_at",
+     "type": "timestamptz",
+     "null": false,
+     "key": "",
+     "note": "Lúc tạo"
+    }
+   ]
+  },
+  {
+   "name": "tool_logs",
+   "group": "Trợ lý AI",
+   "purpose": "Nhật ký gọi công cụ của trợ lý",
+   "columns": [
+    {
+     "name": "id",
+     "type": "text",
+     "null": false,
+     "key": "PK",
+     "note": "Mã dòng"
+    },
+    {
+     "name": "conversation_id",
+     "type": "text",
+     "null": false,
+     "key": "FK → conversations",
+     "note": "Hội thoại"
+    },
+    {
+     "name": "message_id",
+     "type": "text",
+     "null": true,
+     "key": "",
+     "note": "Tin trả lời liên quan (không khóa ngoại)"
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "null": false,
+     "key": "",
+     "note": "Tên công cụ"
+    },
+    {
+     "name": "input",
+     "type": "jsonb",
+     "null": false,
+     "key": "",
+     "note": "Đầu vào"
+    },
+    {
+     "name": "output",
+     "type": "jsonb",
+     "null": false,
+     "key": "",
+     "note": "Đầu ra"
+    },
+    {
+     "name": "ok",
+     "type": "boolean",
+     "null": false,
+     "key": "",
+     "note": "Thành công"
+    },
+    {
+     "name": "error_code",
+     "type": "text",
+     "null": true,
+     "key": "",
+     "note": "Mã lỗi"
+    },
+    {
+     "name": "latency_ms",
+     "type": "integer",
+     "null": false,
+     "key": "",
+     "note": "Thời gian chạy"
+    },
+    {
+     "name": "created_at",
+     "type": "timestamptz",
+     "null": false,
+     "key": "",
+     "note": "Lúc gọi"
+    }
+   ]
+  },
+  {
+   "name": "ai_usage",
+   "group": "Trợ lý AI",
+   "purpose": "Token và chi phí Claude, giữ lại khi xóa hội thoại",
+   "columns": [
+    {
+     "name": "id",
+     "type": "text",
+     "null": false,
+     "key": "PK",
+     "note": "Mã dòng"
+    },
+    {
+     "name": "conversation_id",
+     "type": "text",
+     "null": true,
+     "key": "FK → conversations",
+     "note": "Hội thoại"
+    },
+    {
+     "name": "account_id",
+     "type": "text",
+     "null": true,
+     "key": "FK → accounts",
+     "note": "Tài khoản"
+    },
+    {
+     "name": "model",
+     "type": "text",
+     "null": false,
+     "key": "",
+     "note": "Mô hình"
+    },
+    {
+     "name": "input_tokens",
+     "type": "integer",
+     "null": false,
+     "key": "",
+     "note": "Token vào"
+    },
+    {
+     "name": "output_tokens",
+     "type": "integer",
+     "null": false,
+     "key": "",
+     "note": "Token ra"
+    },
+    {
+     "name": "cache_read_tokens",
+     "type": "integer",
+     "null": false,
+     "key": "",
+     "note": "Token đọc từ bộ đệm"
+    },
+    {
+     "name": "cache_write_tokens",
+     "type": "integer",
+     "null": false,
+     "key": "",
+     "note": "Token ghi bộ đệm"
+    },
+    {
+     "name": "cost_usd",
+     "type": "numeric(10,6)",
+     "null": false,
+     "key": "",
+     "note": "Chi phí USD"
+    },
+    {
+     "name": "status",
+     "type": "enum",
+     "null": false,
+     "key": "",
+     "note": "reserved, settled, failed"
+    },
+    {
+     "name": "created_at",
+     "type": "timestamptz",
+     "null": false,
+     "key": "",
+     "note": "Lúc ghi"
+    }
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "code": "BR-02",
+   "rule": "Sửa: giới hạn OTP",
+   "value": "6 số, hạn 10 phút, gửi lại sau 60 giây; 5 mã mỗi giờ theo email kèm IP, 15 theo email; sai 5 lần (email kèm IP) hoặc tổng 15 lần thì khóa 15 phút"
+  },
+  {
+   "code": "BR-04",
+   "rule": "Sửa: chống dò mật khẩu",
+   "value": "Trong 15 phút: 5 lần sai theo email kèm IP, 30 lần theo email"
+  },
+  {
+   "code": "BR-08",
+   "rule": "Sửa: đồng ý khi đăng ký",
+   "value": "Hai ô riêng (điều khoản, dữ liệu sức khỏe), phiên bản 2026-12-31, mỗi lần đồng ý hay rút ghi một dòng"
+  },
+  {
+   "code": "BR-20",
+   "rule": "Sửa: hạn đổi, hủy",
+   "value": "Trước ít nhất 4 giờ (CĐ); lịch đang cần xử lý thì không xét hạn và số lần đổi"
+  },
+  {
+   "code": "BR-47",
+   "rule": "Sửa: lễ tân hủy hộ",
+   "value": "Lịch Đã xác nhận hoặc Đã đến; bắt buộc ghi lý do"
+  },
+  {
+   "code": "BR-50",
+   "rule": "Thời điểm thu phí",
+   "value": "Chỉ lịch Đã khám; không có hoàn tiền; trợ lý AI không có công cụ thanh toán"
+  },
+  {
+   "code": "BR-51",
+   "rule": "Dịch vụ bác sĩ ghi",
+   "value": "Khi đang khám, hoặc đã khám mà chưa có phiếu chờ hay đã thu; không chọn nhóm Khám bệnh; số lượng 1 đến 20"
+  },
+  {
+   "code": "BR-52",
+   "rule": "Tính tiền phiếu thu",
+   "value": "Máy chủ tính: phí khám lúc đặt cộng dịch vụ; dịch vụ giá “từ” chỉ được nhập cao hơn"
+  },
+  {
+   "code": "BR-53",
+   "rule": "Thu phí lịch BHYT",
+   "value": "Nhập số tiền người bệnh trả, không lớn hơn tổng phiếu, kèm ghi chú"
+  },
+  {
+   "code": "BR-54",
+   "rule": "Một phiếu hiệu lực",
+   "value": "Mỗi lịch tối đa một phiếu chờ hoặc đã thu"
+  },
+  {
+   "code": "BR-55",
+   "rule": "Mã QR",
+   "value": "Hạn 15 phút theo giờ thật; chỉ ghi đã thu khi payOS báo PAID và đủ tiền; không webhook"
+  },
+  {
+   "code": "BR-56",
+   "rule": "Trả thiếu hoặc tiền về muộn",
+   "value": "Ghi số đã nhận để đối soát; không hủy được mã khi khách đã trả một phần"
+  },
+  {
+   "code": "BR-57",
+   "rule": "Hủy phiếu đã thu",
+   "value": "Chỉ phiếu tiền mặt thu trong ngày, lý do 3 đến 300 ký tự"
+  },
+  {
+   "code": "BR-58",
+   "rule": "Doanh thu",
+   "value": "Tính theo ngày thu, 1 đến 90 ngày; phiếu đã hủy không tính vào tổng"
+  },
+  {
+   "code": "BR-59",
+   "rule": "Sửa kết quả khám",
+   "value": "Bác sĩ của lịch; khi đang khám hoặc trong 24 giờ sau khi hoàn thành; bỏ trống hết thì xóa"
+  },
+  {
+   "code": "BR-60",
+   "rule": "Người bệnh xem kết quả",
+   "value": "Chỉ lịch của tài khoản mình, đã khám xong; ghi chú nội bộ của bác sĩ không hiển thị"
+  },
+  {
+   "code": "BR-61",
+   "rule": "Lịch sử khám cho bác sĩ",
+   "value": "Tối đa 10 lần khám xong trước đó với chính bác sĩ đang xem; có ghi nhật ký"
+  },
+  {
+   "code": "BR-62",
+   "rule": "Nối hồ sơ",
+   "value": "Lễ tân gửi, quản trị viên duyệt; mỗi hồ sơ một yêu cầu chờ; tài khoản chưa quá số hồ sơ tối đa"
+  },
+  {
+   "code": "BR-63",
+   "rule": "Gỡ hồ sơ nối nhầm",
+   "value": "Lễ tân chỉ gỡ được hồ sơ do quầy nối"
+  },
+  {
+   "code": "BR-64",
+   "rule": "Sửa hồ sơ tại quầy",
+   "value": "Lễ tân chỉ sửa hồ sơ chưa thuộc tài khoản"
+  },
+  {
+   "code": "BR-65",
+   "rule": "Đánh vắng nhầm",
+   "value": "Đưa về Đã đến chỉ trong ngày hẹn; bỏ tính vắng thì lần đó không tính vào khóa; bắt buộc lý do 3 đến 500 ký tự"
+  },
+  {
+   "code": "BR-66",
+   "rule": "Lịch cần xử lý",
+   "value": "Đánh dấu khi ngày nghỉ, ngày lễ, bỏ ca, ngừng khám; không tính vắng, không nhắc; hoàn tác thì gỡ dấu và báo"
+  },
+  {
+   "code": "BR-67",
+   "rule": "Báo giờ khám sớm",
+   "value": "Chỉ lịch Đã xác nhận đã bật; tối đa một thông báo mỗi lịch mỗi ngày; giờ trống cách ít nhất 24 giờ; không tự đổi lịch"
+  },
+  {
+   "code": "BR-68",
+   "rule": "Giới hạn theo IP",
+   "value": "Gửi mã, đăng ký 60 lần mỗi giờ; chat của khách 100 lần mỗi giờ (cấu hình được)"
+  },
+  {
+   "code": "BR-69",
+   "rule": "Hạn mật khẩu tạm",
+   "value": "72 giờ; quá hạn phải cấp lại"
+  },
+  {
+   "code": "BR-70",
+   "rule": "Người bệnh tự xóa tài khoản",
+   "value": "Phải không còn lịch chưa khám và không bị khóa đặt lịch; ẩn danh dữ liệu, giữ lịch đã khám và phiếu thu"
+  }
+ ],
+ "requirements": {
+  "functional": [
+   {
+    "code": "F-01",
+    "name": "Ghi dịch vụ đã làm",
+    "actor": "Bác sĩ",
+    "page": "/bs"
+   },
+   {
+    "code": "F-02",
+    "name": "Ghi kết quả khám và đơn thuốc",
+    "actor": "Bác sĩ",
+    "page": "/bs"
+   },
+   {
+    "code": "F-03",
+    "name": "Xem các lần khám trước của người bệnh",
+    "actor": "Bác sĩ",
+    "page": "/bs"
+   },
+   {
+    "code": "F-04",
+    "name": "Lập phiếu thu tiền mặt hoặc QR, hủy mã QR",
+    "actor": "Lễ tân",
+    "page": "/le-tan/thu-phi"
+   },
+   {
+    "code": "F-05",
+    "name": "Hủy phiếu tiền mặt thu nhầm",
+    "actor": "Lễ tân",
+    "page": "/le-tan/thu-phi"
+   },
+   {
+    "code": "F-06",
+    "name": "Đối soát trạng thái QR",
+    "actor": "Tiến trình nền",
+    "page": "Chạy tự động"
+   },
+   {
+    "code": "F-07",
+    "name": "Xem doanh thu và phiếu đã hủy",
+    "actor": "Quản trị viên",
+    "page": "/quan-tri"
+   },
+   {
+    "code": "F-08",
+    "name": "Xem phiếu thu của lịch",
+    "actor": "Bệnh nhân",
+    "page": "/tai-khoan/lich-hen/[ma]"
+   },
+   {
+    "code": "F-09",
+    "name": "Xem kết quả khám và đơn thuốc",
+    "actor": "Bệnh nhân",
+    "page": "/tai-khoan/lich-hen/[ma]"
+   },
+   {
+    "code": "F-10",
+    "name": "Gửi yêu cầu nối, gỡ hồ sơ",
+    "actor": "Lễ tân",
+    "page": "/le-tan/tra-cuu"
+   },
+   {
+    "code": "F-11",
+    "name": "Duyệt, từ chối yêu cầu nối hồ sơ",
+    "actor": "Quản trị viên",
+    "page": "/quan-tri/noi-ho-so"
+   },
+   {
+    "code": "F-12",
+    "name": "Sửa hồ sơ lập tại quầy, xem số điện thoại đầy đủ",
+    "actor": "Lễ tân",
+    "page": "/le-tan/tra-cuu"
+   },
+   {
+    "code": "F-13",
+    "name": "Xử lý đánh vắng nhầm",
+    "actor": "Lễ tân",
+    "page": "/le-tan"
+   },
+   {
+    "code": "F-14",
+    "name": "Xử lý lịch bị ảnh hưởng, đổi hộ",
+    "actor": "Lễ tân",
+    "page": "/le-tan/can-xu-ly"
+   },
+   {
+    "code": "F-15",
+    "name": "Bật báo giờ khám sớm",
+    "actor": "Bệnh nhân",
+    "page": "/tai-khoan/lich-hen/[ma]"
+   },
+   {
+    "code": "F-16",
+    "name": "Thêm lịch vào lịch điện thoại (tệp .ics)",
+    "actor": "Bệnh nhân",
+    "page": "/tai-khoan/lich-hen/[ma]"
+   },
+   {
+    "code": "F-17",
+    "name": "Xem lượt chờ khám của mình",
+    "actor": "Bệnh nhân",
+    "page": "/tai-khoan/lich-hen/[ma]"
+   },
+   {
+    "code": "F-18",
+    "name": "Tự xóa tài khoản",
+    "actor": "Bệnh nhân",
+    "page": "/tai-khoan/cai-dat"
+   }
+  ],
+  "non_functional": [
+   {
+    "group": "Toàn vẹn thu phí",
+    "requirement": "Không thu trùng, không mất tiền về muộn",
+    "solution": "Chỉ mục duy nhất cho phiếu hiệu lực; khóa dòng khi ghi; hỏi lại payOS và ghi số đã nhận"
+   },
+   {
+    "group": "Hiệu năng, độ tin cậy",
+    "requirement": "Dịch vụ ngoài chậm không làm nghẽn CSDL",
+    "solution": "Không gọi payOS khi đang giữ khóa; lỗi mạng trả PAYMENT_UNAVAILABLE hoặc để vòng sau"
+   },
+   {
+    "group": "Bảo mật",
+    "requirement": "Chặn dò mật khẩu, spam mã mà không để người ngoài khóa chủ tài khoản",
+    "solution": "Đếm theo email kèm IP, theo email và theo IP"
+   },
+   {
+    "group": "Riêng tư",
+    "requirement": "Theo dõi được ai đã xem dữ liệu khám",
+    "solution": "Ghi nhật ký khi xem kết quả, lịch sử khám, phiếu thu, số điện thoại đầy đủ"
+   },
+   {
+    "group": "Riêng tư",
+    "requirement": "Người bệnh lấy và xóa được dữ liệu của mình",
+    "solution": "Tải dữ liệu JSON; tự xóa tài khoản thì ẩn danh và lọc chữ tự do"
+   },
+   {
+    "group": "Triển khai",
+    "requirement": "Chạy được trên máy chủ thật an toàn",
+    "solution": "Docker Compose, HTTPS qua Caddy, CSDL ở mạng nội bộ, từ chối khóa mặc định và tài khoản mẫu"
+   }
+  ]
+ }
+}

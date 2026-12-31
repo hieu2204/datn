@@ -1,0 +1,4182 @@
+[
+ {
+  "id": "UC-01",
+  "name": "Xem thông tin bệnh viện, trang chủ",
+  "group": "Tra cứu công khai",
+  "actor": "Khách",
+  "secondary_actors": [
+   "Bệnh nhân"
+  ],
+  "goal": "Biết địa chỉ, giờ làm việc, đường dây nóng, cấp cứu và chính sách đặt lịch của bệnh viện.",
+  "preconditions": [
+   "Không có."
+  ],
+  "trigger": "Người dùng mở trang chủ hoặc trang Hỗ trợ.",
+  "main_flow": [
+   "1. Người dùng mở trang chủ.",
+   "2. Hệ thống đọc thông tin bệnh viện, số bác sĩ, số khoa, điểm đánh giá và các mức trong Cài đặt (thời gian giữ chỗ, hạn đổi hủy...).",
+   "3. Người dùng xem thông tin và chuyển tới chuyên khoa, bác sĩ, đặt lịch hoặc trợ lý."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "3a",
+    "steps": [
+     "Mở trang Hỗ trợ, Điều khoản hoặc Chính sách bảo mật để đọc nội dung tĩnh."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "2a",
+    "text": "Không tải được dữ liệu: trang hiện thông báo lỗi và nút thử lại."
+   }
+  ],
+  "postconditions": [
+   "Không thay đổi dữ liệu."
+  ],
+  "rules": [
+   "Các con số chính sách lấy từ Cài đặt, không viết cứng."
+  ],
+  "screen": "/, /ho-tro, /dieu-khoan, /bao-mat",
+  "api": [
+   "GET /hospital"
+  ],
+  "is_new": false
+ },
+ {
+  "id": "UC-02",
+  "name": "Xem chuyên khoa",
+  "group": "Tra cứu công khai",
+  "actor": "Khách",
+  "secondary_actors": [
+   "Bệnh nhân"
+  ],
+  "goal": "Tìm đúng chuyên khoa theo tên hoặc triệu chứng.",
+  "preconditions": [
+   "Không có."
+  ],
+  "trigger": "Người dùng mở mục Chuyên khoa.",
+  "main_flow": [
+   "1. Người dùng mở danh sách chuyên khoa.",
+   "2. Hệ thống hiện các khoa kèm số bác sĩ.",
+   "3. Người dùng gõ từ khóa (không dấu cũng được) để lọc.",
+   "4. Người dùng mở một khoa; hệ thống hiện mô tả, triệu chứng thường gặp, vị trí và danh sách bác sĩ."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "4a",
+    "steps": [
+     "Từ trang khoa, chọn một bác sĩ để xem hồ sơ (UC-04) hoặc đặt lịch (UC-14)."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "4a",
+    "text": "Khoa không tồn tại: NOT_FOUND."
+   }
+  ],
+  "postconditions": [
+   "Không thay đổi dữ liệu."
+  ],
+  "rules": [],
+  "screen": "/chuyen-khoa, /chuyen-khoa/[id]",
+  "api": [
+   "GET /departments",
+   "GET /departments/{id}"
+  ],
+  "is_new": false
+ },
+ {
+  "id": "UC-03",
+  "name": "Tìm và lọc bác sĩ",
+  "group": "Tra cứu công khai",
+  "actor": "Khách",
+  "secondary_actors": [
+   "Bệnh nhân"
+  ],
+  "goal": "Chọn được bác sĩ phù hợp và còn giờ trống.",
+  "preconditions": [
+   "Không có."
+  ],
+  "trigger": "Người dùng mở trang Bác sĩ.",
+  "main_flow": [
+   "1. Người dùng mở trang Bác sĩ.",
+   "2. Hệ thống hiện danh sách bác sĩ đang nhận khám kèm tối đa 5 giờ trống gần nhất.",
+   "3. Người dùng gõ tên, lọc theo khoa, ngày, buổi, học vị, giới tính, mức phí, BHYT.",
+   "4. Người dùng chọn cách sắp xếp: sớm nhất, điểm đánh giá, kinh nghiệm, phí tăng dần.",
+   "5. Hệ thống trả danh sách có phân trang."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "3a",
+    "steps": [
+     "Có chọn ngày: chỉ giữ bác sĩ còn giờ trống ngày (buổi) đó."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "3b",
+    "text": "Tham số lọc sai dạng: VALIDATION_ERROR."
+   }
+  ],
+  "postconditions": [
+   "Không thay đổi dữ liệu."
+  ],
+  "rules": [
+   "Tìm không phân biệt dấu.",
+   "Không chọn ngày: giờ trống lấy từ ngày mở gần nhất trong 7 ngày."
+  ],
+  "screen": "/bac-si",
+  "api": [
+   "GET /doctors"
+  ],
+  "is_new": false
+ },
+ {
+  "id": "UC-04",
+  "name": "Xem hồ sơ, giờ trống, đánh giá bác sĩ",
+  "group": "Tra cứu công khai",
+  "actor": "Khách",
+  "secondary_actors": [
+   "Bệnh nhân"
+  ],
+  "goal": "Đủ thông tin để quyết định đặt lịch với một bác sĩ.",
+  "preconditions": [
+   "Bác sĩ tồn tại."
+  ],
+  "trigger": "Người dùng mở hồ sơ một bác sĩ.",
+  "main_flow": [
+   "1. Hệ thống hiện hồ sơ: học vị, chuyên sâu, kinh nghiệm, đào tạo, phí, BHYT, phòng, ca trong tuần, điểm đánh giá.",
+   "2. Người dùng xem giờ trống theo ngày; mỗi ngày có trạng thái mở, không ca, nghỉ, lễ, kín, đã qua hoặc quá hạn đặt trước.",
+   "3. Người dùng xem đánh giá đã duyệt, lọc theo số sao."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "2a",
+    "steps": [
+     "Bấm vào một giờ: chuyển sang đặt lịch bước 2 với bác sĩ, ngày, giờ đã chọn (UC-14)."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "1a",
+    "text": "Bác sĩ không tồn tại: NOT_FOUND."
+   },
+   {
+    "ref": "2a",
+    "text": "Xem quá 31 ngày một lần: VALIDATION_ERROR."
+   }
+  ],
+  "postconditions": [
+   "Không thay đổi dữ liệu."
+  ],
+  "rules": [
+   "Chỉ đánh giá đã duyệt mới hiện công khai.",
+   "Nhãn người đánh giá không nêu họ tên đầy đủ."
+  ],
+  "screen": "/bac-si/[id], /bac-si/[id]/danh-gia",
+  "api": [
+   "GET /doctors/{id}",
+   "GET /doctors/{id}/slots",
+   "GET /doctors/{id}/reviews"
+  ],
+  "is_new": false
+ },
+ {
+  "id": "UC-05",
+  "name": "Xem bảng giá",
+  "group": "Tra cứu công khai",
+  "actor": "Khách",
+  "secondary_actors": [
+   "Bệnh nhân"
+  ],
+  "goal": "Biết giá dịch vụ và mức BHYT chi trả trước khi đến.",
+  "preconditions": [
+   "Không có."
+  ],
+  "trigger": "Người dùng mở trang Bảng giá.",
+  "main_flow": [
+   "1. Hệ thống hiện dịch vụ theo nhóm, giá, ghi chú, BHYT có, không hoặc tùy trường hợp.",
+   "2. Người dùng gõ từ khóa để tìm dịch vụ."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "1a",
+    "steps": [
+     "Dịch vụ có giá “từ”: giá thật có thể cao hơn, ghi lúc thu phí (UC-59)."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "1a",
+    "text": "Không tải được: hiện lỗi và nút thử lại."
+   }
+  ],
+  "postconditions": [
+   "Không thay đổi dữ liệu."
+  ],
+  "rules": [],
+  "screen": "/bang-gia",
+  "api": [
+   "GET /services"
+  ],
+  "is_new": false
+ },
+ {
+  "id": "UC-06",
+  "name": "Đọc cẩm nang, hướng dẫn",
+  "group": "Tra cứu công khai",
+  "actor": "Khách",
+  "secondary_actors": [
+   "Bệnh nhân"
+  ],
+  "goal": "Hiểu quy trình khám, BHYT và kiến thức sức khỏe.",
+  "preconditions": [
+   "Không có."
+  ],
+  "trigger": "Người dùng mở Cẩm nang hoặc Hướng dẫn.",
+  "main_flow": [
+   "1. Người dùng mở danh sách bài cẩm nang, lọc theo khoa.",
+   "2. Người dùng mở một bài; hệ thống hiện nội dung, nguồn và trạng thái rà soát.",
+   "3. Người dùng mở hướng dẫn BHYT, quy trình khám."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "2a",
+    "steps": [
+     "Bài chưa được bác sĩ rà soát hoặc cần đối chiếu: hiện nhãn cảnh báo."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "2a",
+    "text": "Bài hoặc hướng dẫn không tồn tại: NOT_FOUND."
+   }
+  ],
+  "postconditions": [
+   "Không thay đổi dữ liệu."
+  ],
+  "rules": [
+   "Đoạn tri thức đặt “không dùng” bị bỏ khỏi trang hướng dẫn."
+  ],
+  "screen": "/cam-nang, /cam-nang/[slug], /huong-dan/bhyt, /huong-dan/quy-trinh",
+  "api": [
+   "GET /articles",
+   "GET /articles/{slug}",
+   "GET /guides/{id}"
+  ],
+  "is_new": false
+ },
+ {
+  "id": "UC-07",
+  "name": "Đăng ký bằng email",
+  "group": "Tài khoản và đăng nhập",
+  "actor": "Khách",
+  "secondary_actors": [
+   "Máy chủ thư"
+  ],
+  "goal": "Có tài khoản bệnh nhân với email đã xác thực.",
+  "preconditions": [
+   "Email chưa thuộc tài khoản đã xác thực."
+  ],
+  "trigger": "Khách bấm Đăng ký.",
+  "main_flow": [
+   "1. Khách nhập họ tên, email, số điện thoại, mật khẩu; tích hai ô riêng: đồng ý điều khoản và đồng ý xử lý dữ liệu sức khỏe.",
+   "2. Hệ thống tạo tài khoản chờ xác thực, ghi hai dòng đồng ý, đặt cookie antam_signup, tạo mã OTP và xếp thư.",
+   "3. Khách nhập mã 6 số.",
+   "4. Hệ thống kiểm mã và cookie, kích hoạt tài khoản, mở phiên, đưa về /tai-khoan."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "1a",
+    "steps": [
+     "Đăng ký giữa lúc đặt lịch: xác thực xong quay lại đúng bước đang làm."
+    ]
+   },
+   {
+    "ref": "3a",
+    "steps": [
+     "Không nhận được mã: bấm Gửi lại sau 60 giây; mã cũ hết tác dụng."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "1a",
+    "text": "Mật khẩu yếu, số điện thoại sai, thiếu một trong hai đồng ý: VALIDATION_ERROR kèm tên trường."
+   },
+   {
+    "ref": "2a",
+    "text": "Email đã có tài khoản: vẫn trả 202, gửi thư báo đã có tài khoản."
+   },
+   {
+    "ref": "2b",
+    "text": "Gửi lại dưới 60 giây hoặc vượt trần gửi mã (theo email, theo IP): RATE_LIMITED."
+   },
+   {
+    "ref": "3a",
+    "text": "Sai mã: OTP_INVALID kèm số lần còn lại; sai đủ 5 lần: OTP_LOCKED."
+   },
+   {
+    "ref": "3b",
+    "text": "Mã hết hạn, hoặc nhập trên trình duyệt không bắt đầu đăng ký: OTP_EXPIRED."
+   }
+  ],
+  "postconditions": [
+   "Tài khoản hoạt động, có lịch sử đồng ý kèm phiên bản. Chưa bắt buộc có hồ sơ người khám."
+  ],
+  "rules": [
+   "Mật khẩu 8–128 ký tự, có chữ và số.",
+   "OTP hạn 10 phút, gửi lại sau 60 giây.",
+   "Tối đa 5 mã mỗi giờ theo email và IP, 15 mã mỗi giờ theo email, 60 mã mỗi giờ theo IP.",
+   "Phản hồi không tiết lộ email đã tồn tại."
+  ],
+  "screen": "/dang-ky, /xac-thuc-otp",
+  "api": [
+   "POST /auth/register",
+   "POST /auth/verify-otp",
+   "POST /auth/send-otp"
+  ],
+  "is_new": false
+ },
+ {
+  "id": "UC-08",
+  "name": "Đăng nhập bằng mật khẩu",
+  "group": "Tài khoản và đăng nhập",
+  "actor": "Khách",
+  "secondary_actors": [],
+  "goal": "Bệnh nhân vào tài khoản để đặt và xem lịch.",
+  "preconditions": [
+   "Tài khoản đang hoạt động, vai trò bệnh nhân."
+  ],
+  "trigger": "Người dùng mở trang đăng nhập hoặc hộp đăng nhập khi đặt lịch.",
+  "main_flow": [
+   "1. Nhập email, mật khẩu, chọn có ghi nhớ hay không.",
+   "2. Hệ thống đếm lượt thử theo (email, IP) và theo email, so mật khẩu, đúng thì trả lại lượt.",
+   "3. Hệ thống tạo phiên mới, hủy phiên cũ của trình duyệt này.",
+   "4. Đưa người dùng về trang đang dở hoặc /tai-khoan."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "1a",
+    "steps": [
+     "Chọn đăng nhập bằng mã OTP (UC-09) hoặc Google (UC-10)."
+    ]
+   },
+   {
+    "ref": "1b",
+    "steps": [
+     "Quên mật khẩu (UC-11)."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "2a",
+    "text": "Sai mật khẩu, email lạ, chưa xác thực, đã bị khóa, hoặc là tài khoản nhân viên: cùng lỗi INVALID_CREDENTIALS."
+   },
+   {
+    "ref": "2b",
+    "text": "Quá 5 lần sai trong 15 phút theo (email, IP), hoặc 30 lần theo email: RATE_LIMITED."
+   }
+  ],
+  "postconditions": [
+   "Có phiên 12 giờ, hoặc 30 ngày nếu ghi nhớ."
+  ],
+  "rules": [
+   "Cửa đăng nhập bệnh nhân và nhân viên tách riêng.",
+   "Người ngoài gõ sai không khóa được tài khoản của chủ từ IP khác (tới trần chung)."
+  ],
+  "screen": "/dang-nhap, hộp đăng nhập trong /dat-lich",
+  "api": [
+   "POST /auth/login"
+  ],
+  "is_new": false
+ },
+ {
+  "id": "UC-09",
+  "name": "Đăng nhập bằng OTP",
+  "group": "Tài khoản và đăng nhập",
+  "actor": "Khách",
+  "secondary_actors": [
+   "Máy chủ thư"
+  ],
+  "goal": "Đăng nhập không cần mật khẩu.",
+  "preconditions": [
+   "Tài khoản bệnh nhân đang hoạt động."
+  ],
+  "trigger": "Người dùng chọn nhận mã qua email.",
+  "main_flow": [
+   "1. Người dùng nhập email.",
+   "2. Hệ thống tạo mã và gửi thư.",
+   "3. Người dùng nhập mã 6 số, chọn có ghi nhớ.",
+   "4. Hệ thống kiểm mã, mở phiên."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "3a",
+    "steps": [
+     "Gửi lại mã sau 60 giây."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "2a",
+    "text": "Email lạ hoặc là nhân viên: phản hồi giống hệt nhưng không gửi thư."
+   },
+   {
+    "ref": "2b",
+    "text": "Vượt trần gửi mã: RATE_LIMITED; mã đang bị khóa: OTP_LOCKED."
+   },
+   {
+    "ref": "3a",
+    "text": "Sai mã: OTP_INVALID; sai đủ lượt: OTP_LOCKED; hết hạn: OTP_EXPIRED."
+   }
+  ],
+  "postconditions": [
+   "Có phiên bệnh nhân."
+  ],
+  "rules": [
+   "Nhân viên không dùng OTP.",
+   "Số lần sai đếm theo (email, IP); tổng 15 lần thì khóa mã 15 phút."
+  ],
+  "screen": "/dang-nhap, /xac-thuc-otp",
+  "api": [
+   "POST /auth/send-otp",
+   "POST /auth/verify-otp"
+  ],
+  "is_new": false
+ },
+ {
+  "id": "UC-10",
+  "name": "Đăng nhập, đăng ký bằng Google",
+  "group": "Tài khoản và đăng nhập",
+  "actor": "Khách",
+  "secondary_actors": [
+   "Google"
+  ],
+  "goal": "Vào hệ thống bằng tài khoản Google.",
+  "preconditions": [
+   "Máy chủ đã cấu hình Google Client."
+  ],
+  "trigger": "Người dùng bấm nút Google.",
+  "main_flow": [
+   "1. Hệ thống chuyển sang Google kèm state, nonce, PKCE.",
+   "2. Người dùng chọn tài khoản Google.",
+   "3. Hệ thống đổi mã ở máy chủ, chỉ nhận email đã xác thực.",
+   "4. Tài khoản đã có: mở phiên, về trang đích."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "4a",
+    "steps": [
+     "Người mới: sang /dang-ky/google",
+     "nhập họ tên, số điện thoại, tích đồng ý điều khoản và dữ liệu sức khỏe",
+     "hệ thống tạo tài khoản và mở phiên."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "1a",
+    "text": "Chưa cấu hình: về /dang-nhap?google=loi."
+   },
+   {
+    "ref": "3a",
+    "text": "Hủy, hết hạn, email không hỗ trợ, tài khoản không dùng được: về /dang-nhap?google= kèm lý do (da-huy, het-han, khong-ho-tro, khong-dung-duoc, loi)."
+   },
+   {
+    "ref": "4a",
+    "text": "Hoàn tất đăng ký quá 15 phút: GOOGLE_EXPIRED."
+   },
+   {
+    "ref": "4b",
+    "text": "Thiếu đồng ý: VALIDATION_ERROR."
+   }
+  ],
+  "postconditions": [
+   "Có phiên bệnh nhân 12 giờ; tài khoản được gắn google_sub."
+  ],
+  "rules": [
+   "Chỉ Gmail hoặc Google Workspace.",
+   "Nhân viên không dùng Google."
+  ],
+  "screen": "/dang-nhap, /dang-ky/google",
+  "api": [
+   "GET /auth/google",
+   "GET /auth/google/start",
+   "GET /auth/google/callback",
+   "POST /auth/google/complete"
+  ],
+  "is_new": false
+ },
+ {
+  "id": "UC-11",
+  "name": "Quên và đặt lại mật khẩu",
+  "group": "Tài khoản và đăng nhập",
+  "actor": "Khách",
+  "secondary_actors": [
+   "Máy chủ thư"
+  ],
+  "goal": "Lấy lại quyền vào tài khoản bệnh nhân.",
+  "preconditions": [
+   "Tài khoản bệnh nhân đang hoạt động."
+  ],
+  "trigger": "Người dùng bấm Quên mật khẩu.",
+  "main_flow": [
+   "1. Nhập email.",
+   "2. Hệ thống gửi mã OTP.",
+   "3. Nhập mã; hệ thống trả mã đặt lại hạn 10 phút.",
+   "4. Nhập mật khẩu mới.",
+   "5. Hệ thống lưu mật khẩu, hủy mọi phiên, xóa bộ đếm đăng nhập sai."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "5a",
+    "steps": [
+     "Người dùng đăng nhập ngay bằng mật khẩu mới."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "2a",
+    "text": "Email lạ: phản hồi giống hệt, không gửi thư. Vượt trần: RATE_LIMITED."
+   },
+   {
+    "ref": "3a",
+    "text": "OTP_INVALID, OTP_EXPIRED, OTP_LOCKED."
+   },
+   {
+    "ref": "4a",
+    "text": "Mã đặt lại hết hạn hoặc đã dùng: RESET_TOKEN_INVALID."
+   },
+   {
+    "ref": "4b",
+    "text": "Mật khẩu mới yếu: VALIDATION_ERROR."
+   }
+  ],
+  "postconditions": [
+   "Mật khẩu mới có hiệu lực; mọi thiết bị bị đăng xuất."
+  ],
+  "rules": [
+   "Mã đặt lại chỉ dùng được một lần."
+  ],
+  "screen": "/quen-mat-khau, /xac-thuc-otp, /dat-lai-mat-khau",
+  "api": [
+   "POST /auth/send-otp",
+   "POST /auth/verify-otp",
+   "POST /auth/reset-password"
+  ],
+  "is_new": false
+ },
+ {
+  "id": "UC-12",
+  "name": "Hỏi trợ lý AI",
+  "group": "Trợ lý AI",
+  "actor": "Khách",
+  "secondary_actors": [
+   "Bệnh nhân",
+   "Claude API"
+  ],
+  "goal": "Được trả lời về khoa, bác sĩ, giá, BHYT, quy trình và được báo ngay khi có dấu hiệu nguy hiểm.",
+  "preconditions": [
+   "Khách: cài đặt cho phép khách hỏi đáp đang bật."
+  ],
+  "trigger": "Người dùng gửi tin nhắn.",
+  "main_flow": [
+   "1. Người dùng gửi câu hỏi (tối đa 1000 ký tự).",
+   "2. Hệ thống che số điện thoại, CCCD, thẻ BHYT, email.",
+   "3. Hệ thống kiểm dấu hiệu cấp cứu (UC-81).",
+   "4. Hệ thống kiểm giới hạn lượt, chọn Claude hoặc chế độ cơ bản.",
+   "5. Trợ lý gọi công cụ tra cứu và trả lời theo luồng, kèm nguồn và thẻ gợi ý.",
+   "6. Hệ thống lưu hội thoại đã che, nhật ký công cụ và chi phí."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "4a",
+    "steps": [
+     "Không có khóa, khách hoặc chưa đồng ý dùng Claude, hết ngân sách, quá lượt: trả lời bằng chế độ cơ bản kèm ghi chú."
+    ]
+   },
+   {
+    "ref": "5a",
+    "steps": [
+     "Người dùng muốn đặt giờ: chuyển sang UC-15."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "1a",
+    "text": "Khách bị tắt: CHAT_GUEST_DISABLED (tin cấp cứu vẫn được trả hướng dẫn)."
+   },
+   {
+    "ref": "4a",
+    "text": "Hết lượt trong giờ: RATE_LIMITED."
+   },
+   {
+    "ref": "5a",
+    "text": "Claude lỗi hoặc từ chối: trả bằng chế độ cơ bản, ghi chú claude_error."
+   },
+   {
+    "ref": "5b",
+    "text": "Không đủ căn cứ: nói không có thông tin và đưa đường dây nóng."
+   },
+   {
+    "ref": "1b",
+    "text": "Hội thoại của người khác: NOT_FOUND. Tài khoản nhân viên: FORBIDDEN."
+   }
+  ],
+  "postconditions": [
+   "Tin nhắn đã che được lưu (tin vượt trần an toàn thì không lưu)."
+  ],
+  "rules": [
+   "Giới hạn mỗi giờ: khách 10, mọi khách 200, mỗi IP của khách 100, tài khoản 30.",
+   "Luật cấp cứu chạy trước mọi giới hạn.",
+   "Claude: cần đồng ý, ngân sách 20 USD/tháng, 2 USD/ngày, 20 lượt/người/ngày."
+  ],
+  "screen": "/tro-ly",
+  "api": [
+   "GET /chat/status",
+   "POST /chat/messages"
+  ],
+  "is_new": false
+ },
+ {
+  "id": "UC-13",
+  "name": "Xem lại, xóa cuộc trò chuyện",
+  "group": "Trợ lý AI",
+  "actor": "Khách",
+  "secondary_actors": [
+   "Bệnh nhân"
+  ],
+  "goal": "Đọc lại hoặc xóa trao đổi cũ với trợ lý.",
+  "preconditions": [
+   "Có cuộc trò chuyện của tài khoản hoặc của cookie khách."
+  ],
+  "trigger": "Người dùng mở lịch sử trò chuyện.",
+  "main_flow": [
+   "1. Hệ thống liệt kê 30 cuộc gần nhất.",
+   "2. Người dùng mở một cuộc để đọc và hỏi tiếp.",
+   "3. Người dùng chọn xóa; hệ thống xóa hội thoại cùng tin nhắn và nhật ký công cụ."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "2a",
+    "steps": [
+     "Hội thoại mức đỏ: mở được nhưng khóa đặt lịch."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "2a",
+    "text": "Cuộc trò chuyện không thuộc người này: NOT_FOUND."
+   }
+  ],
+  "postconditions": [
+   "Cuộc đã xóa không khôi phục được; lịch đã đặt không bị ảnh hưởng."
+  ],
+  "rules": [
+   "Đăng xuất xóa cookie khách.",
+   "Hội thoại quá hạn lưu (90 ngày) bị tự xóa."
+  ],
+  "screen": "/tro-ly",
+  "api": [
+   "GET /chat/conversations",
+   "GET /chat/conversations/{id}",
+   "DELETE /chat/conversations/{id}"
+  ],
+  "is_new": false
+ },
+ {
+  "id": "UC-14",
+  "name": "Đặt lịch 4 bước",
+  "group": "Đặt lịch và quản lý lịch hẹn",
+  "actor": "Bệnh nhân",
+  "secondary_actors": [
+   "Máy chủ thư"
+  ],
+  "goal": "Có lịch hẹn chắc chắn với một bác sĩ, một giờ.",
+  "preconditions": [
+   "Đã đăng nhập trước khi giữ chỗ.",
+   "Tài khoản không bị khóa đặt lịch."
+  ],
+  "trigger": "Bệnh nhân bấm Đặt lịch khám.",
+  "main_flow": [
+   "1. Chọn khoa, bác sĩ.",
+   "2. Chọn ngày, giờ còn trống; hệ thống giữ chỗ và đếm ngược (UC-79).",
+   "3. Chọn hoặc tạo hồ sơ người khám, ghi lý do khám, chọn BHYT, chọn nhắc qua email.",
+   "4. Xem lại, đồng ý chính sách, bấm Xác nhận.",
+   "5. Hệ thống khóa tài khoản, kiểm lại mọi điều kiện, tạo lịch, cấp mã BK-YYYYMMDD-NNNN và mã QR.",
+   "6. Hệ thống gửi thư và thông báo xác nhận (UC-80), hiện trang thành công."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "3a",
+    "steps": [
+     "Ô lý do khám có dấu hiệu nguy hiểm: hiện cảnh báo, không chặn (UC-81)."
+    ]
+   },
+   {
+    "ref": "3b",
+    "steps": [
+     "Chưa có hồ sơ phù hợp: tạo hồ sơ mới (UC-19)."
+    ]
+   },
+   {
+    "ref": "5a",
+    "steps": [
+     "Bấm Xác nhận hai lần: trả lại đúng lịch đã tạo (200)."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "2a",
+    "text": "Người khác lấy trước: SLOT_TAKEN kèm tối đa 3 giờ gần nhất."
+   },
+   {
+    "ref": "2b",
+    "text": "Ngoài ca, nghỉ, lễ, quá hạn đặt trước, đã qua: SLOT_UNAVAILABLE."
+   },
+   {
+    "ref": "2c",
+    "text": "Đang giữ giờ khác: HOLD_EXISTS; chọn thay thế thì gửi replace=true."
+   },
+   {
+    "ref": "2d",
+    "text": "Đủ số lịch sắp tới: LIMIT_UPCOMING; tài khoản bị khóa: ACCOUNT_LOCKED; giữ quá nhiều: RATE_LIMITED."
+   },
+   {
+    "ref": "3a",
+    "text": "Đủ số hồ sơ: LIMIT_PROFILES."
+   },
+   {
+    "ref": "5a",
+    "text": "Hết thời gian giữ: HOLD_EXPIRED, quay lại chọn giờ."
+   },
+   {
+    "ref": "5b",
+    "text": "Người khám đã có lịch cùng giờ: PATIENT_BUSY."
+   },
+   {
+    "ref": "5c",
+    "text": "Chọn BHYT nhưng bác sĩ không nhận: VALIDATION_ERROR ở use_bhyt."
+   },
+   {
+    "ref": "5d",
+    "text": "Hồ sơ không thuộc tài khoản: NOT_FOUND."
+   }
+  ],
+  "postconditions": [
+   "Lịch trạng thái Đã xác nhận; ô giờ chuyển từ đang giữ sang đã đặt; phí được chụp lại; có sự kiện created."
+  ],
+  "rules": [
+   "Lưới giờ 15 phút: 07:00–11:15 và 13:00–16:45.",
+   "Đặt trước tối đa 30 ngày.",
+   "Tối đa 3 lịch sắp tới mỗi tài khoản.",
+   "Khóa chính (bác sĩ, giờ) chống trùng."
+  ],
+  "screen": "/dat-lich, /dat-lich/thanh-cong/[ma]",
+  "api": [
+   "POST /holds",
+   "GET /holds/current",
+   "DELETE /holds/{hold_id}",
+   "POST /appointments",
+   "POST /triage/check"
+  ],
+  "is_new": false
+ },
+ {
+  "id": "UC-15",
+  "name": "Đặt lịch qua trợ lý AI",
+  "group": "Trợ lý AI",
+  "actor": "Bệnh nhân",
+  "secondary_actors": [
+   "Khách",
+   "Claude API"
+  ],
+  "goal": "Từ mô tả triệu chứng tới lịch hẹn ngay trong cuộc trò chuyện.",
+  "preconditions": [
+   "Cài đặt cho phép giữ chỗ qua trợ lý.",
+   "Hội thoại không ở mức đỏ."
+  ],
+  "trigger": "Người dùng nhờ trợ lý tìm giờ khám.",
+  "main_flow": [
+   "1. Trợ lý hỏi và gợi ý khoa, bác sĩ, giờ trống.",
+   "2. Người dùng chọn một giờ cụ thể.",
+   "3. Trợ lý giữ chỗ (UC-79), hiện thẻ đặt lịch.",
+   "4. Người dùng chọn hồ sơ, xem lại, tự bấm Xác nhận.",
+   "5. Hệ thống tạo lịch kênh Trợ lý AI, gửi thư và thông báo."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "1a",
+    "steps": [
+     "Mức vàng: hỏi câu hỏi an toàn Có/Không; trả lời Không thì tiếp tục."
+    ]
+   },
+   {
+    "ref": "3a",
+    "steps": [
+     "Đang giữ giờ khác: hiện thẻ để người dùng chọn giữ chỗ nào."
+    ]
+   },
+   {
+    "ref": "5a",
+    "steps": [
+     "Trong chat, người dùng tự bấm Đổi lịch hoặc Hủy lịch trên thẻ lịch hẹn (UC-17, UC-18)."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "1a",
+    "text": "Mức đỏ: hiện hướng dẫn gọi 115, khóa đặt lịch trong hội thoại, nhả giờ đang giữ; xác nhận sau đó trả CONVERSATION_LOCKED."
+   },
+   {
+    "ref": "3a",
+    "text": "Khách chưa đăng nhập: hiện thẻ đăng nhập."
+   },
+   {
+    "ref": "3b",
+    "text": "Quản trị tắt giữ chỗ qua trợ lý: hướng dẫn sang trang Đặt lịch."
+   },
+   {
+    "ref": "4a",
+    "text": "Chưa trả lời câu hỏi an toàn mà xác nhận: VALIDATION_ERROR ở conversation_id."
+   },
+   {
+    "ref": "5a",
+    "text": "Lỗi như UC-14: HOLD_EXPIRED, LIMIT_UPCOMING, ACCOUNT_LOCKED, PATIENT_BUSY, SLOT_UNAVAILABLE."
+   }
+  ],
+  "postconditions": [
+   "Lịch gắn mã cuộc trò chuyện."
+  ],
+  "rules": [
+   "Trợ lý chỉ giữ chỗ, không có công cụ đặt, đổi, hủy.",
+   "Chỉ nút Xác nhận của người dùng tạo lịch."
+  ],
+  "screen": "/tro-ly",
+  "api": [
+   "POST /chat/messages",
+   "POST /appointments"
+  ],
+  "is_new": false
+ },
+ {
+  "id": "UC-16",
+  "name": "Xem lịch hẹn",
+  "group": "Đặt lịch và quản lý lịch hẹn",
+  "actor": "Bệnh nhân",
+  "secondary_actors": [],
+  "goal": "Biết lịch sắp tới, đã khám, đã hủy và mã QR để check-in.",
+  "preconditions": [
+   "Đã đăng nhập."
+  ],
+  "trigger": "Bệnh nhân mở Lịch hẹn của tôi.",
+  "main_flow": [
+   "1. Hệ thống hiện ba mục Sắp tới, Đã khám, Đã hủy/Vắng kèm số lượng.",
+   "2. Bệnh nhân mở một lịch.",
+   "3. Hệ thống hiện bác sĩ, giờ, phòng, phí, người khám, dòng thời gian; lịch đã xác nhận có mã QR."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "2a",
+    "steps": [
+     "Lịch Đã đến từ ngày trước chưa được đóng: hiện ở mục Đã hủy/Vắng."
+    ]
+   },
+   {
+    "ref": "3a",
+    "steps": [
+     "Lịch bị ảnh hưởng do bệnh viện đổi lịch làm việc: hiện thông báo và nút đổi lịch."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "3a",
+    "text": "Mã không tồn tại hoặc của người khác: NOT_FOUND."
+   }
+  ],
+  "postconditions": [
+   "Không thay đổi dữ liệu."
+  ],
+  "rules": [
+   "Mã lịch không phải quyền truy cập."
+  ],
+  "screen": "/tai-khoan, /tai-khoan/lich-hen, /tai-khoan/lich-hen/[ma]",
+  "api": [
+   "GET /appointments",
+   "GET /appointments/{code}"
+  ],
+  "is_new": false
+ },
+ {
+  "id": "UC-17",
+  "name": "Đổi lịch",
+  "group": "Đặt lịch và quản lý lịch hẹn",
+  "actor": "Bệnh nhân",
+  "secondary_actors": [
+   "Máy chủ thư"
+  ],
+  "goal": "Chuyển sang giờ khác mà không mất lịch cũ khi chưa chắc có giờ mới.",
+  "preconditions": [
+   "Lịch Đã xác nhận, còn ít nhất 4 giờ, đổi chưa đủ 2 lần (trừ lịch bị ảnh hưởng).",
+   "Tài khoản không bị khóa đặt lịch."
+  ],
+  "trigger": "Bệnh nhân bấm Đổi lịch.",
+  "main_flow": [
+   "1. Mở lịch, bấm Đổi lịch.",
+   "2. Chọn giờ mới của cùng bác sĩ; hệ thống giữ chỗ gắn với lịch đang đổi (UC-79).",
+   "3. Bấm xác nhận đổi.",
+   "4. Hệ thống chuyển giờ, trả giờ cũ, tăng số lần đổi, ghi sự kiện rescheduled.",
+   "5. Gửi thư và thông báo (UC-80)."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "1a",
+    "steps": [
+     "Lịch bị ảnh hưởng do bệnh viện: không xét hạn 4 giờ, số lần đổi và không tính lần đổi này; đổi xong gỡ dấu."
+    ]
+   },
+   {
+    "ref": "3a",
+    "steps": [
+     "Gửi lại cùng yêu cầu sau khi đã đổi: trả lại lịch, không đổi thêm."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "1a",
+    "text": "Còn dưới 4 giờ: TOO_LATE; đổi đủ lần: MAX_RESCHEDULES; không còn Đã xác nhận: INVALID_STATE; bác sĩ ngừng nhận khám: SLOT_UNAVAILABLE."
+   },
+   {
+    "ref": "2a",
+    "text": "Khác bác sĩ hoặc trùng giờ cũ: VALIDATION_ERROR."
+   },
+   {
+    "ref": "2b",
+    "text": "SLOT_TAKEN, SLOT_UNAVAILABLE, HOLD_EXISTS, ACCOUNT_LOCKED, RATE_LIMITED."
+   },
+   {
+    "ref": "3a",
+    "text": "Hết giữ chỗ: HOLD_EXPIRED, lịch cũ còn nguyên."
+   },
+   {
+    "ref": "3b",
+    "text": "Người khám bận giờ mới: PATIENT_BUSY."
+   }
+  ],
+  "postconditions": [
+   "Mã lịch và phí không đổi; giờ cũ mở lại."
+  ],
+  "rules": [
+   "Đổi lịch phải cùng bác sĩ, giữ phí cũ."
+  ],
+  "screen": "/tai-khoan/lich-hen/[ma]/doi-lich",
+  "api": [
+   "POST /holds",
+   "POST /appointments/{code}/reschedule"
+  ],
+  "is_new": false
+ },
+ {
+  "id": "UC-18",
+  "name": "Hủy lịch",
+  "group": "Đặt lịch và quản lý lịch hẹn",
+  "actor": "Bệnh nhân",
+  "secondary_actors": [
+   "Máy chủ thư"
+  ],
+  "goal": "Bỏ lịch không đi được, trả giờ cho người khác.",
+  "preconditions": [
+   "Lịch Đã xác nhận, còn ít nhất 4 giờ (trừ lịch bị ảnh hưởng)."
+  ],
+  "trigger": "Bệnh nhân bấm Hủy lịch.",
+  "main_flow": [
+   "1. Mở lịch, bấm Hủy, có thể ghi lý do.",
+   "2. Xác nhận hủy.",
+   "3. Hệ thống chuyển sang Đã hủy, trả ô giờ và giữ chỗ đổi lịch nếu có.",
+   "4. Gửi thư và thông báo (UC-80)."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "1a",
+    "steps": [
+     "Lịch bị ảnh hưởng do bệnh viện: hủy được bất cứ lúc nào trước khi đóng."
+    ]
+   },
+   {
+    "ref": "2a",
+    "steps": [
+     "Lịch đã hủy từ trước: trả 200, không làm gì thêm."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "3a",
+    "text": "Còn dưới 4 giờ: TOO_LATE."
+   },
+   {
+    "ref": "3b",
+    "text": "Đã đến, đang khám, đã khám, vắng mặt: INVALID_STATE."
+   },
+   {
+    "ref": "3c",
+    "text": "Lịch của người khác: NOT_FOUND."
+   }
+  ],
+  "postconditions": [
+   "Giờ trống trở lại."
+  ],
+  "rules": [
+   "Tài khoản bị khóa đặt lịch vẫn hủy được."
+  ],
+  "screen": "/tai-khoan/lich-hen/[ma]",
+  "api": [
+   "POST /appointments/{code}/cancel"
+  ],
+  "is_new": false
+ },
+ {
+  "id": "UC-19",
+  "name": "Quản lý hồ sơ người khám",
+  "group": "Đặt lịch và quản lý lịch hẹn",
+  "actor": "Bệnh nhân",
+  "secondary_actors": [],
+  "goal": "Đặt lịch được cho mình và người thân.",
+  "preconditions": [
+   "Đã đăng nhập."
+  ],
+  "trigger": "Bệnh nhân mở Hồ sơ người khám hoặc bước 3 đặt lịch.",
+  "main_flow": [
+   "1. Hệ thống liệt kê hồ sơ, hồ sơ Bản thân đứng đầu.",
+   "2. Bệnh nhân thêm hồ sơ: họ tên, quan hệ, ngày sinh, giới tính, số điện thoại, số thẻ BHYT.",
+   "3. Hệ thống lưu, chỉ giữ số thẻ BHYT dạng che."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "2a",
+    "steps": [
+     "Sửa một hồ sơ."
+    ]
+   },
+   {
+    "ref": "2b",
+    "steps": [
+     "Xóa hồ sơ người thân (xóa mềm)."
+    ]
+   },
+   {
+    "ref": "3a",
+    "steps": [
+     "Hồ sơ Bản thân không có số điện thoại: lấy số của tài khoản."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "2a",
+    "text": "Ngày sinh ở tương lai, có hai hồ sơ Bản thân, đổi quan hệ của hồ sơ Bản thân: VALIDATION_ERROR."
+   },
+   {
+    "ref": "2b",
+    "text": "Đủ số hồ sơ: LIMIT_PROFILES."
+   },
+   {
+    "ref": "2c",
+    "text": "Xóa hồ sơ còn lịch chưa khám: PATIENT_IN_USE."
+   },
+   {
+    "ref": "2d",
+    "text": "Xóa hồ sơ Bản thân: INVALID_STATE."
+   },
+   {
+    "ref": "2e",
+    "text": "Hồ sơ của người khác: NOT_FOUND."
+   }
+  ],
+  "postconditions": [
+   "Danh sách hồ sơ được cập nhật."
+  ],
+  "rules": [
+   "Tối đa 5 hồ sơ, một hồ sơ Bản thân."
+  ],
+  "screen": "/tai-khoan/ho-so, bước 3 của /dat-lich",
+  "api": [
+   "GET /patients",
+   "POST /patients",
+   "PATCH /patients/{id}",
+   "DELETE /patients/{id}"
+  ],
+  "is_new": false
+ },
+ {
+  "id": "UC-20",
+  "name": "Đánh giá sau khám",
+  "group": "Sau khám",
+  "actor": "Bệnh nhân",
+  "secondary_actors": [],
+  "goal": "Chia sẻ nhận xét thật về buổi khám.",
+  "preconditions": [
+   "Lịch Đã khám, còn trong hạn đánh giá, chưa đánh giá."
+  ],
+  "trigger": "Bệnh nhân mở thông báo mời đánh giá hoặc bấm Đánh giá.",
+  "main_flow": [
+   "1. Chấm 1–5 sao và 4 tiêu chí, viết nhận xét tối đa 500 ký tự.",
+   "2. Gửi đánh giá.",
+   "3. Hệ thống lưu ở trạng thái chờ duyệt (xem UC-40)."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "1a",
+    "steps": [
+     "Không gửi đánh giá: không ảnh hưởng gì tới lịch."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "2a",
+    "text": "Chưa khám, quá hạn, đã đánh giá: REVIEW_NOT_ALLOWED (not_completed, expired, already)."
+   },
+   {
+    "ref": "2b",
+    "text": "Lịch của người khác: NOT_FOUND."
+   }
+  ],
+  "postconditions": [
+   "Có một đánh giá chờ duyệt."
+  ],
+  "rules": [
+   "Hạn tính hết ngày thứ 30 sau khi khám.",
+   "Mỗi lịch một lần."
+  ],
+  "screen": "/tai-khoan/lich-hen/[ma]/danh-gia",
+  "api": [
+   "POST /appointments/{code}/review"
+  ],
+  "is_new": false
+ },
+ {
+  "id": "UC-21",
+  "name": "Xem thông báo",
+  "group": "Đặt lịch và quản lý lịch hẹn",
+  "actor": "Bệnh nhân",
+  "secondary_actors": [],
+  "goal": "Không bỏ lỡ việc liên quan tới lịch hẹn, hồ sơ, phiếu thu, kết quả.",
+  "preconditions": [
+   "Đã đăng nhập."
+  ],
+  "trigger": "Bệnh nhân mở trang Thông báo.",
+  "main_flow": [
+   "1. Hệ thống hiện thông báo, số chưa đọc.",
+   "2. Bệnh nhân bấm một thông báo; hệ thống đánh dấu đã đọc và mở trang liên quan."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "2a",
+    "steps": [
+     "Đánh dấu tất cả đã đọc."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "1a",
+    "text": "Không tải được: hiện lỗi và nút thử lại."
+   }
+  ],
+  "postconditions": [
+   "Thông báo được đánh dấu đã đọc."
+  ],
+  "rules": [
+   "Mỗi sự việc chỉ tạo một thông báo (khóa chống lặp)."
+  ],
+  "screen": "/tai-khoan/thong-bao",
+  "api": [
+   "GET /notifications",
+   "POST /notifications/read"
+  ],
+  "is_new": false
+ },
+ {
+  "id": "UC-22",
+  "name": "Sửa tên, số điện thoại, mật khẩu",
+  "group": "Tài khoản và đăng nhập",
+  "actor": "Bệnh nhân",
+  "secondary_actors": [],
+  "goal": "Giữ thông tin liên hệ đúng và mật khẩu an toàn.",
+  "preconditions": [
+   "Đã đăng nhập."
+  ],
+  "trigger": "Bệnh nhân mở Cài đặt tài khoản.",
+  "main_flow": [
+   "1. Sửa họ tên, số điện thoại, bấm lưu.",
+   "2. Hoặc nhập mật khẩu hiện tại và mật khẩu mới.",
+   "3. Hệ thống lưu; đổi mật khẩu thì đăng xuất các thiết bị khác."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "1a",
+    "steps": [
+     "Chỉ sửa một trong hai trường."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "1a",
+    "text": "Dữ liệu sai dạng: VALIDATION_ERROR."
+   },
+   {
+    "ref": "2a",
+    "text": "Sai mật khẩu hiện tại: INVALID_CREDENTIALS."
+   },
+   {
+    "ref": "2b",
+    "text": "Sai quá 5 lần trong 15 phút: RATE_LIMITED."
+   }
+  ],
+  "postconditions": [
+   "Thông tin mới có hiệu lực ngay."
+  ],
+  "rules": [
+   "Mật khẩu 8–128 ký tự, có chữ và số."
+  ],
+  "screen": "/tai-khoan/cai-dat",
+  "api": [
+   "PATCH /me",
+   "POST /me/change-password"
+  ],
+  "is_new": false
+ },
+ {
+  "id": "UC-23",
+  "name": "Đồng ý hoặc rút đồng ý dùng Claude; tải dữ liệu",
+  "group": "Tài khoản và đăng nhập",
+  "actor": "Bệnh nhân",
+  "secondary_actors": [],
+  "goal": "Kiểm soát dữ liệu cá nhân của mình.",
+  "preconditions": [
+   "Đã đăng nhập."
+  ],
+  "trigger": "Bệnh nhân mở Cài đặt tài khoản hoặc hộp đồng ý ở trợ lý.",
+  "main_flow": [
+   "1. Bật hoặc tắt việc gửi nội dung trò chuyện tới Anthropic.",
+   "2. Hệ thống ghi một dòng lịch sử đồng ý khi trạng thái đổi.",
+   "3. Bấm Tải dữ liệu; hệ thống trả tệp JSON gồm tài khoản, đồng ý, hồ sơ, lịch hẹn, dịch vụ, phiếu thu, kết quả khám, đánh giá, trò chuyện."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "1a",
+    "steps": [
+     "Đồng ý ngay trong cuộc trò chuyện khi được hỏi."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "1a",
+    "text": "Không phải bệnh nhân: FORBIDDEN."
+   }
+  ],
+  "postconditions": [
+   "Trạng thái đồng ý được lưu; chưa đồng ý thì trợ lý chạy chế độ cơ bản."
+  ],
+  "rules": [
+   "Ghi chú nội bộ của bác sĩ không xuất."
+  ],
+  "screen": "/tai-khoan/cai-dat, /tro-ly",
+  "api": [
+   "POST /me/ai-consent",
+   "GET /me/export"
+  ],
+  "is_new": false
+ },
+ {
+  "id": "UC-24",
+  "name": "Đăng xuất (mọi vai trò)",
+  "group": "Tài khoản và đăng nhập",
+  "actor": "Người dùng đã đăng nhập",
+  "secondary_actors": [],
+  "goal": "Kết thúc phiên trên máy đang dùng.",
+  "preconditions": [
+   "Đang đăng nhập."
+  ],
+  "trigger": "Bấm Đăng xuất.",
+  "main_flow": [
+   "1. Hệ thống hủy phiên hiện tại.",
+   "2. Xóa cookie phiên và cookie khách.",
+   "3. Đưa về trang công khai hoặc trang đăng nhập."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "1a",
+    "steps": [
+     "Phiên đã hết hạn: vẫn xóa cookie và trả thành công."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "1a",
+    "text": "Yêu cầu khác nguồn: CSRF_FAILED."
+   }
+  ],
+  "postconditions": [
+   "Phiên không dùng lại được."
+  ],
+  "rules": [
+   "Máy dùng chung không thấy hội thoại của người trước."
+  ],
+  "screen": "Menu tài khoản",
+  "api": [
+   "POST /auth/logout"
+  ],
+  "is_new": false
+ },
+ {
+  "id": "UC-25",
+  "name": "Đăng nhập nhân viên",
+  "group": "Tài khoản và đăng nhập",
+  "actor": "Nhân viên",
+  "secondary_actors": [],
+  "goal": "Nhân viên vào đúng khu làm việc.",
+  "preconditions": [
+   "Quản trị viên đã tạo tài khoản."
+  ],
+  "trigger": "Mở /nhan-vien/dang-nhap.",
+  "main_flow": [
+   "1. Nhập email, mật khẩu.",
+   "2. Hệ thống kiểm mật khẩu, trạng thái và vai trò khác bệnh nhân.",
+   "3. Hệ thống tạo phiên, ghi nhật ký, chuyển tới /le-tan, /bs hoặc /quan-tri."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "3a",
+    "steps": [
+     "Đang dùng mật khẩu tạm: chuyển tới trang đổi mật khẩu (UC-48)."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "2a",
+    "text": "Sai mật khẩu, tài khoản bệnh nhân, bị khóa, mật khẩu tạm quá 72 giờ: INVALID_CREDENTIALS."
+   },
+   {
+    "ref": "2b",
+    "text": "Quá số lần sai: RATE_LIMITED."
+   },
+   {
+    "ref": "3a",
+    "text": "Gọi chức năng khác khi chưa đổi mật khẩu tạm: PASSWORD_CHANGE_REQUIRED."
+   },
+   {
+    "ref": "3b",
+    "text": "Mở trang của vai trò khác: FORBIDDEN."
+   }
+  ],
+  "postconditions": [
+   "Phiên 8 giờ, hết sau 30 phút không thao tác; lần đăng nhập được ghi nhật ký."
+  ],
+  "rules": [
+   "Màn hình tự làm mới không có người thao tác không gia hạn phiên."
+  ],
+  "screen": "/nhan-vien/dang-nhap",
+  "api": [
+   "POST /auth/staff/login"
+  ],
+  "is_new": false
+ },
+ {
+  "id": "UC-26",
+  "name": "Xem danh sách tiếp nhận trong ngày",
+  "group": "Lễ tân: tiếp nhận và điều phối",
+  "actor": "Lễ tân",
+  "secondary_actors": [],
+  "goal": "Nắm lịch khám trong ngày và thao tác tiếp nhận.",
+  "preconditions": [
+   "Đăng nhập vai trò lễ tân."
+  ],
+  "trigger": "Mở trang Tiếp nhận.",
+  "main_flow": [
+   "1. Hệ thống hiện lịch trong ngày theo giờ, kèm thống kê theo trạng thái và kênh.",
+   "2. Lễ tân lọc theo ngày, bác sĩ, trạng thái.",
+   "3. Mỗi dòng chỉ hiện các nút được phép: check-in, hủy, đổi giờ, gọi vào, đưa về đã đến, gỡ lần vắng."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "2a",
+    "steps": [
+     "Tìm theo mã lịch, số điện thoại (từ 4 chữ số) hoặc họ tên, tối đa 20 kết quả."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "1a",
+    "text": "Sai vai trò: FORBIDDEN."
+   }
+  ],
+  "postconditions": [
+   "Lượt xem được ghi nhật ký."
+  ],
+  "rules": [
+   "Lễ tân không thấy lý do khám và ghi chú bác sĩ; số điện thoại bị che."
+  ],
+  "screen": "/le-tan",
+  "api": [
+   "GET /staff/appointments",
+   "POST /staff/appointments/search"
+  ],
+  "is_new": false
+ },
+ {
+  "id": "UC-27",
+  "name": "Check-in bằng mã",
+  "group": "Lễ tân: tiếp nhận và điều phối",
+  "actor": "Lễ tân",
+  "secondary_actors": [],
+  "goal": "Ghi nhận người bệnh đã đến.",
+  "preconditions": [
+   "Lịch Đã xác nhận, đúng ngày khám."
+  ],
+  "trigger": "Người bệnh đến quầy.",
+  "main_flow": [
+   "1. Quét mã QR bằng camera, hoặc nhập mã lịch, nội dung QR có tiền tố ANTAM:.",
+   "2. Hệ thống kiểm trạng thái, ngày, giờ trễ.",
+   "3. Hệ thống chuyển sang Đã đến, gỡ dấu cần xử lý nếu có; người bệnh vào hàng đợi."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "1a",
+    "steps": [
+     "Quên mã: tìm theo số điện thoại hoặc họ tên rồi check-in."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "1a",
+    "text": "Mã không tồn tại: NOT_FOUND."
+   },
+   {
+    "ref": "1b",
+    "text": "Mã QR không phải của hệ thống: báo ngay trên màn hình quét."
+   },
+   {
+    "ref": "2a",
+    "text": "Khác ngày: CHECKIN_WRONG_DAY."
+   },
+   {
+    "ref": "2b",
+    "text": "Quá 30 phút: CHECKIN_TOO_LATE, kể cả khi tiến trình nền chưa quét."
+   },
+   {
+    "ref": "2c",
+    "text": "Không ở trạng thái Đã xác nhận: INVALID_STATE."
+   }
+  ],
+  "postconditions": [
+   "Có giờ check-in, sự kiện checked_in, dòng nhật ký."
+  ],
+  "rules": [
+   "Trễ tối đa 30 phút."
+  ],
+  "screen": "/le-tan/check-in",
+  "api": [
+   "POST /staff/check-in"
+  ],
+  "is_new": false
+ },
+ {
+  "id": "UC-28",
+  "name": "Xem hàng đợi, gọi vào",
+  "group": "Lễ tân: tiếp nhận và điều phối",
+  "actor": "Lễ tân",
+  "secondary_actors": [],
+  "goal": "Điều phối người bệnh vào phòng khám đúng thứ tự.",
+  "preconditions": [
+   "Đăng nhập vai trò lễ tân."
+  ],
+  "trigger": "Mở trang Hàng đợi.",
+  "main_flow": [
+   "1. Hệ thống hiện từng bác sĩ: người đang khám, người đã đến chờ (theo giờ hẹn), số lịch chưa đến.",
+   "2. Lễ tân bấm Mời vào khám cho người tiếp theo.",
+   "3. Hệ thống chuyển lịch sang Đang khám."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "1a",
+    "steps": [
+     "Lọc theo một bác sĩ."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "2a",
+    "text": "Bác sĩ đang có ca khác: DOCTOR_BUSY kèm mã ca."
+   },
+   {
+    "ref": "2b",
+    "text": "Lịch chưa check-in: INVALID_STATE."
+   },
+   {
+    "ref": "1a",
+    "text": "Bác sĩ không tồn tại: NOT_FOUND."
+   }
+  ],
+  "postconditions": [
+   "Có giờ bắt đầu khám và sự kiện started."
+  ],
+  "rules": [
+   "Mỗi bác sĩ chỉ khám một người một lúc."
+  ],
+  "screen": "/le-tan/hang-doi",
+  "api": [
+   "GET /staff/queue",
+   "POST /staff/appointments/{code}/start"
+  ],
+  "is_new": false
+ },
+ {
+  "id": "UC-29",
+  "name": "Đặt lịch hộ",
+  "group": "Lễ tân: tiếp nhận và điều phối",
+  "actor": "Lễ tân",
+  "secondary_actors": [
+   "Máy chủ thư"
+  ],
+  "goal": "Đặt lịch cho người bệnh đến quầy hoặc gọi điện.",
+  "preconditions": [
+   "Đăng nhập vai trò lễ tân."
+  ],
+  "trigger": "Mở trang Đặt hộ.",
+  "main_flow": [
+   "1. Tìm người bệnh theo tên hoặc số điện thoại, hoặc nhập mới: họ tên, ngày sinh, giới tính, số điện thoại, mã BHYT.",
+   "2. Chọn bác sĩ, giờ trống, ghi lý do, chọn BHYT.",
+   "3. Hệ thống tạo lịch Đã xác nhận, kênh Quầy, không qua giữ chỗ.",
+   "4. Người bệnh có tài khoản nhận thư và thông báo (UC-80)."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "1a",
+    "steps": [
+     "Người bệnh đã có hồ sơ: chọn hồ sơ có sẵn."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "1a",
+    "text": "Gửi cả hai hoặc không gửi người bệnh nào, ngày sinh ở tương lai: VALIDATION_ERROR."
+   },
+   {
+    "ref": "1b",
+    "text": "Hồ sơ đã xóa: NOT_FOUND."
+   },
+   {
+    "ref": "3a",
+    "text": "SLOT_TAKEN, SLOT_UNAVAILABLE, PATIENT_BUSY."
+   },
+   {
+    "ref": "3b",
+    "text": "BHYT nhưng bác sĩ không nhận: VALIDATION_ERROR ở use_bhyt."
+   }
+  ],
+  "postconditions": [
+   "Có lịch, mã lịch và dòng nhật ký. Lễ tân không đọc lại được lý do khám."
+  ],
+  "rules": [
+   "Không xét trần 3 lịch và khóa đặt lịch."
+  ],
+  "screen": "/le-tan/dat-ho",
+  "api": [
+   "POST /staff/appointments"
+  ],
+  "is_new": false
+ },
+ {
+  "id": "UC-30",
+  "name": "Tra cứu bệnh nhân",
+  "group": "Lễ tân: tiếp nhận và điều phối",
+  "actor": "Lễ tân",
+  "secondary_actors": [],
+  "goal": "Tìm hồ sơ và lịch sử lịch hẹn của người bệnh.",
+  "preconditions": [
+   "Đăng nhập vai trò lễ tân."
+  ],
+  "trigger": "Mở trang Tra cứu.",
+  "main_flow": [
+   "1. Nhập tên hoặc số điện thoại (từ 4 chữ số).",
+   "2. Hệ thống hiện tối đa 20 hồ sơ, ghi nhật ký từng người hiện ra.",
+   "3. Mở một hồ sơ; hệ thống hiện thông tin đã che và tối đa 50 lịch gần nhất."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "3a",
+    "steps": [
+     "Từ hồ sơ: hủy, đổi giờ hộ, sửa hồ sơ (UC-61), nối hoặc gỡ tài khoản (UC-62, UC-63), xem số đầy đủ (UC-68)."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "3a",
+    "text": "Hồ sơ không tồn tại: NOT_FOUND."
+   }
+  ],
+  "postconditions": [
+   "Có nhật ký tra cứu."
+  ],
+  "rules": [
+   "Không ghi từ khóa tìm vào nhật ký."
+  ],
+  "screen": "/le-tan/tra-cuu",
+  "api": [
+   "POST /staff/patients/search",
+   "GET /staff/patients/{id}"
+  ],
+  "is_new": false
+ },
+ {
+  "id": "UC-31",
+  "name": "Xem lịch các bác sĩ",
+  "group": "Lễ tân: tiếp nhận và điều phối",
+  "actor": "Lễ tân",
+  "secondary_actors": [],
+  "goal": "Biết bác sĩ nào còn giờ trong một ngày.",
+  "preconditions": [
+   "Đăng nhập vai trò lễ tân."
+  ],
+  "trigger": "Mở trang Lịch bác sĩ.",
+  "main_flow": [
+   "1. Chọn ngày, khoa.",
+   "2. Hệ thống hiện từng bác sĩ đang nhận khám, trạng thái ngày, ô giờ và số lịch đã đặt."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "2a",
+    "steps": [
+     "Từ ô giờ trống chuyển sang đặt hộ (UC-29)."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "1a",
+    "text": "Ngày sai dạng: VALIDATION_ERROR."
+   }
+  ],
+  "postconditions": [
+   "Không thay đổi dữ liệu."
+  ],
+  "rules": [],
+  "screen": "/le-tan/lich-bac-si",
+  "api": [
+   "GET /staff/doctors-schedule"
+  ],
+  "is_new": false
+ },
+ {
+  "id": "UC-32",
+  "name": "Xem lịch hôm nay, lịch tuần",
+  "group": "Bác sĩ",
+  "actor": "Bác sĩ",
+  "secondary_actors": [],
+  "goal": "Biết hôm nay và tuần này khám ai.",
+  "preconditions": [
+   "Tài khoản gắn hồ sơ bác sĩ."
+  ],
+  "trigger": "Mở trang Lịch khám.",
+  "main_flow": [
+   "1. Hệ thống hiện lịch hôm nay của chính bác sĩ kèm lý do khám.",
+   "2. Hệ thống nhắc ca đang khám từ ngày trước chưa đóng.",
+   "3. Bác sĩ mở lịch tuần: 7 ngày từ thứ Hai, kèm ngày nghỉ, lễ."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "3a",
+    "steps": [
+     "Chuyển tuần khác."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "1a",
+    "text": "Lịch của bác sĩ khác không hiện (NOT_FOUND nếu mở thẳng)."
+   }
+  ],
+  "postconditions": [
+   "Lượt xem được ghi nhật ký."
+  ],
+  "rules": [
+   "Bác sĩ chỉ thấy lịch của mình."
+  ],
+  "screen": "/bs, /bs/tuan",
+  "api": [
+   "GET /staff/appointments",
+   "GET /staff/my-week"
+  ],
+  "is_new": false
+ },
+ {
+  "id": "UC-33",
+  "name": "Gọi vào, ghi chú, hoàn thành",
+  "group": "Bác sĩ",
+  "actor": "Bác sĩ",
+  "secondary_actors": [
+   "Lễ tân"
+  ],
+  "goal": "Gọi đúng người, ghi chú, kết thúc ca.",
+  "preconditions": [
+   "Lịch Đã đến, của chính bác sĩ."
+  ],
+  "trigger": "Bác sĩ bấm Bắt đầu khám.",
+  "main_flow": [
+   "1. Bấm Bắt đầu khám; lịch thành Đang khám.",
+   "2. Đọc lý do khám, ghi chú tối đa 2000 ký tự.",
+   "3. Bấm Hoàn thành khám; lịch thành Đã khám.",
+   "4. Hệ thống gửi thông báo mời đánh giá, và thông báo kết quả nếu đã ghi."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "1a",
+    "steps": [
+     "Lễ tân mời vào khám (UC-28), bác sĩ tiếp tục từ bước 2."
+    ]
+   },
+   {
+    "ref": "2a",
+    "steps": [
+     "Ghi dịch vụ (UC-69), kết quả và đơn thuốc (UC-70), xem lần khám trước (UC-71)."
+    ]
+   },
+   {
+    "ref": "2b",
+    "steps": [
+     "Rời trang khi ghi chú chưa lưu: trang hỏi lại."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "1a",
+    "text": "Đang có ca khác: DOCTOR_BUSY."
+   },
+   {
+    "ref": "1b",
+    "text": "Chưa check-in: INVALID_STATE."
+   },
+   {
+    "ref": "2a",
+    "text": "Ghi chú khi không ở Đang khám: INVALID_STATE."
+   },
+   {
+    "ref": "2b",
+    "text": "Lịch của bác sĩ khác: NOT_FOUND."
+   }
+  ],
+  "postconditions": [
+   "Có ghi chú, thời điểm hoàn thành; sau đó không sửa được ghi chú."
+  ],
+  "rules": [
+   "Bệnh nhân không thấy ghi chú của bác sĩ."
+  ],
+  "screen": "/bs",
+  "api": [
+   "POST /staff/appointments/{code}/start",
+   "PUT /staff/appointments/{code}/note",
+   "POST /staff/appointments/{code}/complete"
+  ],
+  "is_new": false
+ },
+ {
+  "id": "UC-34",
+  "name": "Xem một lịch theo mã, có ghi nhật ký",
+  "group": "Bác sĩ",
+  "actor": "Lễ tân",
+  "secondary_actors": [
+   "Bác sĩ"
+  ],
+  "goal": "Đọc chi tiết một lịch hẹn.",
+  "preconditions": [
+   "Đăng nhập lễ tân hoặc bác sĩ."
+  ],
+  "trigger": "Gọi API kèm mã lịch.",
+  "main_flow": [
+   "1. Gửi mã lịch.",
+   "2. Hệ thống trả chi tiết theo quyền của vai trò và ghi nhật ký xem."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "2a",
+    "steps": [
+     "Bác sĩ của lịch nhận thêm lý do khám và ghi chú."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "2a",
+    "text": "Không tồn tại, hoặc lịch của bác sĩ khác: NOT_FOUND."
+   }
+  ],
+  "postconditions": [
+   "Có dòng nhật ký view_appointment."
+  ],
+  "rules": [
+   "Lễ tân không nhận lý do khám."
+  ],
+  "screen": "Chỉ có API (chưa có màn hình)",
+  "api": [
+   "GET /staff/appointments/{code}"
+  ],
+  "is_new": false
+ },
+ {
+  "id": "UC-35",
+  "name": "Xem tổng quan",
+  "group": "Quản trị: nội dung, tài khoản và hệ thống",
+  "actor": "Quản trị viên",
+  "secondary_actors": [],
+  "goal": "Theo dõi lịch hẹn, trợ lý AI và kho tri thức.",
+  "preconditions": [
+   "Đăng nhập quản trị."
+  ],
+  "trigger": "Mở trang Tổng quan.",
+  "main_flow": [
+   "1. Chọn số ngày (1–90).",
+   "2. Hệ thống hiện số lịch theo ngày và kênh, số vắng, số liệu trợ lý, chi phí, công cụ gần đây, tài liệu tri thức."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "2a",
+    "steps": [
+     "Đi tới trang chi tiết tương ứng."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "1a",
+    "text": "Số ngày ngoài khoảng: VALIDATION_ERROR."
+   }
+  ],
+  "postconditions": [
+   "Không thay đổi dữ liệu."
+  ],
+  "rules": [],
+  "screen": "/quan-tri",
+  "api": [
+   "GET /admin/overview"
+  ],
+  "is_new": false
+ },
+ {
+  "id": "UC-36",
+  "name": "Sửa phí, BHYT, trạng thái nhận khám, giới thiệu của bác sĩ",
+  "group": "Quản trị: bác sĩ và lịch làm việc",
+  "actor": "Quản trị viên",
+  "secondary_actors": [],
+  "goal": "Giữ hồ sơ công khai của bác sĩ đúng.",
+  "preconditions": [
+   "Bác sĩ tồn tại."
+  ],
+  "trigger": "Bấm Sửa ở trang Bác sĩ.",
+  "main_flow": [
+   "1. Sửa phí, BHYT, giới thiệu, họ tên, học vị, khoa, chức vụ, chuyên sâu, phòng, ảnh hoặc bật/tắt nhận khám.",
+   "2. Hệ thống lưu, ghi nhật ký giá trị cũ và mới.",
+   "3. Lịch đã đặt giữ nguyên giờ, phí, khoa."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "1a",
+    "steps": [
+     "Tải ảnh JPG, PNG, WebP: máy chủ nén thành WebP, xóa ảnh cũ."
+    ]
+   },
+   {
+    "ref": "1b",
+    "steps": [
+     "Nhận khám lại: gỡ dấu cần xử lý ở các lịch không còn lý do nào."
+    ]
+   },
+   {
+    "ref": "1c",
+    "steps": [
+     "Ngừng nhận khám khi còn lịch và chọn vẫn lưu: đánh dấu lịch bị ảnh hưởng (UC-78)."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "1a",
+    "text": "Tắt nhận khám khi còn lịch chưa xác nhận: LEAVE_CONFLICT kèm danh sách."
+   },
+   {
+    "ref": "1b",
+    "text": "Khoa không tồn tại, ảnh sai loại hoặc quá lớn: VALIDATION_ERROR."
+   },
+   {
+    "ref": "2a",
+    "text": "Bác sĩ không tồn tại: NOT_FOUND."
+   }
+  ],
+  "postconditions": [
+   "Hồ sơ bác sĩ được cập nhật."
+  ],
+  "rules": [
+   "Ngừng nhận khám thay cho xóa bác sĩ."
+  ],
+  "screen": "/quan-tri/bac-si",
+  "api": [
+   "GET /admin/doctors",
+   "PATCH /admin/doctors/{id}",
+   "PUT /admin/doctors/{id}/photo"
+  ],
+  "is_new": false
+ },
+ {
+  "id": "UC-37",
+  "name": "Sửa ca làm việc",
+  "group": "Quản trị: bác sĩ và lịch làm việc",
+  "actor": "Quản trị viên",
+  "secondary_actors": [],
+  "goal": "Đặt ca khám hằng tuần của bác sĩ.",
+  "preconditions": [
+   "Bác sĩ tồn tại."
+  ],
+  "trigger": "Mở tab ca làm việc.",
+  "main_flow": [
+   "1. Chọn các buổi sáng, chiều trong tuần.",
+   "2. Bấm Lưu.",
+   "3. Hệ thống thay ca, ghi nhật ký, rà lại lịch của bác sĩ (UC-78)."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "2a",
+    "steps": [
+     "Bỏ ca còn lịch và chọn vẫn lưu: lịch được đánh dấu cần xử lý."
+    ]
+   },
+   {
+    "ref": "2b",
+    "steps": [
+     "Thêm lại ca: gỡ dấu, người bệnh được báo giữ lịch."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "2a",
+    "text": "Bỏ ca còn lịch mà chưa xác nhận: LEAVE_CONFLICT."
+   },
+   {
+    "ref": "1a",
+    "text": "Bác sĩ không tồn tại: NOT_FOUND."
+   }
+  ],
+  "postconditions": [
+   "Giờ trống theo ca mới."
+  ],
+  "rules": [
+   "Không tự hủy lịch đã đặt."
+  ],
+  "screen": "/quan-tri/bac-si",
+  "api": [
+   "PUT /admin/doctors/{id}/shifts"
+  ],
+  "is_new": false
+ },
+ {
+  "id": "UC-38",
+  "name": "Thêm, xóa ngày nghỉ của bác sĩ",
+  "group": "Quản trị: bác sĩ và lịch làm việc",
+  "actor": "Quản trị viên",
+  "secondary_actors": [],
+  "goal": "Đóng giờ của bác sĩ nghỉ và biết ai bị ảnh hưởng.",
+  "preconditions": [
+   "Bác sĩ tồn tại."
+  ],
+  "trigger": "Mở tab ngày nghỉ.",
+  "main_flow": [
+   "1. Chọn ngày, buổi sáng, chiều hoặc cả ngày.",
+   "2. Hệ thống hiện danh sách lịch bị ảnh hưởng.",
+   "3. Nhập lý do, bấm Lưu.",
+   "4. Hệ thống lưu ngày nghỉ, ghi nhật ký, đánh dấu và báo người bệnh (UC-78)."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "3a",
+    "steps": [
+     "Có lịch bị ảnh hưởng: chọn vẫn lưu, lịch cũ giữ Đã xác nhận kèm dấu."
+    ]
+   },
+   {
+    "ref": "4a",
+    "steps": [
+     "Xóa ngày nghỉ: gỡ dấu, báo người bệnh giữ lịch."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "3a",
+    "text": "Còn lịch mà chưa xác nhận: LEAVE_CONFLICT kèm danh sách."
+   },
+   {
+    "ref": "3b",
+    "text": "Ngày quá khứ, trùng ngày nghỉ: VALIDATION_ERROR ở date."
+   },
+   {
+    "ref": "4a",
+    "text": "Ngày nghỉ không còn: NOT_FOUND."
+   }
+  ],
+  "postconditions": [
+   "Ngày nghỉ có hiệu lực ngay."
+  ],
+  "rules": [
+   "Không tự hủy lịch."
+  ],
+  "screen": "/quan-tri/bac-si",
+  "api": [
+   "POST /admin/doctors/{id}/leaves/preview",
+   "POST /admin/doctors/{id}/leaves",
+   "DELETE /admin/doctors/{id}/leaves/{leave_id}"
+  ],
+  "is_new": false
+ },
+ {
+  "id": "UC-39",
+  "name": "Quản lý ngày lễ",
+  "group": "Quản trị: bác sĩ và lịch làm việc",
+  "actor": "Quản trị viên",
+  "secondary_actors": [],
+  "goal": "Đóng toàn bộ lịch khám vào ngày lễ.",
+  "preconditions": [
+   "Đăng nhập quản trị."
+  ],
+  "trigger": "Mở tab Ngày lễ.",
+  "main_flow": [
+   "1. Xem danh sách ngày lễ.",
+   "2. Thêm ngày và tên.",
+   "3. Hệ thống lưu, đánh dấu và báo các lịch bị ảnh hưởng (UC-78), trả số lịch."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "2a",
+    "steps": [
+     "Xóa ngày lễ: gỡ dấu ở lịch không còn lý do khác."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "2a",
+    "text": "Ngày đã có: VALIDATION_ERROR."
+   },
+   {
+    "ref": "2b",
+    "text": "Xóa ngày không tồn tại: NOT_FOUND."
+   }
+  ],
+  "postconditions": [
+   "Ngày lễ có hiệu lực ngay."
+  ],
+  "rules": [
+   "Không tự hủy lịch."
+  ],
+  "screen": "/quan-tri/bac-si, tab Ngày lễ",
+  "api": [
+   "GET /admin/holidays",
+   "POST /admin/holidays",
+   "DELETE /admin/holidays/{date}"
+  ],
+  "is_new": false
+ },
+ {
+  "id": "UC-40",
+  "name": "Duyệt đánh giá",
+  "group": "Quản trị: nội dung, tài khoản và hệ thống",
+  "actor": "Quản trị viên",
+  "secondary_actors": [],
+  "goal": "Chỉ công khai đánh giá đã kiểm duyệt.",
+  "preconditions": [
+   "Đăng nhập quản trị."
+  ],
+  "trigger": "Mở trang Đánh giá.",
+  "main_flow": [
+   "1. Xem danh sách chờ duyệt.",
+   "2. Bấm Duyệt.",
+   "3. Hệ thống cập nhật điểm và phân bố sao của bác sĩ, ghi nhật ký."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "2a",
+    "steps": [
+     "Bấm Ẩn: đánh giá không hiện; ẩn đánh giá đã duyệt thì trừ lại điểm."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "2a",
+    "text": "Đánh giá không tồn tại: NOT_FOUND."
+   }
+  ],
+  "postconditions": [
+   "Có người duyệt, giờ duyệt."
+  ],
+  "rules": [
+   "Người đánh giá không được báo kết quả duyệt."
+  ],
+  "screen": "/quan-tri/danh-gia",
+  "api": [
+   "GET /admin/reviews",
+   "PATCH /admin/reviews/{id}"
+  ],
+  "is_new": false
+ },
+ {
+  "id": "UC-41",
+  "name": "Quản lý kho tri thức AI",
+  "group": "Quản trị: nội dung, tài khoản và hệ thống",
+  "actor": "Quản trị viên",
+  "secondary_actors": [],
+  "goal": "Cập nhật nội dung trợ lý được phép trích.",
+  "preconditions": [
+   "Đăng nhập quản trị."
+  ],
+  "trigger": "Mở trang Kho tri thức.",
+  "main_flow": [
+   "1. Xem danh sách tài liệu và số đoạn.",
+   "2. Thêm hoặc sửa: tiêu đề, loại, trạng thái, cách AI được dùng, nguồn, nội dung.",
+   "3. Hệ thống lưu, cắt đoạn lại, ghi nhật ký.",
+   "4. Thử tìm để kiểm câu trả lời."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "2a",
+    "steps": [
+     "Xóa tài liệu."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "2a",
+    "text": "Thiếu hoặc sai trường: VALIDATION_ERROR."
+   },
+   {
+    "ref": "2b",
+    "text": "Tài liệu không tồn tại: NOT_FOUND."
+   }
+  ],
+  "postconditions": [
+   "Trợ lý dùng nội dung mới ngay."
+  ],
+  "rules": [
+   "Đoạn “không dùng” không được trích."
+  ],
+  "screen": "/quan-tri/tri-thuc",
+  "api": [
+   "GET /admin/kb",
+   "GET /admin/kb/{id}",
+   "POST /admin/kb",
+   "PUT /admin/kb/{id}",
+   "DELETE /admin/kb/{id}",
+   "POST /admin/kb/search"
+  ],
+  "is_new": false
+ },
+ {
+  "id": "UC-42",
+  "name": "Xem nhật ký trợ lý AI",
+  "group": "Quản trị: nội dung, tài khoản và hệ thống",
+  "actor": "Quản trị viên",
+  "secondary_actors": [],
+  "goal": "Kiểm tra trợ lý trả lời và gọi công cụ thế nào.",
+  "preconditions": [
+   "Đăng nhập quản trị."
+  ],
+  "trigger": "Mở trang Nhật ký AI.",
+  "main_flow": [
+   "1. Lọc theo từ khóa, kết quả (tất cả, lỗi công cụ, mức đỏ, đã đặt), số ngày.",
+   "2. Mở một hội thoại.",
+   "3. Hệ thống hiện tin đã che, công cụ, token, chi phí và ghi nhật ký xem."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "3a",
+    "steps": [
+     "Hội thoại dẫn tới đặt lịch: hiện mã lịch."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "2a",
+    "text": "Không tồn tại: NOT_FOUND."
+   }
+  ],
+  "postconditions": [
+   "Có dòng nhật ký view_ai_log."
+  ],
+  "rules": [
+   "Nội dung đã che dữ liệu cá nhân."
+  ],
+  "screen": "/quan-tri/log-ai",
+  "api": [
+   "GET /admin/ai-logs",
+   "GET /admin/ai-logs/{id}"
+  ],
+  "is_new": false
+ },
+ {
+  "id": "UC-43",
+  "name": "Cài đặt hệ thống, xem trạng thái thư",
+  "group": "Quản trị: nội dung, tài khoản và hệ thống",
+  "actor": "Quản trị viên",
+  "secondary_actors": [],
+  "goal": "Điều chỉnh quy tắc đặt lịch, trợ lý, email.",
+  "preconditions": [
+   "Đăng nhập quản trị."
+  ],
+  "trigger": "Mở trang Cài đặt.",
+  "main_flow": [
+   "1. Hệ thống hiện ba nhóm Đặt lịch, Trợ lý AI, Email và số thư gửi, lỗi trong 7 ngày.",
+   "2. Sửa trường cần đổi, bấm Lưu.",
+   "3. Hệ thống lưu, ghi nhật ký giá trị cũ và mới.",
+   "4. Xem danh sách thư chờ, đã gửi, lỗi (không xem nội dung)."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "2a",
+    "steps": [
+     "Đổi model trợ lý trong danh sách cho phép."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "2a",
+    "text": "Model không cho phép, giá trị ngoài giới hạn, trường chỉ đọc: VALIDATION_ERROR."
+   }
+  ],
+  "postconditions": [
+   "Cài đặt có tác dụng từ yêu cầu kế tiếp."
+  ],
+  "rules": [
+   "Độ dài ô giờ 15 phút chỉ đọc."
+  ],
+  "screen": "/quan-tri/cai-dat",
+  "api": [
+   "GET /admin/settings",
+   "PUT /admin/settings",
+   "GET /admin/outbox"
+  ],
+  "is_new": false
+ },
+ {
+  "id": "UC-44",
+  "name": "Tính vắng mặt, khóa đặt lịch",
+  "group": "Tiến trình nền",
+  "actor": "Tiến trình nền",
+  "secondary_actors": [],
+  "goal": "Trả giờ không đến đúng trạng thái và hạn chế bỏ lịch.",
+  "preconditions": [
+   "Worker đang chạy."
+  ],
+  "trigger": "Mỗi vòng quét 15 giây.",
+  "main_flow": [
+   "1. Tìm lịch Đã xác nhận quá giờ hẹn hơn 30 phút.",
+   "2. Khóa lịch, chuyển Vắng mặt, ghi sự kiện.",
+   "3. Gửi thông báo cho người bệnh có tài khoản.",
+   "4. Đủ 3 lần vắng (chưa được gỡ) trong 90 ngày: khóa đặt lịch 30 ngày và thông báo."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "1a",
+    "steps": [
+     "Lịch có dấu cần xử lý, hoặc bác sĩ nghỉ/lễ/ngừng khám đúng hôm đó: không tính vắng, đánh dấu (UC-78)."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "2a",
+    "text": "Vừa được check-in hoặc hủy: bỏ qua."
+   },
+   {
+    "ref": "2b",
+    "text": "Một bước lỗi: ghi log, không chặn bước khác, thử lại vòng sau."
+   }
+  ],
+  "postconditions": [
+   "Lịch ở Vắng mặt; tài khoản có thể bị khóa đặt lịch."
+  ],
+  "rules": [
+   "Lễ tân sửa được khi đánh nhầm (UC-64, UC-65)."
+  ],
+  "screen": "Chạy tự động (không có màn hình)",
+  "api": [
+   "Không có API (tiến trình worker)"
+  ],
+  "is_new": false
+ },
+ {
+  "id": "UC-45",
+  "name": "Nhắc trước 24 giờ và 2 giờ",
+  "group": "Tiến trình nền",
+  "actor": "Tiến trình nền",
+  "secondary_actors": [
+   "Máy chủ thư"
+  ],
+  "goal": "Người bệnh không quên lịch.",
+  "preconditions": [
+   "Worker đang chạy; lịch Đã xác nhận, có tài khoản."
+  ],
+  "trigger": "Tới mốc nhắc.",
+  "main_flow": [
+   "1. Tìm lịch tới mốc 24 giờ hoặc 2 giờ, chưa nhắc.",
+   "2. Kiểm lại trạng thái và lịch làm việc.",
+   "3. Tạo thông báo; nếu chọn nhắc qua email thì xếp thư."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "1a",
+    "steps": [
+     "Đặt hoặc đổi sau mốc nhắc: bỏ qua mốc đó."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "2a",
+    "text": "Lịch vừa hủy, đổi, hoặc bị ảnh hưởng: không nhắc."
+   }
+  ],
+  "postconditions": [
+   "Mỗi mốc nhắc một lần cho mỗi giờ hẹn."
+  ],
+  "rules": [
+   "Lịch của người không có tài khoản không được nhắc."
+  ],
+  "screen": "Chạy tự động (không có màn hình)",
+  "api": [
+   "Không có API (tiến trình worker)"
+  ],
+  "is_new": false
+ },
+ {
+  "id": "UC-46",
+  "name": "Xử lý thư chờ, thử lại",
+  "group": "Tiến trình nền",
+  "actor": "Tiến trình nền",
+  "secondary_actors": [
+   "Máy chủ thư"
+  ],
+  "goal": "Thư tới được người nhận dù máy chủ thư lỗi tạm thời.",
+  "preconditions": [
+   "Có thư chờ tới hạn."
+  ],
+  "trigger": "Mỗi vòng quét.",
+  "main_flow": [
+   "1. Nhận từng thư tới hạn, tăng số lần thử.",
+   "2. Gửi qua SMTP.",
+   "3. Ghi đã gửi."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "2a",
+    "steps": [
+     "MAIL_MODE=outbox: không gửi thật, đánh dấu đã gửi."
+    ]
+   },
+   {
+    "ref": "2b",
+    "steps": [
+     "Gửi lỗi: hẹn thử lại, giãn dần 30 giây, 1, 2, 4... phút."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "2a",
+    "text": "Đủ 10 lần, địa chỉ bị từ chối vĩnh viễn, mã OTP quá hạn, thư nhắc không còn đúng: đánh dấu lỗi."
+   },
+   {
+    "ref": "2b",
+    "text": "Máy chủ thư hỏng: dừng lượt, không tiêu lượt thử của thư khác."
+   }
+  ],
+  "postconditions": [
+   "Thư ở trạng thái đã gửi, chờ hoặc lỗi."
+  ],
+  "rules": [
+   "Gửi ít nhất một lần."
+  ],
+  "screen": "Chạy tự động (không có màn hình)",
+  "api": [
+   "Không có API (tiến trình worker)"
+  ],
+  "is_new": false
+ },
+ {
+  "id": "UC-47",
+  "name": "Xóa dữ liệu quá hạn",
+  "group": "Tiến trình nền",
+  "actor": "Tiến trình nền",
+  "secondary_actors": [],
+  "goal": "Không giữ dữ liệu lâu hơn cần thiết.",
+  "preconditions": [
+   "Worker đang chạy."
+  ],
+  "trigger": "Mỗi vòng quét.",
+  "main_flow": [
+   "1. Xóa hội thoại không cập nhật quá số ngày lưu (90).",
+   "2. Xóa phiên, mã OTP, bộ đếm đã hết hạn quá một ngày."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "1a",
+    "steps": [
+     "Đổi số ngày lưu trong Cài đặt."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "1a",
+    "text": "Lỗi: ghi log, thử lại vòng sau."
+   }
+  ],
+  "postconditions": [
+   "Dữ liệu quá hạn không còn."
+  ],
+  "rules": [
+   "Tin nhắn và nhật ký công cụ xóa theo hội thoại."
+  ],
+  "screen": "Chạy tự động (không có màn hình)",
+  "api": [
+   "Không có API (tiến trình worker)"
+  ],
+  "is_new": false
+ },
+ {
+  "id": "UC-48",
+  "name": "Đổi mật khẩu của nhân viên",
+  "group": "Tài khoản và đăng nhập",
+  "actor": "Nhân viên",
+  "secondary_actors": [],
+  "goal": "Chỉ chính nhân viên biết mật khẩu của mình.",
+  "preconditions": [
+   "Đã đăng nhập."
+  ],
+  "trigger": "Bấm Đổi mật khẩu, hoặc bị chuyển tới do mật khẩu tạm.",
+  "main_flow": [
+   "1. Nhập mật khẩu hiện tại và mật khẩu mới.",
+   "2. Hệ thống lưu, hết trạng thái mật khẩu tạm, đăng xuất thiết bị khác.",
+   "3. Ghi nhật ký, mở trang làm việc."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "1a",
+    "steps": [
+     "Đăng xuất thay vì đổi."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "1a",
+    "text": "Sai mật khẩu hiện tại: INVALID_CREDENTIALS; quá 5 lần: RATE_LIMITED."
+   },
+   {
+    "ref": "1b",
+    "text": "Mật khẩu mới trùng mật khẩu tạm hoặc yếu: VALIDATION_ERROR."
+   }
+  ],
+  "postconditions": [
+   "Hết trạng thái mật khẩu tạm."
+  ],
+  "rules": [
+   "Mật khẩu tạm bắt buộc phải đổi."
+  ],
+  "screen": "/nhan-vien/doi-mat-khau",
+  "api": [
+   "POST /me/change-password"
+  ],
+  "is_new": false
+ },
+ {
+  "id": "UC-49",
+  "name": "Lễ tân hủy lịch hộ",
+  "group": "Lễ tân: tiếp nhận và điều phối",
+  "actor": "Lễ tân",
+  "secondary_actors": [
+   "Máy chủ thư"
+  ],
+  "goal": "Hủy khi bác sĩ nghỉ, người bệnh gọi xin hủy hoặc đến rồi bỏ về.",
+  "preconditions": [
+   "Lịch Đã xác nhận hoặc Đã đến."
+  ],
+  "trigger": "Bấm Hủy lịch.",
+  "main_flow": [
+   "1. Bấm Hủy lịch ở đúng dòng, ghi lý do (3–500 ký tự).",
+   "2. Hệ thống chuyển Đã hủy, trả giờ, ghi sự kiện và nhật ký.",
+   "3. Người bệnh có tài khoản nhận thư và thông báo (UC-80)."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "2a",
+    "steps": [
+     "Lịch đã hủy từ trước: trả lại kết quả cũ, không gửi lần hai."
+    ]
+   },
+   {
+    "ref": "3a",
+    "steps": [
+     "Không có tài khoản: lễ tân tự gọi báo (UC-68)."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "1a",
+    "text": "Thiếu lý do: VALIDATION_ERROR."
+   },
+   {
+    "ref": "2a",
+    "text": "Đang khám, đã khám, vắng mặt: INVALID_STATE."
+   },
+   {
+    "ref": "2b",
+    "text": "Không tồn tại: NOT_FOUND."
+   }
+  ],
+  "postconditions": [
+   "Giờ trống trở lại, không tính vắng mặt."
+  ],
+  "rules": [
+   "Không xét hạn 4 giờ."
+  ],
+  "screen": "/le-tan, /le-tan/can-xu-ly, /le-tan/tra-cuu",
+  "api": [
+   "POST /staff/appointments/{code}/cancel"
+  ],
+  "is_new": false
+ },
+ {
+  "id": "UC-50",
+  "name": "Quản lý tài khoản",
+  "group": "Quản trị: nội dung, tài khoản và hệ thống",
+  "actor": "Quản trị viên",
+  "secondary_actors": [],
+  "goal": "Cấp, thu hồi quyền vào hệ thống.",
+  "preconditions": [
+   "Đăng nhập quản trị."
+  ],
+  "trigger": "Mở trang Tài khoản.",
+  "main_flow": [
+   "1. Tìm theo tên, email; lọc vai trò, trạng thái.",
+   "2. Bấm Thêm nhân viên, chọn vai trò, nhập họ tên, email; bác sĩ chọn thêm hồ sơ bác sĩ.",
+   "3. Hệ thống tạo tài khoản, hiện mật khẩu tạm đúng một lần.",
+   "4. Khi cần: đổi tên, cấp lại mật khẩu, khóa, mở khóa."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "4a",
+    "steps": [
+     "Mở khóa đặt lịch cho bệnh nhân bị khóa do vắng mặt."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "2a",
+    "text": "Email đã dùng, bác sĩ đã có tài khoản: VALIDATION_ERROR tại ô đó."
+   },
+   {
+    "ref": "4a",
+    "text": "Tự khóa mình, cấp mật khẩu tạm cho bệnh nhân hoặc chính mình: FORBIDDEN."
+   },
+   {
+    "ref": "4b",
+    "text": "Mở lại tài khoản người bệnh đã tự xóa: INVALID_STATE."
+   },
+   {
+    "ref": "4c",
+    "text": "Không tồn tại: NOT_FOUND."
+   }
+  ],
+  "postconditions": [
+   "Khóa thì hủy mọi phiên và giữ chỗ, không hủy lịch đã đặt; mọi thao tác có nhật ký."
+  ],
+  "rules": [
+   "Mật khẩu tạm hết hạn sau 72 giờ.",
+   "Luôn còn ít nhất một quản trị viên."
+  ],
+  "screen": "/quan-tri/tai-khoan",
+  "api": [
+   "GET /admin/accounts",
+   "POST /admin/accounts",
+   "PATCH /admin/accounts/{id}",
+   "POST /admin/accounts/{id}/disable",
+   "POST /admin/accounts/{id}/enable",
+   "POST /admin/accounts/{id}/reset-password",
+   "POST /admin/accounts/{id}/unlock-booking"
+  ],
+  "is_new": false
+ },
+ {
+  "id": "UC-51",
+  "name": "Quản lý bảng giá",
+  "group": "Quản trị: nội dung, tài khoản và hệ thống",
+  "actor": "Quản trị viên",
+  "secondary_actors": [],
+  "goal": "Giá trên web đúng với giá tại quầy.",
+  "preconditions": [
+   "Đăng nhập quản trị."
+  ],
+  "trigger": "Mở Bảng giá dịch vụ.",
+  "main_flow": [
+   "1. Tìm dịch vụ.",
+   "2. Thêm hoặc sửa mã, nhóm, tên, giá, giá “từ”, ghi chú, BHYT.",
+   "3. Lưu; bảng giá công khai đổi theo, ghi nhật ký."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "2a",
+    "steps": [
+     "Xóa dịch vụ (hỏi lại trước khi xóa)."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "2a",
+    "text": "Mã đã có hoặc sai dạng: VALIDATION_ERROR."
+   },
+   {
+    "ref": "2b",
+    "text": "Dịch vụ không tồn tại: NOT_FOUND."
+   }
+  ],
+  "postconditions": [
+   "Phí lịch đã đặt và phiếu thu đã lập không đổi."
+  ],
+  "rules": [
+   "Phí khám sửa ở trang Bác sĩ."
+  ],
+  "screen": "/quan-tri/bang-gia",
+  "api": [
+   "GET /admin/services",
+   "POST /admin/services",
+   "PATCH /admin/services/{code}",
+   "DELETE /admin/services/{code}"
+  ],
+  "is_new": false
+ },
+ {
+  "id": "UC-52",
+  "name": "Xem nhật ký thao tác",
+  "group": "Quản trị: nội dung, tài khoản và hệ thống",
+  "actor": "Quản trị viên",
+  "secondary_actors": [],
+  "goal": "Truy lại ai đã làm gì.",
+  "preconditions": [
+   "Đăng nhập quản trị."
+  ],
+  "trigger": "Mở trang Nhật ký.",
+  "main_flow": [
+   "1. Lọc theo đối tượng, người thực hiện, số ngày (1–90).",
+   "2. Hệ thống hiện thời điểm, người làm, thao tác, đối tượng, giá trị đổi."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "2a",
+    "steps": [
+     "Xem trang tiếp theo."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "1a",
+    "text": "Tham số sai: VALIDATION_ERROR."
+   }
+  ],
+  "postconditions": [
+   "Không thay đổi dữ liệu."
+  ],
+  "rules": [
+   "Không trả tên người bệnh."
+  ],
+  "screen": "/quan-tri/nhat-ky",
+  "api": [
+   "GET /admin/audit-logs"
+  ],
+  "is_new": false
+ },
+ {
+  "id": "UC-53",
+  "name": "Xem kết quả khám và đơn thuốc",
+  "group": "Sau khám",
+  "actor": "Bệnh nhân",
+  "secondary_actors": [],
+  "goal": "Xem chẩn đoán, đơn thuốc, lời dặn sau khám.",
+  "preconditions": [
+   "Lịch của mình, Đã khám."
+  ],
+  "trigger": "Mở lịch đã khám hoặc thông báo Đã có kết quả khám.",
+  "main_flow": [
+   "1. Mở chi tiết lịch.",
+   "2. Hệ thống trả kết quả: chẩn đoán, đơn thuốc, lời dặn."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "2a",
+    "steps": [
+     "Bác sĩ chưa ghi kết quả hoặc lịch chưa khám xong: không hiện khối kết quả."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "2a",
+    "text": "Lịch của người khác: NOT_FOUND."
+   }
+  ],
+  "postconditions": [
+   "Không thay đổi dữ liệu."
+  ],
+  "rules": [
+   "Ghi chú nội bộ của bác sĩ không hiện."
+  ],
+  "screen": "/tai-khoan/lich-hen/[ma]",
+  "api": [
+   "GET /appointments/{code}/result"
+  ],
+  "is_new": true
+ },
+ {
+  "id": "UC-54",
+  "name": "Xem phiếu thu, trả phí bằng QR",
+  "group": "Sau khám",
+  "actor": "Bệnh nhân",
+  "secondary_actors": [
+   "payOS"
+  ],
+  "goal": "Biết số tiền phải trả và trả bằng chuyển khoản QR.",
+  "preconditions": [
+   "Lịch của mình; lễ tân đã lập phiếu thu."
+  ],
+  "trigger": "Mở lịch hoặc thông báo Có phiếu thu chờ thanh toán.",
+  "main_flow": [
+   "1. Mở chi tiết lịch.",
+   "2. Hệ thống hỏi payOS nếu có phiếu QR đang chờ (UC-76).",
+   "3. Hiện các dòng phí, tổng tiền, trạng thái; phiếu chờ có mã QR và thời gian còn lại.",
+   "4. Bệnh nhân quét mã bằng ứng dụng ngân hàng; hệ thống cập nhật Đã thu."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "3a",
+    "steps": [
+     "Chưa lập phiếu: không hiện dòng phí."
+    ]
+   },
+   {
+    "ref": "4a",
+    "steps": [
+     "Trả tiền mặt tại quầy thay vì quét."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "1a",
+    "text": "Lịch của người khác: NOT_FOUND."
+   },
+   {
+    "ref": "4a",
+    "text": "Mã quá 15 phút: phiếu Hết hạn, nhờ lễ tân tạo mã mới."
+   },
+   {
+    "ref": "4b",
+    "text": "Trả thiếu: phiếu chưa Đã thu, lễ tân đối soát."
+   }
+  ],
+  "postconditions": [
+   "Phiếu chỉ Đã thu khi payOS báo đủ tiền."
+  ],
+  "rules": [
+   "Không có hoàn tiền trên hệ thống."
+  ],
+  "screen": "/tai-khoan/lich-hen/[ma]",
+  "api": [
+   "GET /appointments/{code}/payment"
+  ],
+  "is_new": true
+ },
+ {
+  "id": "UC-55",
+  "name": "Thêm lịch hẹn vào lịch điện thoại",
+  "group": "Đặt lịch và quản lý lịch hẹn",
+  "actor": "Bệnh nhân",
+  "secondary_actors": [
+   "Ứng dụng lịch trên thiết bị"
+  ],
+  "goal": "Lưu giờ khám vào lịch cá nhân.",
+  "preconditions": [
+   "Đang xem một lịch hẹn."
+  ],
+  "trigger": "Bấm Thêm vào lịch điện thoại.",
+  "main_flow": [
+   "1. Trình duyệt tạo tệp .ics từ thông tin lịch, kèm nhắc trước 2 giờ.",
+   "2. Người dùng mở tệp bằng ứng dụng lịch."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "2a",
+    "steps": [
+     "Sau khi đổi lịch: tải lại tệp để cập nhật."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "2a",
+    "text": "Thiết bị không có ứng dụng mở .ics: tệp vẫn được lưu."
+   }
+  ],
+  "postconditions": [
+   "Máy chủ không đổi dữ liệu."
+  ],
+  "rules": [
+   "Tệp tạo ngay trên máy, không gửi đi đâu."
+  ],
+  "screen": "/tai-khoan/lich-hen/[ma]",
+  "api": [
+   "Không gọi API"
+  ],
+  "is_new": true
+ },
+ {
+  "id": "UC-56",
+  "name": "Bật báo khi có giờ sớm hơn",
+  "group": "Đặt lịch và quản lý lịch hẹn",
+  "actor": "Bệnh nhân",
+  "secondary_actors": [],
+  "goal": "Được báo khi bác sĩ còn giờ sớm hơn.",
+  "preconditions": [
+   "Lịch còn đổi được; tài khoản không bị khóa."
+  ],
+  "trigger": "Bật công tắc ở chi tiết lịch.",
+  "main_flow": [
+   "1. Bật Báo khi có giờ sớm hơn.",
+   "2. Hệ thống kiểm điều kiện đổi lịch và lưu.",
+   "3. Tiến trình nền báo khi có giờ (UC-77)."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "1a",
+    "steps": [
+     "Tắt công tắc bất cứ lúc nào."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "2a",
+    "text": "Không còn đổi được lịch: TOO_LATE, MAX_RESCHEDULES, INVALID_STATE, SLOT_UNAVAILABLE, ACCOUNT_LOCKED."
+   },
+   {
+    "ref": "2b",
+    "text": "Lịch của người khác: NOT_FOUND."
+   }
+  ],
+  "postconditions": [
+   "Lịch có cờ notify_earlier."
+  ],
+  "rules": [
+   "Chỉ báo, không tự đổi lịch."
+  ],
+  "screen": "/tai-khoan/lich-hen/[ma]",
+  "api": [
+   "PUT /appointments/{code}/notify-earlier"
+  ],
+  "is_new": true
+ },
+ {
+  "id": "UC-57",
+  "name": "Xem số người đang chờ trước mình",
+  "group": "Đặt lịch và quản lý lịch hẹn",
+  "actor": "Bệnh nhân",
+  "secondary_actors": [],
+  "goal": "Biết còn bao lâu tới lượt.",
+  "preconditions": [
+   "Lịch của mình, đã check-in."
+  ],
+  "trigger": "Mở chi tiết lịch trong ngày khám.",
+  "main_flow": [
+   "1. Trang hỏi trạng thái lượt khám.",
+   "2. Hệ thống trả số người trước mình (cùng bác sĩ, gồm người đang khám) và phòng.",
+   "3. Trang tự cập nhật."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "2a",
+    "steps": [
+     "Chưa check-in hoặc đã vào khám: không có số người trước, chỉ có trạng thái."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "1a",
+    "text": "Lịch của người khác: NOT_FOUND."
+   }
+  ],
+  "postconditions": [
+   "Không thay đổi dữ liệu."
+  ],
+  "rules": [
+   "Không trả tên người khác."
+  ],
+  "screen": "/tai-khoan/lich-hen/[ma]",
+  "api": [
+   "GET /appointments/{code}/queue"
+  ],
+  "is_new": true
+ },
+ {
+  "id": "UC-58",
+  "name": "Xóa tài khoản",
+  "group": "Tài khoản và đăng nhập",
+  "actor": "Bệnh nhân",
+  "secondary_actors": [],
+  "goal": "Xóa thông tin nhận dạng của mình khỏi hệ thống.",
+  "preconditions": [
+   "Không còn lịch chưa khám.",
+   "Không đang bị khóa đặt lịch."
+  ],
+  "trigger": "Bấm Xóa tài khoản ở Cài đặt.",
+  "main_flow": [
+   "1. Đọc cảnh báo, nhập mật khẩu, xác nhận.",
+   "2. Hệ thống ẩn danh tài khoản và hồ sơ; xóa hội thoại, thư, thông báo, mã xác thực, nội dung đánh giá.",
+   "3. Giữ lịch đã khám, phiếu thu, điểm đánh giá, lọc tên, số điện thoại khỏi chữ tự do.",
+   "4. Hủy mọi phiên, về trang công khai."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "1a",
+    "steps": [
+     "Tải dữ liệu trước khi xóa (UC-23)."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "1a",
+    "text": "Sai mật khẩu: INVALID_CREDENTIALS; quá 5 lần: RATE_LIMITED."
+   },
+   {
+    "ref": "1b",
+    "text": "Còn lịch chưa khám hoặc đang bị khóa đặt lịch: VALIDATION_ERROR."
+   }
+  ],
+  "postconditions": [
+   "Tài khoản không đăng nhập lại và không mở lại được."
+  ],
+  "rules": [
+   "Email được giải phóng để đăng ký mới."
+  ],
+  "screen": "/tai-khoan/cai-dat",
+  "api": [
+   "POST /me/delete"
+  ],
+  "is_new": true
+ },
+ {
+  "id": "UC-59",
+  "name": "Thu phí khám",
+  "group": "Lễ tân: thu phí, hồ sơ, vắng mặt",
+  "actor": "Lễ tân",
+  "secondary_actors": [
+   "payOS"
+  ],
+  "goal": "Thu đúng, đủ tiền khám và dịch vụ sau khi khám.",
+  "preconditions": [
+   "Lịch Đã khám, chưa có phiếu đã thu."
+  ],
+  "trigger": "Mở trang Thu phí.",
+  "main_flow": [
+   "1. Chọn lịch đã khám trong ngày hoặc mục chưa thu (60 ngày).",
+   "2. Hệ thống hiện phí khám, dịch vụ bác sĩ đã ghi, tổng tiền.",
+   "3. Chỉnh giá dịch vụ giá “từ” nếu cần; lịch BHYT nhập số người bệnh tự trả và ghi chú.",
+   "4. Chọn Tiền mặt, xác nhận đã nhận đủ.",
+   "5. Hệ thống lập phiếu Đã thu, ghi nhật ký, báo người bệnh."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "4a",
+    "steps": [
+     "Chọn QR: tạo mã payOS hạn 15 phút",
+     "hệ thống đối chiếu trạng thái (UC-76)",
+     "đủ tiền thì Đã thu."
+    ]
+   },
+   {
+    "ref": "4b",
+    "steps": [
+     "Đang có QR chờ, xin QR lần nữa: trả lại phiếu cũ."
+    ]
+   },
+   {
+    "ref": "4c",
+    "steps": [
+     "Hủy mã QR đang chờ, rồi thu cách khác; nếu payOS báo đã trả đủ thì ghi Đã thu."
+    ]
+   },
+   {
+    "ref": "4d",
+    "steps": [
+     "Hủy phiếu tiền mặt bấm nhầm (UC-60)."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "2a",
+    "text": "Lịch chưa khám xong, đã có phiếu đã thu hoặc chờ: INVALID_STATE."
+   },
+   {
+    "ref": "3a",
+    "text": "Giá thấp hơn giá niêm yết, thiếu số tiền hoặc ghi chú BHYT, vượt tổng: VALIDATION_ERROR."
+   },
+   {
+    "ref": "4a",
+    "text": "Chưa cấu hình payOS hoặc số tiền 0 khi chọn QR: VALIDATION_ERROR."
+   },
+   {
+    "ref": "4b",
+    "text": "Không gọi được payOS: PAYMENT_UNAVAILABLE."
+   },
+   {
+    "ref": "4c",
+    "text": "Hủy QR khi khách đã trả một phần: INVALID_STATE, ghi số đã nhận để đối soát."
+   }
+  ],
+  "postconditions": [
+   "Phiếu Đã thu hoặc Chờ trả; mỗi lịch tối đa một phiếu đang hiệu lực."
+  ],
+  "rules": [
+   "Server tự tính tiền.",
+   "Không có hoàn tiền; không in phiếu."
+  ],
+  "screen": "/le-tan/thu-phi",
+  "api": [
+   "GET /staff/payments",
+   "GET /staff/appointments/{code}/payment",
+   "POST /staff/appointments/{code}/payment",
+   "POST /staff/appointments/{code}/payment/cancel"
+  ],
+  "is_new": true
+ },
+ {
+  "id": "UC-60",
+  "name": "Hủy phiếu tiền mặt đã thu",
+  "group": "Lễ tân: thu phí, hồ sơ, vắng mặt",
+  "actor": "Lễ tân",
+  "secondary_actors": [],
+  "goal": "Sửa phiếu tiền mặt bấm nhầm.",
+  "preconditions": [
+   "Phiếu tiền mặt Đã thu trong ngày."
+  ],
+  "trigger": "Bấm Hủy phiếu.",
+  "main_flow": [
+   "1. Nhập lý do (3–300 ký tự), xác nhận.",
+   "2. Hệ thống chuyển phiếu sang Đã hủy, ghi lý do, nhật ký, báo người bệnh.",
+   "3. Lịch trở lại chưa thu, lập phiếu mới được."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "3a",
+    "steps": [
+     "Bác sĩ sửa lại dịch vụ trước khi lập phiếu mới (UC-69)."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "1a",
+    "text": "Phiếu QR, thu từ ngày trước hoặc chưa thu: INVALID_STATE."
+   },
+   {
+    "ref": "1b",
+    "text": "Thiếu lý do: VALIDATION_ERROR."
+   }
+  ],
+  "postconditions": [
+   "Phiếu hủy vẫn lưu để đối soát, không tính doanh thu."
+  ],
+  "rules": [
+   "Chỉ trong ngày thu."
+  ],
+  "screen": "/le-tan/thu-phi",
+  "api": [
+   "POST /staff/appointments/{code}/payment/void"
+  ],
+  "is_new": true
+ },
+ {
+  "id": "UC-61",
+  "name": "Sửa hồ sơ người bệnh tại quầy",
+  "group": "Lễ tân: thu phí, hồ sơ, vắng mặt",
+  "actor": "Lễ tân",
+  "secondary_actors": [],
+  "goal": "Sửa thông tin nhập sai tại quầy.",
+  "preconditions": [
+   "Hồ sơ chưa thuộc tài khoản web."
+  ],
+  "trigger": "Bấm Sửa hồ sơ ở trang tra cứu.",
+  "main_flow": [
+   "1. Sửa họ tên, ngày sinh, giới tính, số điện thoại, thẻ BHYT.",
+   "2. Hệ thống lưu, nhật ký chỉ ghi tên trường đã đổi."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "1a",
+    "steps": [
+     "Xóa số thẻ BHYT đang lưu."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "1a",
+    "text": "Hồ sơ đã thuộc tài khoản: INVALID_STATE."
+   },
+   {
+    "ref": "1b",
+    "text": "Ngày sinh ở tương lai: VALIDATION_ERROR."
+   },
+   {
+    "ref": "1c",
+    "text": "Không tồn tại: NOT_FOUND."
+   }
+  ],
+  "postconditions": [
+   "Hồ sơ được cập nhật."
+  ],
+  "rules": [
+   "Hồ sơ của tài khoản chỉ người bệnh tự sửa."
+  ],
+  "screen": "/le-tan/tra-cuu",
+  "api": [
+   "PATCH /staff/patients/{patient_id}"
+  ],
+  "is_new": true
+ },
+ {
+  "id": "UC-62",
+  "name": "Gửi yêu cầu nối hồ sơ vào tài khoản",
+  "group": "Lễ tân: thu phí, hồ sơ, vắng mặt",
+  "actor": "Lễ tân",
+  "secondary_actors": [],
+  "goal": "Để người bệnh thấy lịch sử khám tại quầy trên web.",
+  "preconditions": [
+   "Hồ sơ chưa thuộc tài khoản.",
+   "Đã xem giấy tờ người bệnh."
+  ],
+  "trigger": "Bấm Nối tài khoản.",
+  "main_flow": [
+   "1. Nhập email tài khoản của người bệnh.",
+   "2. Hệ thống trả tên chủ tài khoản để đối chiếu.",
+   "3. Lễ tân xác nhận gửi.",
+   "4. Hệ thống lưu yêu cầu chờ duyệt, ghi nhật ký; quản trị viên duyệt (UC-72)."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "4a",
+    "steps": [
+     "Trong lúc chờ, hồ sơ hiện đang chờ duyệt."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "1a",
+    "text": "Không có tài khoản bệnh nhân đang hoạt động dùng email này: VALIDATION_ERROR."
+   },
+   {
+    "ref": "3a",
+    "text": "Hồ sơ đã thuộc tài khoản, tài khoản đủ hồ sơ, đã có yêu cầu chờ: VALIDATION_ERROR."
+   },
+   {
+    "ref": "3b",
+    "text": "Hồ sơ không tồn tại: NOT_FOUND."
+   }
+  ],
+  "postconditions": [
+   "Có yêu cầu pending; chưa gắn dữ liệu nào."
+  ],
+  "rules": [
+   "Một hồ sơ chỉ có một yêu cầu chờ."
+  ],
+  "screen": "/le-tan/tra-cuu",
+  "api": [
+   "POST /staff/accounts/lookup",
+   "POST /staff/patients/{patient_id}/link"
+  ],
+  "is_new": true
+ },
+ {
+  "id": "UC-63",
+  "name": "Gỡ hồ sơ nối nhầm",
+  "group": "Lễ tân: thu phí, hồ sơ, vắng mặt",
+  "actor": "Lễ tân",
+  "secondary_actors": [],
+  "goal": "Người giữ tài khoản sai không còn thấy lịch, kết quả, phiếu thu.",
+  "preconditions": [
+   "Hồ sơ do quầy nối vào tài khoản."
+  ],
+  "trigger": "Bấm Gỡ khỏi tài khoản.",
+  "main_flow": [
+   "1. Xác nhận gỡ.",
+   "2. Hệ thống tách hồ sơ và lịch khỏi tài khoản, tắt báo giờ sớm, khôi phục quan hệ cũ.",
+   "3. Ghi nhật ký."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "3a",
+    "steps": [
+     "Nối lại vào tài khoản đúng (UC-62)."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "1a",
+    "text": "Hồ sơ người bệnh tự tạo trên web: VALIDATION_ERROR."
+   },
+   {
+    "ref": "1b",
+    "text": "Hồ sơ không tồn tại: NOT_FOUND."
+   }
+  ],
+  "postconditions": [
+   "Hồ sơ trở về trạng thái tại quầy."
+  ],
+  "rules": [
+   "Chỉ gỡ được hồ sơ do quầy nối."
+  ],
+  "screen": "/le-tan/tra-cuu",
+  "api": [
+   "DELETE /staff/patients/{patient_id}/link"
+  ],
+  "is_new": true
+ },
+ {
+  "id": "UC-64",
+  "name": "Đưa lịch đánh vắng nhầm về Đã đến",
+  "group": "Lễ tân: thu phí, hồ sơ, vắng mặt",
+  "actor": "Lễ tân",
+  "secondary_actors": [],
+  "goal": "Khám cho người đã đến nhưng bị tính vắng.",
+  "preconditions": [
+   "Lịch Vắng mặt, đúng ngày hẹn."
+  ],
+  "trigger": "Bấm nút đưa về đã đến.",
+  "main_flow": [
+   "1. Ghi lý do (3–500 ký tự).",
+   "2. Hệ thống chuyển Đã đến, ghi sự kiện và nhật ký.",
+   "3. Nếu khóa đặt lịch không còn đủ số lần vắng: mở khóa và báo người bệnh."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "3a",
+    "steps": [
+     "Tài khoản không bị khóa: không thông báo thêm."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "1a",
+    "text": "Thiếu lý do: VALIDATION_ERROR."
+   },
+   {
+    "ref": "2a",
+    "text": "Không còn Vắng mặt: INVALID_STATE."
+   },
+   {
+    "ref": "2b",
+    "text": "Đã sang ngày khác: CHECKIN_WRONG_DAY."
+   },
+   {
+    "ref": "2c",
+    "text": "Không tồn tại: NOT_FOUND."
+   }
+  ],
+  "postconditions": [
+   "Người bệnh vào hàng đợi."
+  ],
+  "rules": [
+   "Chỉ trong ngày hẹn."
+  ],
+  "screen": "/le-tan",
+  "api": [
+   "POST /staff/appointments/{code}/arrived"
+  ],
+  "is_new": true
+ },
+ {
+  "id": "UC-65",
+  "name": "Gỡ lần vắng tính nhầm",
+  "group": "Lễ tân: thu phí, hồ sơ, vắng mặt",
+  "actor": "Lễ tân",
+  "secondary_actors": [],
+  "goal": "Không phạt người bệnh vì lần vắng đánh nhầm.",
+  "preconditions": [
+   "Lịch Vắng mặt."
+  ],
+  "trigger": "Bấm Không tính lần vắng này.",
+  "main_flow": [
+   "1. Ghi lý do.",
+   "2. Hệ thống đánh dấu lần vắng không tính, ghi nhật ký.",
+   "3. Nếu không còn đủ số lần: mở khóa đặt lịch và thông báo."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "2a",
+    "steps": [
+     "Đã gỡ từ trước: không làm gì thêm."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "1a",
+    "text": "Thiếu lý do: VALIDATION_ERROR."
+   },
+   {
+    "ref": "2a",
+    "text": "Lịch không ở Vắng mặt: INVALID_STATE."
+   },
+   {
+    "ref": "2b",
+    "text": "Không tồn tại: NOT_FOUND."
+   }
+  ],
+  "postconditions": [
+   "Lịch vẫn Vắng mặt nhưng không tính khóa."
+  ],
+  "rules": [
+   "Khóa đặt lịch: 3 lần vắng trong 90 ngày."
+  ],
+  "screen": "/le-tan",
+  "api": [
+   "POST /staff/appointments/{code}/excuse-no-show"
+  ],
+  "is_new": true
+ },
+ {
+  "id": "UC-66",
+  "name": "Đổi lịch hộ",
+  "group": "Lễ tân: tiếp nhận và điều phối",
+  "actor": "Lễ tân",
+  "secondary_actors": [
+   "Máy chủ thư"
+  ],
+  "goal": "Chuyển giờ giúp người bệnh.",
+  "preconditions": [
+   "Lịch Đã xác nhận; bác sĩ còn nhận khám."
+  ],
+  "trigger": "Bấm Đổi giờ.",
+  "main_flow": [
+   "1. Chọn giờ mới của cùng bác sĩ, ghi lý do.",
+   "2. Hệ thống chiếm ô mới, chuyển lịch, trả giờ cũ, gỡ dấu cần xử lý.",
+   "3. Ghi nhật ký; người bệnh có tài khoản nhận thư, thông báo (UC-80)."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "1a",
+    "steps": [
+     "Giờ mới trùng giờ cũ: không đổi gì."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "1a",
+    "text": "Thiếu lý do: VALIDATION_ERROR."
+   },
+   {
+    "ref": "2a",
+    "text": "SLOT_TAKEN, SLOT_UNAVAILABLE, PATIENT_BUSY."
+   },
+   {
+    "ref": "2b",
+    "text": "Không còn Đã xác nhận: INVALID_STATE."
+   },
+   {
+    "ref": "2c",
+    "text": "Không tồn tại: NOT_FOUND."
+   }
+  ],
+  "postconditions": [
+   "Mã lịch, phí giữ nguyên."
+  ],
+  "rules": [
+   "Không xét hạn 4 giờ, không tính số lần đổi."
+  ],
+  "screen": "/le-tan, /le-tan/can-xu-ly, /le-tan/tra-cuu",
+  "api": [
+   "POST /staff/appointments/{code}/reschedule"
+  ],
+  "is_new": true
+ },
+ {
+  "id": "UC-67",
+  "name": "Xử lý danh sách lịch cần xử lý",
+  "group": "Lễ tân: tiếp nhận và điều phối",
+  "actor": "Lễ tân",
+  "secondary_actors": [],
+  "goal": "Không bỏ sót người bệnh bị ảnh hưởng hoặc bị quên.",
+  "preconditions": [
+   "Đăng nhập lễ tân."
+  ],
+  "trigger": "Mở trang Cần xử lý (có số đếm trên menu).",
+  "main_flow": [
+   "1. Hệ thống liệt kê lịch bị ảnh hưởng và lịch Đã đến từ ngày trước chưa đóng, tối đa 200.",
+   "2. Lễ tân gọi người bệnh (UC-68).",
+   "3. Đổi giờ hộ (UC-66) hoặc hủy hộ (UC-49)."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "3a",
+    "steps": [
+     "Người bệnh tự đổi hoặc hủy trên web: lịch rời danh sách."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "1a",
+    "text": "Sai vai trò: FORBIDDEN."
+   }
+  ],
+  "postconditions": [
+   "Lịch được đổi hoặc đóng."
+  ],
+  "rules": [
+   "Lịch từ hôm nay đứng trước."
+  ],
+  "screen": "/le-tan/can-xu-ly",
+  "api": [
+   "GET /staff/attention"
+  ],
+  "is_new": true
+ },
+ {
+  "id": "UC-68",
+  "name": "Xem số điện thoại đầy đủ",
+  "group": "Lễ tân: tiếp nhận và điều phối",
+  "actor": "Lễ tân",
+  "secondary_actors": [],
+  "goal": "Gọi được cho người bệnh.",
+  "preconditions": [
+   "Hồ sơ tồn tại."
+  ],
+  "trigger": "Bấm Xem số.",
+  "main_flow": [
+   "1. Hệ thống trả số trên hồ sơ, không có thì số của tài khoản.",
+   "2. Ghi nhật ký reveal_phone."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "1a",
+    "steps": [
+     "Không có số nào: trả rỗng."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "1a",
+    "text": "Hồ sơ không tồn tại: NOT_FOUND."
+   }
+  ],
+  "postconditions": [
+   "Mỗi lần xem có một dòng nhật ký."
+  ],
+  "rules": [
+   "Nơi duy nhất trả số đầy đủ."
+  ],
+  "screen": "/le-tan, /le-tan/tra-cuu, /le-tan/can-xu-ly",
+  "api": [
+   "POST /staff/patients/{patient_id}/phone"
+  ],
+  "is_new": true
+ },
+ {
+  "id": "UC-69",
+  "name": "Ghi dịch vụ đã làm",
+  "group": "Bác sĩ",
+  "actor": "Bác sĩ",
+  "secondary_actors": [],
+  "goal": "Để quầy thu đúng các dịch vụ đã thực hiện.",
+  "preconditions": [
+   "Lịch của mình, Đang khám hoặc Đã khám; chưa có phiếu chờ hoặc đã thu."
+  ],
+  "trigger": "Chọn dịch vụ ở hồ sơ khám.",
+  "main_flow": [
+   "1. Chọn dịch vụ và số lượng (1–20).",
+   "2. Hệ thống thay toàn bộ danh sách, chụp tên và giá, ghi nhật ký."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "1a",
+    "steps": [
+     "Bỏ hết dịch vụ: chỉ còn phí khám."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "1a",
+    "text": "Chọn trùng, dịch vụ không có hoặc thuộc nhóm Khám bệnh: VALIDATION_ERROR."
+   },
+   {
+    "ref": "2a",
+    "text": "Sai trạng thái hoặc đã lập phiếu: INVALID_STATE."
+   },
+   {
+    "ref": "2b",
+    "text": "Lịch của bác sĩ khác: NOT_FOUND."
+   }
+  ],
+  "postconditions": [
+   "Dịch vụ xuất hiện khi lập phiếu thu."
+  ],
+  "rules": [
+   "Phí khám lấy từ lịch hẹn."
+  ],
+  "screen": "/bs",
+  "api": [
+   "PUT /staff/appointments/{code}/services"
+  ],
+  "is_new": true
+ },
+ {
+  "id": "UC-70",
+  "name": "Ghi kết quả khám và đơn thuốc",
+  "group": "Bác sĩ",
+  "actor": "Bác sĩ",
+  "secondary_actors": [],
+  "goal": "Người bệnh có chẩn đoán, đơn thuốc, lời dặn.",
+  "preconditions": [
+   "Lịch của mình, Đang khám hoặc đã hoàn thành chưa quá 24 giờ."
+  ],
+  "trigger": "Mở khung Kết quả khám.",
+  "main_flow": [
+   "1. Nhập chẩn đoán, lời dặn, các dòng thuốc: tên, liều, số lượng, cách dùng.",
+   "2. Lưu; hệ thống ghi nhật ký.",
+   "3. Lịch đã hoàn thành: báo người bệnh có tài khoản một lần."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "1a",
+    "steps": [
+     "Bỏ trống hết: xóa kết quả."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "2a",
+    "text": "Quá 24 giờ hoặc sai trạng thái: INVALID_STATE."
+   },
+   {
+    "ref": "2b",
+    "text": "Dữ liệu vượt giới hạn: VALIDATION_ERROR."
+   },
+   {
+    "ref": "2c",
+    "text": "Lịch của bác sĩ khác: NOT_FOUND."
+   }
+  ],
+  "postconditions": [
+   "Kết quả được lưu; người bệnh xem khi lịch Đã khám."
+  ],
+  "rules": [
+   "Chỉ bác sĩ của lịch ghi và đọc."
+  ],
+  "screen": "/bs",
+  "api": [
+   "GET /staff/appointments/{code}/result",
+   "PUT /staff/appointments/{code}/result"
+  ],
+  "is_new": true
+ },
+ {
+  "id": "UC-71",
+  "name": "Xem lịch sử khám của người bệnh",
+  "group": "Bác sĩ",
+  "actor": "Bác sĩ",
+  "secondary_actors": [],
+  "goal": "Biết các lần khám trước khi tái khám.",
+  "preconditions": [
+   "Lịch đang xem là của mình."
+  ],
+  "trigger": "Mở mục Lần khám trước.",
+  "main_flow": [
+   "1. Hệ thống lấy tối đa 10 lần khám xong trước đó của người này với chính bác sĩ.",
+   "2. Hiện lý do, ghi chú, dịch vụ, kết quả; ghi nhật ký xem."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "1a",
+    "steps": [
+     "Chưa khám lần nào: danh sách rỗng."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "1a",
+    "text": "Lịch của bác sĩ khác: NOT_FOUND."
+   }
+  ],
+  "postconditions": [
+   "Có nhật ký view_history."
+  ],
+  "rules": [
+   "Không xem được lần khám với bác sĩ khác."
+  ],
+  "screen": "/bs",
+  "api": [
+   "GET /staff/appointments/{code}/history"
+  ],
+  "is_new": true
+ },
+ {
+  "id": "UC-72",
+  "name": "Duyệt yêu cầu nối hồ sơ",
+  "group": "Quản trị: nội dung, tài khoản và hệ thống",
+  "actor": "Quản trị viên",
+  "secondary_actors": [],
+  "goal": "Kiểm tra lần hai trước khi gắn dữ liệu khám vào tài khoản.",
+  "preconditions": [
+   "Có yêu cầu chờ duyệt."
+  ],
+  "trigger": "Mở trang Nối hồ sơ.",
+  "main_flow": [
+   "1. Đối chiếu hồ sơ tại quầy với tài khoản nhận.",
+   "2. Bấm Duyệt.",
+   "3. Hệ thống gắn hồ sơ và lịch vào tài khoản, báo người bệnh, ghi nhật ký."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "2a",
+    "steps": [
+     "Từ chối kèm lý do (3–300 ký tự)."
+    ]
+   },
+   {
+    "ref": "3a",
+    "steps": [
+     "Tài khoản đã có hồ sơ Bản thân: hồ sơ nối đổi quan hệ thành Khác."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "2a",
+    "text": "Yêu cầu không tồn tại: NOT_FOUND; đã xử lý: INVALID_STATE."
+   },
+   {
+    "ref": "2b",
+    "text": "Tài khoản không hoạt động, đã đủ hồ sơ, hồ sơ đã thuộc tài khoản: VALIDATION_ERROR."
+   }
+  ],
+  "postconditions": [
+   "Yêu cầu ở trạng thái đã duyệt hoặc từ chối."
+  ],
+  "rules": [
+   "Lễ tân không tự nối được."
+  ],
+  "screen": "/quan-tri/noi-ho-so",
+  "api": [
+   "GET /admin/link-requests",
+   "POST /admin/link-requests/{id}/approve",
+   "POST /admin/link-requests/{id}/reject"
+  ],
+  "is_new": true
+ },
+ {
+  "id": "UC-73",
+  "name": "Xem doanh thu",
+  "group": "Quản trị: nội dung, tài khoản và hệ thống",
+  "actor": "Quản trị viên",
+  "secondary_actors": [],
+  "goal": "Đối soát tiền đã thu.",
+  "preconditions": [
+   "Đăng nhập quản trị."
+  ],
+  "trigger": "Mở khối Doanh thu ở trang Tổng quan.",
+  "main_flow": [
+   "1. Chọn số ngày (1–90).",
+   "2. Hệ thống hiện tổng tiền mặt, QR, số phiếu, lịch chưa thu, doanh thu theo ngày thu.",
+   "3. Hiện các phiếu đã hủy sau khi thu kèm lý do."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "2a",
+    "steps": [
+     "Chưa thu khoản nào: tổng bằng 0."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "1a",
+    "text": "Số ngày ngoài khoảng: VALIDATION_ERROR."
+   }
+  ],
+  "postconditions": [
+   "Không thay đổi dữ liệu."
+  ],
+  "rules": [
+   "Phiếu đã hủy không tính vào tổng."
+  ],
+  "screen": "/quan-tri",
+  "api": [
+   "GET /admin/revenue"
+  ],
+  "is_new": true
+ },
+ {
+  "id": "UC-74",
+  "name": "Thêm bác sĩ",
+  "group": "Quản trị: bác sĩ và lịch làm việc",
+  "actor": "Quản trị viên",
+  "secondary_actors": [],
+  "goal": "Đưa bác sĩ mới vào hệ thống không cần dữ liệu mẫu.",
+  "preconditions": [
+   "Đã có chuyên khoa."
+  ],
+  "trigger": "Bấm Thêm bác sĩ.",
+  "main_flow": [
+   "1. Nhập họ tên, học vị, giới tính, khoa, số năm, chức vụ, chuyên sâu, phí, BHYT, phòng, giới thiệu.",
+   "2. Lưu; hệ thống tạo hồ sơ, ghi nhật ký.",
+   "3. Tiếp tục thêm ca (UC-37), ảnh (UC-36), tài khoản (UC-50)."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "3a",
+    "steps": [
+     "Chưa thêm ca: bác sĩ chưa có giờ trống."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "1a",
+    "text": "Sai trường, khoa không tồn tại: VALIDATION_ERROR."
+   }
+  ],
+  "postconditions": [
+   "Có hồ sơ bác sĩ mới."
+  ],
+  "rules": [
+   "Tên hiển thị ghép từ học vị và họ tên."
+  ],
+  "screen": "/quan-tri/bac-si",
+  "api": [
+   "POST /admin/doctors"
+  ],
+  "is_new": true
+ },
+ {
+  "id": "UC-75",
+  "name": "Quản lý chuyên khoa",
+  "group": "Quản trị: bác sĩ và lịch làm việc",
+  "actor": "Quản trị viên",
+  "secondary_actors": [],
+  "goal": "Thêm, sửa thông tin chuyên khoa.",
+  "preconditions": [
+   "Đăng nhập quản trị."
+  ],
+  "trigger": "Mở tab Chuyên khoa.",
+  "main_flow": [
+   "1. Thêm hoặc sửa tên, tên ngắn, nhóm, vị trí, mô tả, triệu chứng.",
+   "2. Lưu; hệ thống ghi nhật ký, trang công khai đổi theo."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "1a",
+    "steps": [
+     "Tạo tên nhóm mới."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "1a",
+    "text": "Trùng tên khoa: VALIDATION_ERROR."
+   },
+   {
+    "ref": "1b",
+    "text": "Khoa không tồn tại: NOT_FOUND."
+   }
+  ],
+  "postconditions": [
+   "Chuyên khoa được cập nhật."
+  ],
+  "rules": [
+   "Không xóa khoa."
+  ],
+  "screen": "/quan-tri/bac-si",
+  "api": [
+   "POST /admin/departments",
+   "PATCH /admin/departments/{id}"
+  ],
+  "is_new": true
+ },
+ {
+  "id": "UC-76",
+  "name": "Đối soát thanh toán QR",
+  "group": "Tiến trình nền",
+  "actor": "Tiến trình nền",
+  "secondary_actors": [
+   "payOS"
+  ],
+  "goal": "Ghi nhận tiền đã trả kể cả khi người trả đóng trang.",
+  "preconditions": [
+   "Có phiếu QR đang chờ hoặc vừa đóng."
+  ],
+  "trigger": "Vòng quét, hoặc khi mở phiếu.",
+  "main_flow": [
+   "1. Lấy phiếu QR đang chờ.",
+   "2. Hỏi payOS trạng thái (tối đa 5 giây một lần), không giữ khóa CSDL.",
+   "3. payOS báo PAID và đủ tiền: chuyển Đã thu, báo người bệnh."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "3a",
+    "steps": [
+     "payOS báo hủy hoặc hết hạn: phiếu Đã hủy hoặc Hết hạn."
+    ]
+   },
+   {
+    "ref": "3b",
+    "steps": [
+     "Phiếu vừa đóng: hỏi thêm mỗi phút trong 1 giờ để bắt tiền về muộn."
+    ]
+   },
+   {
+    "ref": "3c",
+    "steps": [
+     "Trả thiếu hoặc về muộn: ghi số đã nhận vào nhật ký chờ đối soát."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "2a",
+    "text": "Lỗi mạng payOS: ghi log, thử lại sau."
+   },
+   {
+    "ref": "1a",
+    "text": "Quá 1 phút chưa có liên kết payOS: hủy phiếu hỏng."
+   }
+  ],
+  "postconditions": [
+   "Trạng thái phiếu khớp payOS."
+  ],
+  "rules": [
+   "Không dùng webhook.",
+   "Mã QR hạn 15 phút."
+  ],
+  "screen": "Chạy tự động (không có màn hình)",
+  "api": [
+   "Không có API riêng (worker, gọi payOS)"
+  ],
+  "is_new": true
+ },
+ {
+  "id": "UC-77",
+  "name": "Báo giờ khám sớm hơn",
+  "group": "Tiến trình nền",
+  "actor": "Tiến trình nền",
+  "secondary_actors": [],
+  "goal": "Người đã bật nhắc biết có giờ sớm hơn.",
+  "preconditions": [
+   "Lịch bật notify_earlier, còn đổi được."
+  ],
+  "trigger": "Mỗi vòng quét.",
+  "main_flow": [
+   "1. Duyệt lịch đã bật.",
+   "2. Tìm ô trống của cùng bác sĩ ở ngày sớm hơn, cách hiện tại ít nhất 24 giờ.",
+   "3. Tạo thông báo kèm liên kết tới lịch."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "3a",
+    "steps": [
+     "Người bệnh tự đổi giờ (UC-17)."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "2a",
+    "text": "Không còn đổi được lịch hoặc không có giờ: bỏ qua."
+   }
+  ],
+  "postconditions": [
+   "Tối đa một thông báo mỗi lịch mỗi ngày."
+  ],
+  "rules": [
+   "Không giữ chỗ, không tự đổi."
+  ],
+  "screen": "Chạy tự động (không có màn hình)",
+  "api": [
+   "Không có API (tiến trình worker)"
+  ],
+  "is_new": true
+ },
+ {
+  "id": "UC-78",
+  "name": "Đánh dấu lịch bị ảnh hưởng và báo người bệnh",
+  "group": "Quản trị: bác sĩ và lịch làm việc",
+  "actor": "Quản trị viên",
+  "secondary_actors": [
+   "Tiến trình nền"
+  ],
+  "goal": "Người bệnh biết sớm lịch không còn khám được.",
+  "preconditions": [
+   "Ngày nghỉ, ngày lễ, ca hoặc trạng thái bác sĩ vừa đổi."
+  ],
+  "trigger": "Được gọi từ UC-36 đến UC-39, hoặc tiến trình nền phát hiện.",
+  "main_flow": [
+   "1. Rà các lịch Đã xác nhận liên quan.",
+   "2. Đặt dấu lý do: bác sĩ nghỉ, nghỉ lễ, đổi ca, ngừng nhận khám.",
+   "3. Người có tài khoản nhận thư và thông báo booking_affected."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "2a",
+    "steps": [
+     "Hết lý do và giờ khám chưa qua: gỡ dấu, thông báo booking_restored."
+    ]
+   },
+   {
+    "ref": "2b",
+    "steps": [
+     "Chỉ đổi lý do: không báo lại."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "1a",
+    "text": "Lỗi CSDL: cả thao tác cấu hình bị hoàn tác."
+   }
+  ],
+  "postconditions": [
+   "Lịch có dấu không bị tính vắng, không nhắc; người bệnh đổi, hủy không vướng hạn."
+  ],
+  "rules": [
+   "Không tự hủy lịch."
+  ],
+  "screen": "/le-tan/can-xu-ly, /tai-khoan/lich-hen/[ma]",
+  "api": [
+   "Không có API riêng"
+  ],
+  "is_new": true
+ },
+ {
+  "id": "UC-79",
+  "name": "Giữ chỗ",
+  "group": "Đặt lịch và quản lý lịch hẹn",
+  "actor": "Bệnh nhân",
+  "secondary_actors": [],
+  "goal": "Khóa tạm một ô giờ trong lúc điền thông tin.",
+  "preconditions": [
+   "Đã đăng nhập; không bị khóa đặt lịch."
+  ],
+  "trigger": "Được gọi từ UC-14, UC-15, UC-17.",
+  "main_flow": [
+   "1. Đếm lượt giữ, khóa tài khoản và bác sĩ.",
+   "2. Kiểm giờ còn mở và trần lịch sắp tới.",
+   "3. Ghi slot_claims kèm hạn 10 phút, trả thời gian đếm ngược."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "3a",
+    "steps": [
+     "Đang giữ đúng giờ đó: trả lại giữ chỗ cũ, không gia hạn."
+    ]
+   },
+   {
+    "ref": "3b",
+    "steps": [
+     "Chọn thay giữ chỗ: bỏ giờ cũ, giữ giờ mới trong một giao dịch."
+    ]
+   },
+   {
+    "ref": "3c",
+    "steps": [
+     "Người dùng bỏ giữ chỗ."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "1a",
+    "text": "Quá 10 lần trong 10 phút: RATE_LIMITED."
+   },
+   {
+    "ref": "2a",
+    "text": "ACCOUNT_LOCKED, LIMIT_UPCOMING, SLOT_UNAVAILABLE."
+   },
+   {
+    "ref": "3a",
+    "text": "SLOT_TAKEN, HOLD_EXISTS."
+   }
+  ],
+  "postconditions": [
+   "Ô giờ thuộc tài khoản tới khi hết hạn."
+  ],
+  "rules": [
+   "Mỗi tài khoản một giữ chỗ.",
+   "Khóa chính (doctor_id, starts_at)."
+  ],
+  "screen": "/dat-lich, /tro-ly",
+  "api": [
+   "POST /holds",
+   "GET /holds/current",
+   "DELETE /holds/{hold_id}"
+  ],
+  "is_new": true
+ },
+ {
+  "id": "UC-80",
+  "name": "Gửi thư và thông báo cho người bệnh",
+  "group": "Đặt lịch và quản lý lịch hẹn",
+  "actor": "Hệ thống",
+  "secondary_actors": [
+   "Máy chủ thư"
+  ],
+  "goal": "Người bệnh được biết mọi thay đổi của lịch.",
+  "preconditions": [
+   "Lịch gắn tài khoản."
+  ],
+  "trigger": "Được gọi khi đặt, đổi, hủy hoặc bị ảnh hưởng.",
+  "main_flow": [
+   "1. Xếp thư vào hàng đợi trong cùng giao dịch.",
+   "2. Tạo thông báo trong ứng dụng.",
+   "3. Tiến trình nền gửi thư (UC-46)."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "1a",
+    "steps": [
+     "Người bệnh không có tài khoản: không gửi."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "1a",
+    "text": "Khóa chống lặp đã có: không tạo thêm."
+   }
+  ],
+  "postconditions": [
+   "Có thư chờ và thông báo."
+  ],
+  "rules": [
+   "Mỗi sự việc báo một lần."
+  ],
+  "screen": "Chạy tự động (không có màn hình)",
+  "api": [
+   "Không có API riêng"
+  ],
+  "is_new": true
+ },
+ {
+  "id": "UC-81",
+  "name": "Kiểm tra dấu hiệu cấp cứu",
+  "group": "Trợ lý AI",
+  "actor": "Khách",
+  "secondary_actors": [
+   "Bệnh nhân"
+  ],
+  "goal": "Không trì hoãn người cần cấp cứu.",
+  "preconditions": [
+   "Không có."
+  ],
+  "trigger": "Gửi tin cho trợ lý, hoặc gõ lý do khám trên biểu mẫu.",
+  "main_flow": [
+   "1. Hệ thống so nội dung với luật cấp cứu.",
+   "2. Trả mức bình thường, vàng hoặc đỏ.",
+   "3. Mức đỏ trong chat: hướng dẫn gọi 115, không gọi mô hình AI, khóa đặt lịch của hội thoại."
+  ],
+  "alternate_flows": [
+   {
+    "ref": "2a",
+    "steps": [
+     "Mức vàng: hỏi thêm Có/Không."
+    ]
+   },
+   {
+    "ref": "3a",
+    "steps": [
+     "Trên biểu mẫu: chỉ cảnh báo, không chặn, không lưu nội dung."
+    ]
+   }
+  ],
+  "exception_flows": [
+   {
+    "ref": "3a",
+    "text": "Không lưu được tin cấp cứu: vẫn trả hướng dẫn 115."
+   }
+  ],
+  "postconditions": [
+   "Mức của hội thoại được ghi lại."
+  ],
+  "rules": [
+   "Chạy trước mọi giới hạn.",
+   "Luật chưa được người có chuyên môn y duyệt."
+  ],
+  "screen": "/tro-ly, bước 3 của /dat-lich",
+  "api": [
+   "POST /chat/messages",
+   "POST /triage/check"
+  ],
+  "is_new": true
+ }
+]
