@@ -17,7 +17,8 @@ from app.schemas.booking import (
     VisitQueue,
 )
 from app.schemas.payment import PaymentView
-from app.services import booking, payments
+from app.schemas.visit import NotifyEarlierIn, PatientResult
+from app.services import booking, payments, visits
 
 router = APIRouter(prefix="/appointments", tags=["appointments"], route_class=DbRoute)
 
@@ -91,4 +92,18 @@ def reschedule_appointment(
 ) -> AppointmentOut:
     return booking.run_transaction(
         db, lambda: booking.reschedule_appointment(db, actor, code, body.hold_id)
+    )
+
+
+@router.get("/{code}/result")
+def get_appointment_result(actor: PatientActor, db: Db, code: str) -> PatientResult:
+    return visits.patient_result(db, actor, code)
+
+
+@router.put("/{code}/notify-earlier")
+def set_notify_earlier(
+    actor: PatientActor, db: Db, code: str, body: NotifyEarlierIn
+) -> AppointmentOut:
+    return booking.run_transaction(
+        db, lambda: booking.set_notify_earlier(db, actor, code, body.enabled)
     )

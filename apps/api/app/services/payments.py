@@ -29,6 +29,7 @@ from app.schemas.payment import (
     ServiceItemIn,
     ServiceLine,
 )
+from app.services import notifications
 
 logger = logging.getLogger("antam.payments")
 
@@ -134,7 +135,52 @@ def view(db: Session, appointment: Appointment, *, for_patient: bool = False) ->
         amount=amount,
         payment=payment_out(payment) if payment else None,
         qr_enabled=settings.payos_enabled,
+        can_void=not for_patient and _can_void(db, payment),
     )
+
+
+def _can_void(db: Session, payment: Payment | None) -> bool:
+    return bool(
+        payment
+        and payment.status == PaymentStatus.paid
+        and payment.method == PaymentMethod.cash
+        and clock.to_vn(payment.paid_at).date() == clock.today(db)
+    )
+
+
+def _notify(db: Session, appointment: Appointment, payment: Payment, event: str) -> None:
+    """Báo người bệnh có tài khoản; mỗi sự việc của một phiếu chỉ báo một lần."""
+    if not appointment.account_id:
+        return
+    money = f"{payment.amount:,}".replace(",", ".") + "đ"
+    title, body = {
+        "pending": ("Có phiếu thu chờ thanh toán", f"Lịch {appointment.code}: {money}."),
+        "paid": ("Đã nhận thanh toán", f"Lịch {appointment.code}: đã thu {money}."),
+        "void": ("Phiếu thu đã được hủy", f"Lịch {appointment.code}: phiếu {money} đã hủy."),
+    }[event]
+    notifications.notify(
+        db,
+        appointment.account_id,
+        "payment",
+        title,
+        body,
+        f"/tai-khoan/lich-hen/{appointment.code}",
+        f"payment:{payment.id}:{event}",
+    )
+
+
+def void_cash(db: Session, actor: Actor, appointment: Appointment, reason: str) -> PaymentView:
+    """Hủy phiếu tiền mặt bấm nhầm. Nơi gọi đã khóa lịch."""
+    payment = latest(db, [appointment.id]).get(appointment.id)
+    if not _can_void(db, payment):
+        raise AppError(ErrorCode.INVALID_STATE, details={"status": payment and payment.status})
+    payment.status = PaymentStatus.cancelled
+    note = f"Hủy phiếu đã thu: {reason}"
+    payment.note = f"{payment.note} · {note}" if payment.note else note
+    audit.log(db, actor, "void_payment", "appointment", appointment.id)
+    db.flush()
+    _notify(db, appointment, payment, "void")
+    return view(db, appointment)
 
 
 # --- Bác sĩ ghi dịch vụ ------------------------------------------------------
@@ -243,6 +289,7 @@ def _new_receipt(db: Session, actor: Actor, appointment: Appointment, body: Paym
     db.add(payment)
     db.flush()
     audit.log(db, actor, "create_payment", "appointment", appointment.id)
+    _notify(db, appointment, payment, "paid" if cash else "pending")
     return payment
 
 
@@ -306,6 +353,7 @@ def _settle(db: Session, payment_id: str, link: dict[str, Any]) -> None:
     if status == "PAID" and link.get("amountPaid", 0) >= payment.charge_amount:
         payment.status = PaymentStatus.paid
         payment.paid_at = clock.now(db)
+        _notify(db, db.get_one(Appointment, payment.appointment_id), payment, "paid")
     elif status == "CANCELLED":
         payment.status = PaymentStatus.cancelled
     elif status == "EXPIRED" or payment.expires_at <= clock.real_now():

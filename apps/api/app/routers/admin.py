@@ -28,6 +28,7 @@ from app.schemas.admin import (
     OutboxPage,
     OverviewOut,
     PhotoUpload,
+    RevenueOut,
     ServiceCreate,
     ServiceUpdate,
     SettingsOut,
@@ -49,6 +50,13 @@ def get_overview(
     actor: AdminActor, db: Db, days: Annotated[int, Query(ge=1, le=90)] = 7
 ) -> OverviewOut:
     return service.get_overview(db, days)
+
+
+@router.get("/revenue")
+def get_revenue(
+    actor: AdminActor, db: Db, days: Annotated[int, Query(ge=1, le=90)] = 7
+) -> RevenueOut:
+    return service.get_revenue(db, days)
 
 
 @router.get("/settings")

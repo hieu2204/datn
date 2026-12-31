@@ -56,6 +56,12 @@ class PaymentView(ResponseModel):
     amount: int
     payment: PaymentOut | None
     qr_enabled: bool
+    # Phiếu tiền mặt thu trong ngày còn hủy được khi bấm nhầm.
+    can_void: bool
+
+
+class VoidIn(RequestModel):
+    reason: Annotated[str, StringConstraints(min_length=3, max_length=300)]
 
 
 class PaymentIn(RequestModel):

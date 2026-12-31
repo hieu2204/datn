@@ -6,18 +6,27 @@ from collections.abc import Sequence
 from datetime import date, datetime, timedelta
 from typing import Any
 
-from sqlalchemy import and_, func, or_, select
+from sqlalchemy import and_, func, or_, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, contains_eager
 from sqlalchemy.sql.elements import ColumnElement
 
-from app.core import audit, clock
+from app.core import audit, clock, settings_store
 from app.core.config import settings
 from app.core.errors import AppError, ErrorCode
 from app.core.masking import mask_bhyt, mask_phone
 from app.core.security import Actor
 from app.core.text import fold
-from app.enums import AppointmentStatus, Channel, EventType, MailKind, Relation, Role
+from app.enums import (
+    AccountStatus,
+    AppointmentStatus,
+    Channel,
+    EventType,
+    MailKind,
+    PaymentStatus,
+    Relation,
+    Role,
+)
 from app.models import Account, Appointment, Department, Doctor, Patient, Payment
 from app.schemas.common import DoctorBrief
 from app.schemas.payment import ServiceItemIn, ServiceLine
@@ -41,7 +50,7 @@ from app.schemas.staff import (
     StaffPatientDetail,
     WeekDay,
 )
-from app.services import booking, notifications, payments
+from app.services import booking, notifications, payments, visits
 from app.services.patients import contact_phones
 
 SEARCH_LIMIT = 20
@@ -347,6 +356,54 @@ def get_patient(db: Session, actor: Actor, patient_id: str) -> StaffPatientDetai
     )
 
 
+def _field_error(field: str, message: str) -> AppError:
+    return AppError(ErrorCode.VALIDATION_ERROR, message, {"fields": {field: message}})
+
+
+def link_account(db: Session, actor: Actor, patient_id: str, email: str) -> StaffPatientDetail:
+    """Gắn hồ sơ lập tại quầy vào tài khoản. Lễ tân đã kiểm giấy tờ; không tự gắn theo SĐT."""
+    account = db.scalars(
+        select(Account)
+        .where(
+            Account.email == email,
+            Account.role == Role.patient,
+            Account.status == AccountStatus.active,
+        )
+        .with_for_update()
+    ).one_or_none()
+    if account is None:
+        raise _field_error("email", "Không có tài khoản người bệnh nào dùng email này")
+    patient = _find_patient(db, patient_id)
+    if patient.account_id:
+        raise _field_error("email", "Hồ sơ này đã thuộc một tài khoản")
+    mine = db.scalars(
+        select(Patient).where(Patient.account_id == account.id, Patient.deleted_at.is_(None))
+    ).all()
+    limit = settings_store.get(db, "booking.max_patient_profiles")
+    if len(mine) >= limit:
+        raise _field_error("email", f"Tài khoản đã đủ {limit} hồ sơ")
+    patient.account_id = account.id
+    if patient.relation == Relation.self and any(p.relation == Relation.self for p in mine):
+        patient.relation = Relation.other
+    db.execute(
+        update(Appointment)
+        .where(Appointment.patient_id == patient.id, Appointment.account_id.is_(None))
+        .values(account_id=account.id)
+    )
+    audit.log(db, actor, "link_patient", "patient", patient.id)
+    notifications.notify(
+        db,
+        account.id,
+        "profile_linked",
+        "Đã thêm hồ sơ khám vào tài khoản",
+        f"Bệnh viện đã nối hồ sơ {patient.full_name} vào tài khoản của bạn.",
+        "/tai-khoan/ho-so",
+        f"profile_linked:{patient.id}",
+    )
+    db.flush()
+    return get_patient(db, actor, patient_id)
+
+
 def reveal_phone(db: Session, actor: Actor, patient_id: str) -> PatientPhone:
     """Nơi duy nhất trả số đầy đủ, để lễ tân gọi cho người bệnh."""
     patient = _find_patient(db, patient_id)
@@ -557,6 +614,7 @@ def complete_visit(db: Session, actor: Actor, code: str, note: str) -> StaffAppo
             f"{booking.appointment_link(appointment.code)}/danh-gia",
             f"review_invite:{appointment.id}",
         )
+        visits.notify_result(db, appointment)
     return _present(db, actor, [appointment], now)[0]
 
 
@@ -571,22 +629,33 @@ def save_services(
 # --- Thu phí ------------------------------------------------------------------
 
 
+UNPAID_WINDOW = timedelta(days=60)
+UNPAID_LIMIT = 200
+
+
 def locked_visit(actor: Actor, code: str):
     """Hàm khóa và trả lịch, để `payments` gọi lại trong từng giao dịch của nó."""
     return lambda db: booking.lock_appointment(db, *_visible(actor, code))
 
 
-def list_billing(db: Session, actor: Actor, day: date | None) -> BillingList:
-    """Lịch đã khám trong ngày, chưa thu xếp trước."""
+def list_billing(db: Session, actor: Actor, day: date | None, unpaid: bool = False) -> BillingList:
+    """Lịch đã khám trong ngày, chưa thu xếp trước. `unpaid`: mọi lịch chưa thu gần đây."""
     now = clock.now(db)
     day = day or clock.to_vn(now).date()
+    if unpaid:
+        paid = select(Payment.appointment_id).where(Payment.status == PaymentStatus.paid)
+        since = booking.day_bounds(clock.to_vn(now).date() - UNPAID_WINDOW)[0]
+        wanted = (Appointment.starts_at >= since, Appointment.id.not_in(paid))
+    else:
+        wanted = _on_day(day)
     appointments = db.scalars(
         select(Appointment)
         .options(*booking.WITH_PEOPLE)
-        .where(*_on_day(day), Appointment.status == AppointmentStatus.completed)
+        .where(*wanted, Appointment.status == AppointmentStatus.completed)
         .order_by(Appointment.completed_at, Appointment.id)
+        .limit(UNPAID_LIMIT)
     ).all()
-    audit.log_view(db, actor, "view_billing", "appointment", day.isoformat())
+    audit.log_view(db, actor, "view_billing", "appointment", "unpaid" if unpaid else str(day))
     receipts = payments.latest(db, [item.id for item in appointments])
     items = []
     for appointment, out in zip(appointments, _present(db, actor, appointments, now), strict=True):

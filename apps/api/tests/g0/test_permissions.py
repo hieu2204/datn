@@ -38,7 +38,7 @@ def test_checker_catches_missing_and_double_permission():
 
 
 def test_app_matches_contract():
-    assert len(from_contract()) == 117
+    assert len(from_contract()) == 125
     assert differences(create_app("dev")) == []
 
 

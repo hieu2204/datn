@@ -25,6 +25,7 @@ from app.models import (
     Notification,
     Otp,
     Outbox,
+    Payment,
     Review,
     Service,
     SlotClaim,
@@ -66,6 +67,9 @@ STATUS = {
     "/staff/appointments/{}/payment": "completed",
     "/staff/appointments/{}/payment/cancel": "completed",
     "/appointments/{}/payment": "completed",
+    "/staff/appointments/{}/payment/void": "completed",
+    "/staff/appointments/{}/result": "completed",
+    "/appointments/{}/result": "completed",
     "/appointments/{}/review": "completed",
     "/appointments/{}/queue": "checked_in",
     "/me/delete": "completed",
@@ -132,6 +136,19 @@ def world(
             completed_at=NOW if status == "completed" else None,
         )
         item.qr_token = QR
+        if shape == "/staff/appointments/{}/payment/void":
+            db.add(
+                Payment(
+                    appointment_id=item.id,
+                    items=[],
+                    amount=1000,
+                    charge_amount=1000,
+                    method="cash",
+                    status="paid",
+                    paid_at=NOW,
+                    created_at=NOW,
+                )
+            )
         if shape == "/staff/attention":
             item.needs_action_reason, item.needs_action_at = "doctor_leave", NOW
         moving = shape == "/appointments/{}/reschedule"
@@ -375,6 +392,10 @@ def world(
             "POST /staff/patients/search": {"q": NAME},
             "PUT /staff/appointments/{}/services": {"items": []},
             "POST /staff/appointments/{}/payment": {"method": "cash"},
+            "POST /staff/appointments/{}/payment/void": {"reason": "Bấm nhầm"},
+            "PUT /staff/appointments/{}/result": {"diagnosis": "Khỏe"},
+            "PUT /appointments/{}/notify-earlier": {"enabled": True},
+            "POST /staff/patients/{}/link": {"email": EMAIL},
             "POST /admin/accounts": {
                 "email": "nhanvien-moi@antam.example",
                 "full_name": "Nhân Viên Mới",
@@ -443,6 +464,8 @@ EXPECTED_REFUSAL = {
     ("POST", "/auth/verify-otp"): "OTP_EXPIRED",
     ("POST", "/auth/reset-password"): "RESET_TOKEN_INVALID",
     ("POST", "/auth/google/complete"): "GOOGLE_EXPIRED",
+    # Hồ sơ mẫu đã có tài khoản.
+    ("POST", "/staff/patients/{}/link"): "VALIDATION_ERROR",
 }
 IGNORED_TABLES = {"sessions", "audit_logs", "rate_limits"}
 

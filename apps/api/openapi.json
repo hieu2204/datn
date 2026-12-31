@@ -50,6 +50,51 @@
         }
       }
     },
+    "/api/v1/admin/revenue": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Get Revenue",
+        "operationId": "get_revenue_api_v1_admin_revenue_get",
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 90,
+              "minimum": 1,
+              "default": 7,
+              "title": "Days"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RevenueOut"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Lỗi, xem ErrorOut",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/admin/settings": {
       "get": {
         "tags": [
@@ -2240,6 +2285,100 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/RescheduleIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppointmentOut"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Lỗi, xem ErrorOut",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/appointments/{code}/result": {
+      "get": {
+        "tags": [
+          "appointments"
+        ],
+        "summary": "Get Appointment Result",
+        "operationId": "get_appointment_result_api_v1_appointments__code__result_get",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Code"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatientResult"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Lỗi, xem ErrorOut",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/appointments/{code}/notify-earlier": {
+      "put": {
+        "tags": [
+          "appointments"
+        ],
+        "summary": "Set Notify Earlier",
+        "operationId": "set_notify_earlier_api_v1_appointments__code__notify_earlier_put",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Code"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotifyEarlierIn"
               }
             }
           }
@@ -5130,6 +5269,16 @@
               ],
               "title": "Date"
             }
+          },
+          {
+            "name": "unpaid",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Unpaid"
+            }
           }
         ],
         "responses": {
@@ -5273,6 +5422,244 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PaymentView"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Lỗi, xem ErrorOut",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/appointments/{code}/payment/void": {
+      "post": {
+        "tags": [
+          "staff"
+        ],
+        "summary": "Void Receipt",
+        "operationId": "void_receipt_api_v1_staff_appointments__code__payment_void_post",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Code"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoidIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentView"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Lỗi, xem ErrorOut",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/appointments/{code}/result": {
+      "get": {
+        "tags": [
+          "staff"
+        ],
+        "summary": "Get Visit Result",
+        "operationId": "get_visit_result_api_v1_staff_appointments__code__result_get",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Code"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffResult"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Lỗi, xem ErrorOut",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "staff"
+        ],
+        "summary": "Save Visit Result",
+        "operationId": "save_visit_result_api_v1_staff_appointments__code__result_put",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Code"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResultIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffResult"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Lỗi, xem ErrorOut",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/appointments/{code}/history": {
+      "get": {
+        "tags": [
+          "staff"
+        ],
+        "summary": "Get Visit History",
+        "operationId": "get_visit_history_api_v1_staff_appointments__code__history_get",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Code"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PastVisitList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Lỗi, xem ErrorOut",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/patients/{patient_id}/link": {
+      "post": {
+        "tags": [
+          "staff"
+        ],
+        "summary": "Link Patient",
+        "operationId": "link_patient_api_v1_staff_patients__patient_id__link_post",
+        "parameters": [
+          {
+            "name": "patient_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Patient Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkAccountIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffPatientDetail"
                 }
               }
             }
@@ -6758,6 +7145,10 @@
             "type": "boolean",
             "title": "Remind Email"
           },
+          "notify_earlier": {
+            "type": "boolean",
+            "title": "Notify Earlier"
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -6907,6 +7298,7 @@
           "reschedule_count",
           "max_reschedules",
           "remind_email",
+          "notify_earlier",
           "created_at",
           "checked_in_at",
           "completed_at",
@@ -6988,6 +7380,10 @@
           "remind_email": {
             "type": "boolean",
             "title": "Remind Email"
+          },
+          "notify_earlier": {
+            "type": "boolean",
+            "title": "Notify Earlier"
           },
           "created_at": {
             "type": "string",
@@ -7130,6 +7526,7 @@
           "reschedule_count",
           "max_reschedules",
           "remind_email",
+          "notify_earlier",
           "created_at",
           "checked_in_at",
           "completed_at",
@@ -11209,6 +11606,22 @@
         ],
         "title": "LeaveSession"
       },
+      "LinkAccountIn": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "minLength": 3,
+            "title": "Email"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "email"
+        ],
+        "title": "LinkAccountIn"
+      },
       "LoginCard": {
         "properties": {
           "type": {
@@ -11798,6 +12211,20 @@
         ],
         "title": "NotificationPage"
       },
+      "NotifyEarlierIn": {
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "enabled"
+        ],
+        "title": "NotifyEarlierIn"
+      },
       "OtpPurpose": {
         "type": "string",
         "enum": [
@@ -12120,6 +12547,87 @@
         ],
         "title": "OverviewOut"
       },
+      "PastVisit": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "starts_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Starts At",
+            "examples": [
+              "2026-12-23T09:00:00+07:00"
+            ]
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "doctor_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Doctor Note"
+          },
+          "services": {
+            "items": {
+              "$ref": "#/components/schemas/ServiceLine"
+            },
+            "type": "array",
+            "title": "Services"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VisitResultOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "starts_at",
+          "reason",
+          "doctor_note",
+          "services",
+          "result"
+        ],
+        "title": "PastVisit"
+      },
+      "PastVisitList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PastVisit"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "PastVisitList"
+      },
       "PatientCreate": {
         "properties": {
           "full_name": {
@@ -12280,6 +12788,25 @@
           "phone"
         ],
         "title": "PatientPhone"
+      },
+      "PatientResult": {
+        "properties": {
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VisitResultOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "result"
+        ],
+        "title": "PatientResult"
       },
       "PatientUpdate": {
         "properties": {
@@ -12572,6 +13099,10 @@
           "qr_enabled": {
             "type": "boolean",
             "title": "Qr Enabled"
+          },
+          "can_void": {
+            "type": "boolean",
+            "title": "Can Void"
           }
         },
         "type": "object",
@@ -12582,7 +13113,8 @@
           "lines",
           "amount",
           "payment",
-          "qr_enabled"
+          "qr_enabled",
+          "can_void"
         ],
         "title": "PaymentView"
       },
@@ -12601,6 +13133,42 @@
           "image"
         ],
         "title": "PhotoUpload"
+      },
+      "PrescriptionItem": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "dose": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Dose"
+          },
+          "quantity": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Quantity"
+          },
+          "instruction": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Instruction",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "dose",
+          "quantity"
+        ],
+        "title": "PrescriptionItem"
       },
       "QueueItem": {
         "properties": {
@@ -12848,6 +13416,110 @@
           "new_password"
         ],
         "title": "ResetPasswordIn"
+      },
+      "ResultIn": {
+        "properties": {
+          "diagnosis": {
+            "type": "string",
+            "maxLength": 2000,
+            "title": "Diagnosis",
+            "default": ""
+          },
+          "advice": {
+            "type": "string",
+            "maxLength": 2000,
+            "title": "Advice",
+            "default": ""
+          },
+          "prescription": {
+            "items": {
+              "$ref": "#/components/schemas/PrescriptionItem"
+            },
+            "type": "array",
+            "maxItems": 30,
+            "title": "Prescription"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ResultIn"
+      },
+      "RevenueDay": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "cash": {
+            "type": "integer",
+            "title": "Cash"
+          },
+          "qr": {
+            "type": "integer",
+            "title": "Qr"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "cash",
+          "qr"
+        ],
+        "title": "RevenueDay"
+      },
+      "RevenueOut": {
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date",
+            "title": "From"
+          },
+          "to": {
+            "type": "string",
+            "format": "date",
+            "title": "To"
+          },
+          "cash": {
+            "type": "integer",
+            "title": "Cash"
+          },
+          "qr": {
+            "type": "integer",
+            "title": "Qr"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "receipts": {
+            "type": "integer",
+            "title": "Receipts"
+          },
+          "unpaid": {
+            "type": "integer",
+            "title": "Unpaid"
+          },
+          "by_day": {
+            "items": {
+              "$ref": "#/components/schemas/RevenueDay"
+            },
+            "type": "array",
+            "title": "By Day"
+          }
+        },
+        "type": "object",
+        "required": [
+          "from",
+          "to",
+          "cash",
+          "qr",
+          "total",
+          "receipts",
+          "unpaid",
+          "by_day"
+        ],
+        "title": "RevenueOut"
       },
       "ReviewIn": {
         "properties": {
@@ -14188,6 +14860,30 @@
         ],
         "title": "StaffPatientList"
       },
+      "StaffResult": {
+        "properties": {
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VisitResultOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "can_edit": {
+            "type": "boolean",
+            "title": "Can Edit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "result",
+          "can_edit"
+        ],
+        "title": "StaffResult"
+      },
       "StaffSearchIn": {
         "properties": {
           "q": {
@@ -14595,6 +15291,57 @@
           "server_now"
         ],
         "title": "VisitQueue"
+      },
+      "VisitResultOut": {
+        "properties": {
+          "diagnosis": {
+            "type": "string",
+            "title": "Diagnosis"
+          },
+          "advice": {
+            "type": "string",
+            "title": "Advice"
+          },
+          "prescription": {
+            "items": {
+              "$ref": "#/components/schemas/PrescriptionItem"
+            },
+            "type": "array",
+            "title": "Prescription"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At",
+            "examples": [
+              "2026-12-23T09:00:00+07:00"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "diagnosis",
+          "advice",
+          "prescription",
+          "updated_at"
+        ],
+        "title": "VisitResultOut"
+      },
+      "VoidIn": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 3,
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "title": "VoidIn"
       },
       "WeekDay": {
         "properties": {

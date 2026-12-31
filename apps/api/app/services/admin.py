@@ -16,7 +16,14 @@ from app.core.errors import AppError, ErrorCode
 from app.core.masking import mask_phone
 from app.core.security import Actor
 from app.core.text import fold
-from app.enums import AppointmentStatus, Channel, LeaveSession, OutboxStatus
+from app.enums import (
+    AppointmentStatus,
+    Channel,
+    LeaveSession,
+    OutboxStatus,
+    PaymentMethod,
+    PaymentStatus,
+)
 from app.models import (
     AiUsage,
     Appointment,
@@ -29,6 +36,7 @@ from app.models import (
     KbChunk,
     KbDocument,
     Outbox,
+    Payment,
     Service,
     Setting,
     ToolLog,
@@ -59,6 +67,8 @@ from app.schemas.admin import (
     OverviewKb,
     OverviewOut,
     RecentTool,
+    RevenueDay,
+    RevenueOut,
     ServiceCreate,
     ServiceUpdate,
     SettingsOut,
@@ -702,4 +712,52 @@ def list_outbox(db: Session, paging: PageParams) -> OutboxPage:
         total=count_rows(db, statement),
         page=paging.page,
         page_size=paging.page_size,
+    )
+
+
+def get_revenue(db: Session, days: int) -> RevenueOut:
+    """Tiền đã thu theo ngày thu (giờ Việt Nam), lấy số ghi trên phiếu."""
+    last = clock.today(db)
+    first = last - timedelta(days=days - 1)
+    start, end = day_bounds(first)[0], day_bounds(last)[1]
+    paid_day = func.date(func.timezone(clock.VN_TZ.key, Payment.paid_at))
+    sums: dict[tuple[date, PaymentMethod], int] = {}
+    receipts = 0
+    rows = db.execute(
+        select(paid_day, Payment.method, func.sum(Payment.amount), func.count())
+        .where(
+            Payment.status == PaymentStatus.paid, Payment.paid_at >= start, Payment.paid_at < end
+        )
+        .group_by(paid_day, Payment.method)
+    )
+    for day, method, amount, count in rows:
+        sums[day, method] = amount
+        receipts += count
+    paid = select(Payment.appointment_id).where(Payment.status == PaymentStatus.paid)
+    unpaid = db.scalar(
+        select(func.count()).where(
+            Appointment.status == AppointmentStatus.completed,
+            Appointment.starts_at >= start,
+            Appointment.starts_at < end,
+            Appointment.id.not_in(paid),
+        )
+    )
+    by_day = [
+        RevenueDay(
+            date=day,
+            cash=sums.get((day, PaymentMethod.cash), 0),
+            qr=sums.get((day, PaymentMethod.qr), 0),
+        )
+        for day in (first + timedelta(days=index) for index in range(days))
+    ]
+    cash, qr = sum(day.cash for day in by_day), sum(day.qr for day in by_day)
+    return RevenueOut(
+        from_date=first,
+        to_date=last,
+        cash=cash,
+        qr=qr,
+        total=cash + qr,
+        receipts=receipts,
+        unpaid=unpaid,
+        by_day=by_day,
     )

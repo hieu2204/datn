@@ -43,6 +43,7 @@ def tick() -> None:
         queue_reminders,
         outbox.send_due,
         reconcile_payments,
+        offer_earlier_slots,
         purge_conversations,
         purge_expired_access,
     )
@@ -209,6 +210,23 @@ def reconcile_payments() -> int:
     for payment_id in waiting:
         with SessionLocal() as db:
             payments.refresh(db, payment_id)
+    return 0
+
+
+def offer_earlier_slots() -> int:
+    """Báo người bệnh đã bật nhắc khi bác sĩ của họ còn giờ trống sớm hơn."""
+    with SessionLocal() as db:
+        waiting = db.scalars(
+            select(Appointment.id).where(
+                Appointment.notify_earlier,
+                Appointment.status == AppointmentStatus.confirmed,
+                Appointment.account_id.is_not(None),
+                Appointment.starts_at > clock.now(db),
+            )
+        ).all()
+    for appointment_id in waiting:
+        with SessionLocal.begin() as db:
+            booking.notify_earlier_slot(db, db.get_one(Appointment, appointment_id))
     return 0
 
 

@@ -8,7 +8,7 @@ from app.core.db import Db, DbRoute
 from app.core.permissions import DoctorActor, ReceptionistActor, StaffActor
 from app.enums import AppointmentStatus
 from app.schemas.base import DateStr, Paging
-from app.schemas.payment import PaymentIn, PaymentView, ServicesIn
+from app.schemas.payment import PaymentIn, PaymentView, ServicesIn, VoidIn
 from app.schemas.staff import (
     BillingList,
     CancelVisitIn,
@@ -27,7 +27,8 @@ from app.schemas.staff import (
     StaffPatientList,
     StaffSearchIn,
 )
-from app.services import payments, staff
+from app.schemas.visit import LinkAccountIn, PastVisitList, ResultIn, StaffResult
+from app.services import payments, staff, visits
 from app.services.booking import run_transaction
 
 router = APIRouter(prefix="/staff", tags=["staff"], route_class=DbRoute)
@@ -112,9 +113,11 @@ def save_services(actor: DoctorActor, db: Db, code: str, body: ServicesIn) -> St
 
 
 @router.get("/payments")
-def list_billing(actor: ReceptionistActor, db: Db, date: DateStr | None = None) -> BillingList:
+def list_billing(
+    actor: ReceptionistActor, db: Db, date: DateStr | None = None, unpaid: bool = False
+) -> BillingList:
     with db.begin():
-        return staff.list_billing(db, actor, date)
+        return staff.list_billing(db, actor, date, unpaid)
 
 
 @router.get("/appointments/{code}/payment")
@@ -133,6 +136,36 @@ def create_receipt(actor: ReceptionistActor, db: Db, code: str, body: PaymentIn)
 @router.post("/appointments/{code}/payment/cancel")
 def cancel_receipt(actor: ReceptionistActor, db: Db, code: str) -> PaymentView:
     return payments.cancel_qr(db, actor, staff.locked_visit(actor, code))
+
+
+@router.post("/appointments/{code}/payment/void")
+def void_receipt(actor: ReceptionistActor, db: Db, code: str, body: VoidIn) -> PaymentView:
+    find = staff.locked_visit(actor, code)
+    return run_transaction(db, lambda: payments.void_cash(db, actor, find(db), body.reason))
+
+
+@router.get("/appointments/{code}/result")
+def get_visit_result(actor: DoctorActor, db: Db, code: str) -> StaffResult:
+    with db.begin():
+        return visits.staff_result(db, actor, code)
+
+
+@router.put("/appointments/{code}/result")
+def save_visit_result(actor: DoctorActor, db: Db, code: str, body: ResultIn) -> StaffResult:
+    return run_transaction(db, lambda: visits.save_result(db, actor, code, body))
+
+
+@router.get("/appointments/{code}/history")
+def get_visit_history(actor: DoctorActor, db: Db, code: str) -> PastVisitList:
+    with db.begin():
+        return visits.history(db, actor, code)
+
+
+@router.post("/patients/{patient_id}/link")
+def link_patient(
+    actor: ReceptionistActor, db: Db, patient_id: str, body: LinkAccountIn
+) -> StaffPatientDetail:
+    return run_transaction(db, lambda: staff.link_account(db, actor, patient_id, body.email))
 
 
 @router.get("/queue")

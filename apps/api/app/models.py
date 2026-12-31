@@ -421,6 +421,8 @@ class Appointment(Base):
     fee: Mapped[int]
     reschedule_count: Mapped[int] = mapped_column(default=0)
     remind_email: Mapped[bool]
+    # Người bệnh muốn được báo khi bác sĩ còn giờ trống sớm hơn.
+    notify_earlier: Mapped[bool] = mapped_column(default=False, server_default=text("false"))
     qr_token: Mapped[str] = mapped_column(unique=True)
     conversation_id: Mapped[str | None] = fk("conversations.id", "SET NULL", index=True)
     doctor_note: Mapped[str | None]
@@ -503,6 +505,21 @@ class AppointmentService(Base):
     quantity: Mapped[int]
     created_by: Mapped[str | None] = fk("accounts.id", "SET NULL")
     created_at: Mapped[dt.datetime]
+
+
+class VisitResult(Base):
+    """Kết quả khám và đơn thuốc người bệnh xem được. Khác `doctor_note` (nội bộ)."""
+
+    __tablename__ = "visit_results"
+
+    appointment_id: Mapped[str] = mapped_column(
+        ForeignKey("appointments.id", ondelete="CASCADE"), primary_key=True
+    )
+    diagnosis: Mapped[str]
+    advice: Mapped[str]
+    prescription: Mapped[list[Any]]
+    updated_by: Mapped[str | None] = fk("accounts.id", "SET NULL")
+    updated_at: Mapped[dt.datetime]
 
 
 class Payment(Base):

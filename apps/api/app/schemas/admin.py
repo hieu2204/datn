@@ -64,6 +64,24 @@ class OverviewOut(ResponseModel):
     kb: list[OverviewKb]
 
 
+class RevenueDay(ResponseModel):
+    date: DateStr
+    cash: int
+    qr: int
+
+
+class RevenueOut(ResponseModel):
+    from_date: DateStr = Field(alias="from")
+    to_date: DateStr = Field(alias="to")
+    cash: int
+    qr: int
+    total: int
+    receipts: int
+    # Lịch đã khám trong khoảng này mà chưa có phiếu đã thu.
+    unpaid: int
+    by_day: list[RevenueDay]
+
+
 class BookingSettings(ResponseModel):
     hold_minutes: int
     book_ahead_days: int

@@ -73,6 +73,7 @@ class AppointmentOut(ResponseModel):
     reschedule_count: int
     max_reschedules: int
     remind_email: bool
+    notify_earlier: bool
     created_at: Iso
     checked_in_at: Iso | None
     completed_at: Iso | None

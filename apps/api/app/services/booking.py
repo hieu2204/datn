@@ -964,6 +964,43 @@ def apply_cancel(
     db.flush()
 
 
+def set_notify_earlier(db: Session, actor: Actor, code: str, enabled: bool) -> AppointmentOut:
+    appointment = lock_appointment(db, *_own_appointment(actor, code))
+    if enabled and appointment.status != AppointmentStatus.confirmed:
+        raise AppError(ErrorCode.INVALID_STATE, details={"status": appointment.status})
+    appointment.notify_earlier = enabled
+    db.flush()
+    return to_appointment_outs(db, [appointment], clock.now(db))[0]
+
+
+def notify_earlier_slot(db: Session, appointment: Appointment) -> bool:
+    """Bác sĩ còn giờ trống ở ngày sớm hơn thì báo, mỗi ô giờ một lần. Không tự đổi lịch."""
+    now = clock.now(db)
+    if _reschedule_error(appointment, now, settings_store.get_group(db, "booking")):
+        return False
+    today = clock.to_vn(now).date()
+    last = clock.to_vn(appointment.starts_at).date() - timedelta(days=1)
+    if last < today:
+        return False
+    for day in list_days(db, appointment.doctor_id, today, last):
+        for slot in day.slots:
+            # Chừa một ngày để người bệnh còn kịp thu xếp.
+            if slot.status != SlotStatus.available or slot.starts_at < now + timedelta(days=1):
+                continue
+            when = clock.to_vn(slot.starts_at)
+            notifications.notify(
+                db,
+                appointment.account_id,
+                "earlier_slot",
+                "Có giờ khám sớm hơn",
+                f"Lịch {appointment.code}: bác sĩ còn trống lúc {when:%H:%M ngày %d/%m}.",
+                appointment_link(appointment.code),
+                f"earlier_slot:{appointment.id}:{when:%Y%m%d%H%M}",
+            )
+            return True
+    return False
+
+
 def cancel_appointment(db: Session, actor: Actor, code: str, reason: str | None) -> AppointmentOut:
     account = lock_account(db, actor.id)
     now = clock.now(db)
@@ -1487,6 +1524,7 @@ def to_appointment_outs(
                 reschedule_count=item.reschedule_count,
                 max_reschedules=policy["max_reschedules"],
                 remind_email=item.remind_email,
+                notify_earlier=item.notify_earlier,
                 created_at=item.created_at,
                 checked_in_at=item.checked_in_at,
                 completed_at=item.completed_at,
